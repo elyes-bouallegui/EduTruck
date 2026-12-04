@@ -32,7 +32,24 @@ const REQUIRED_OPERATIONS = [
   "GetEnseignantSpecialites",
 ];
 
-// Generic failure payload returned if a controller throws past its own catch.
+// Operation-aware failure payloads. Each entry contains every field required
+// by the corresponding WSDL response element (minOccurs >= 1), plus optional
+// fields (minOccurs="0") as zero/empty defaults so SOAP clients never receive
+// a partial response. Field names and types are taken from the WSDL.
+const FAILURE_PAYLOADS = {
+  CreateMatiere: { success: false, message: "An internal error occurred while processing the request." },
+  GetMatieres: { success: false, message: "An internal error occurred while processing the request.", currentPage: 1, totalPages: 0, totalItems: 0, totalCoefficients: 0, matieres: [] },
+  AssignEnseignantToMatiere: { success: false, message: "An internal error occurred while processing the request." },
+  UpdateMatiere: { success: false, message: "An internal error occurred while processing the request." },
+  DeleteMatiere: { success: false, message: "An internal error occurred while processing the request." },
+  GetEnseignantsByMatiere: { success: false, message: "An internal error occurred while processing the request.", totalEnseignants: 0, enseignants: [] },
+  GetMatieresByEnseignant: { success: false, message: "An internal error occurred while processing the request.", totalMatieres: 0, matieres: [] },
+  UnassignEnseignantFromMatiere: { success: false, message: "An internal error occurred while processing the request." },
+  SetEnseignantSpecialites: { success: false, message: "An internal error occurred while processing the request." },
+  GetEnseignantSpecialites: { success: false, message: "An internal error occurred while processing the request.", specialites: [] },
+};
+
+// Failure wrapper returned if a controller throws past its own catch.
 // Controllers already return { success, message, ... } on every path; this
 // wrapper is a last-resort safety net so no exception escapes as a SOAP fault.
 const handle = (operation, controllerFn) => async (args) => {
@@ -40,10 +57,7 @@ const handle = (operation, controllerFn) => async (args) => {
     return await controllerFn(args);
   } catch (error) {
     console.error(`SOAP ${operation} error:`, error.message);
-    return {
-      success: false,
-      message: "An internal error occurred while processing the request.",
-    };
+    return { ...FAILURE_PAYLOADS[operation] };
   }
 };
 
