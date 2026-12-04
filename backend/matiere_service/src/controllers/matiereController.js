@@ -6,6 +6,7 @@ const {
 const { NIVEAUX, FILIERES, SPECIALITES } = require("../config/classes");
 const { Op } = require("sequelize");
 const authClient = require("../services/authClient");
+const { authenticate } = require("../services/authorization");
 
 const MAX_COEFFICIENT = 5;
 // Validates niveau ("1" | "2" | "3" | "M"), filiere and specialite.
@@ -49,6 +50,29 @@ const requireAdmin = async (jeton) => {
       message:
         result?.message || "Unauthorized: administrator access required.",
     };
+  } catch (error) {
+    console.error("Auth service unreachable:", error);
+
+    return {
+      success: false,
+      message: "Authentication service unavailable. Please try again later.",
+    };
+  }
+};
+
+// Every read operation requires an authenticated token (any role), verified
+// by authentication-service via SOAP. Returns null when allowed, or a
+// ready-to-send failure response.
+const requireAuthenticated = async (jeton) => {
+  try {
+    const auth = await authenticate(jeton);
+    if (!auth.ok) {
+      return {
+        success: false,
+        message: auth.message,
+      };
+    }
+    return null;
   } catch (error) {
     console.error("Auth service unreachable:", error);
 
@@ -144,6 +168,20 @@ const createMatiere = async (args) => {
 
 const getMatieres = async (args) => {
   try {
+    // Authenticate the caller (any role: admin, enseignant, etudiant).
+    const denied = await requireAuthenticated(args?.jeton);
+    if (denied) {
+      return {
+        success: false,
+        message: denied.message,
+        currentPage: 1,
+        totalPages: 0,
+        totalItems: 0,
+        totalCoefficients: 0,
+        matieres: [],
+      };
+    }
+
     // Default pagination values
     const page = Number(args?.page ?? 1);
     const limit = Number(args?.limit ?? 5);
@@ -606,6 +644,17 @@ const deleteMatiere = async (args) => {
 
 const getEnseignantsByMatiere = async (args) => {
   try {
+    // Authenticate the caller (any role).
+    const denied = await requireAuthenticated(args?.jeton);
+    if (denied) {
+      return {
+        success: false,
+        message: denied.message,
+        totalEnseignants: 0,
+        enseignants: [],
+      };
+    }
+
     const matiereId = Number(args?.matiereId);
 
     // Validate subject ID
@@ -666,6 +715,17 @@ const getEnseignantsByMatiere = async (args) => {
 
 const getMatieresByEnseignant = async (args) => {
   try {
+    // Authenticate the caller (any role).
+    const denied = await requireAuthenticated(args?.jeton);
+    if (denied) {
+      return {
+        success: false,
+        message: denied.message,
+        totalMatieres: 0,
+        matieres: [],
+      };
+    }
+
     const enseignantId = Number(args?.enseignantId);
 
     // Validate teacher ID
@@ -882,8 +942,18 @@ const setEnseignantSpecialites = async (args) => {
 };
 
 // Specialties of every teacher: one row per (teacher, specialty)
-const getEnseignantSpecialites = async () => {
+const getEnseignantSpecialites = async (args) => {
   try {
+    // Authenticate the caller (any role).
+    const denied = await requireAuthenticated(args?.jeton);
+    if (denied) {
+      return {
+        success: false,
+        message: denied.message,
+        specialites: [],
+      };
+    }
+
     const rows = await EnseignantSpecialite.findAll({
       attributes: ["enseignantId", "specialite"],
       order: [

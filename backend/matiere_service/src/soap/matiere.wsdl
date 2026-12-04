@@ -116,6 +116,7 @@
             <xsd:element name="GetMatieresRequest">
                 <xsd:complexType>
                     <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
                         <xsd:element name="page" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="limit" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="search" type="xsd:string" minOccurs="0"/>
@@ -204,6 +205,7 @@
         <xsd:element name="GetEnseignantsByMatiereRequest">
   <xsd:complexType>
     <xsd:sequence>
+      <xsd:element name="jeton" type="xsd:string"/>
       <xsd:element name="matiereId" type="xsd:int"/>
     </xsd:sequence>
   </xsd:complexType>
@@ -235,6 +237,7 @@
 <xsd:element name="GetMatieresByEnseignantRequest">
   <xsd:complexType>
     <xsd:sequence>
+      <xsd:element name="jeton" type="xsd:string"/>
       <xsd:element name="enseignantId" type="xsd:int"/>
     </xsd:sequence>
   </xsd:complexType>
@@ -311,7 +314,9 @@
 
             <xsd:element name="GetEnseignantSpecialitesRequest">
                 <xsd:complexType>
-                    <xsd:sequence/>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                    </xsd:sequence>
                 </xsd:complexType>
             </xsd:element>
 
