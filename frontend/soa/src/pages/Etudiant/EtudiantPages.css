@@ -1,0 +1,173 @@
+<<<<<<< HEAD
+/* Pages étudiant : Mes notes, Bulletins.
+   (La messagerie a son propre fichier : Messagerie.css.)
+   S'appuie sur Dashboard.css (variables --ed-*, .panel, .summary-card, .mention…). */
+
+/* ================= COMMUN ================= */
+.pg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 4px 3px 16px; }
+.pg-title h1 { margin: 0 0 4px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 800; letter-spacing: -1.2px; }
+.pg-title p { margin: 0; color: var(--ed-muted); font-size: 13px; }
+.pg-loading { padding: 40px; text-align: center; color: var(--ed-muted); }
+.pg-notice { margin: 0 3px 14px; padding: 11px 16px; border: 1px solid #f6d6a8; border-radius: 14px; background: #fff7e8; color: #8a5a10; font-size: 12.5px; }
+
+.seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #e9e8ed; border-radius: 30px; background: rgba(255,255,255,.9); }
+.seg button { padding: 8px 18px; border: 0; border-radius: 24px; background: transparent; color: #55535b; font: 700 12px inherit; font-family: inherit; cursor: pointer; transition: .2s; }
+.seg button.on { background: linear-gradient(105deg, #e7193b, #b70d29); color: #fff; box-shadow: 0 6px 16px rgba(203,16,46,.28); }
+
+/* pastilles de mention supplémentaires */
+.mention-pass { color: #8a6a12; background: #fff3cf; }
+.mention-fail { color: #b3122d; background: #ffe1e6; }
+.mention-none { color: #85858d; background: #f0eff3; }
+
+/* ================= MES NOTES ================= */
+.nt-strong-sm { font-size: 15px !important; letter-spacing: -.2px !important; white-space: normal !important; line-height: 1.25 !important; }
+.nt-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 14px; align-items: start; }
+
+.nt-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.nt-filter { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #e9e7ec; border-radius: 20px; background: #fff; color: #777781; }
+.nt-filter input { width: 150px; padding: 8px 0; border: 0; outline: 0; background: transparent; color: var(--ed-text); font: inherit; font-size: 11px; }
+.nt-tools select { padding: 8px 12px; border: 1px solid #e9e7ec; border-radius: 20px; background: #fff; color: #55535b; font: inherit; font-size: 11px; cursor: pointer; }
+
+.nt-table-wrap { overflow-x: auto; }
+.nt-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.nt-table th { padding: 9px 8px; background: #f0eff3; color: #55535b; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.nt-table th:first-child { text-align: left; border-radius: 8px 0 0 8px; }
+.nt-table th:last-child { border-radius: 0 8px 8px 0; }
+.nt-table td { padding: 10px 8px; border-bottom: 1px solid #f0eff2; vertical-align: middle; white-space: nowrap; }
+.nt-table tbody tr:last-child td { border-bottom: 0; }
+.nt-table td:first-child { display: flex; align-items: center; gap: 10px; text-align: left; }
+.nt-subject { display: flex; flex-direction: column; min-width: 0; }
+.nt-subject strong { font-size: 12px; }
+.nt-subject small { color: var(--ed-muted); font-size: 10px; }
+.nt-na { color: #b4b3ba; font-size: 10px; }
+.nt-avg { font-size: 14px; }
+.nt-bar { height: 4px; margin: 5px auto 0; width: 64px; overflow: hidden; border-radius: 4px; background: #eeedf1; }
+.nt-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f0556b, var(--ed-red)); }
+.nt-empty { padding: 22px 8px !important; color: var(--ed-muted); text-align: center !important; }
+
+.nt-chart { display: grid; gap: 12px; }
+.nt-chart-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 42px; align-items: center; gap: 10px; font-size: 11px; }
+.nt-chart-row span { overflow: hidden; color: #55535b; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.nt-chart-row b { text-align: right; }
+.nt-track { position: relative; height: 10px; border-radius: 10px; background: #f0eff3; }
+.nt-track::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #c8c6cf; }
+.nt-track i { display: block; height: 100%; border-radius: 10px; }
+.nt-track i.mention-excellent { background: #d6193a; }
+.nt-track i.mention-good { background: #8d6fd6; }
+.nt-track i.mention-average { background: #4a8fdd; }
+.nt-track i.mention-pass { background: #e0a52b; }
+.nt-track i.mention-fail { background: #7d1426; }
+.nt-scale { display: flex; justify-content: space-between; padding-left: 122px; padding-right: 52px; color: var(--ed-muted); font-size: 9px; }
+
+/* ================= BULLETINS ================= */
+.bl-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }
+.bl-list { display: grid; gap: 12px; }
+.bl-card { display: flex; gap: 13px; width: 100%; padding: 15px; border: 1.5px solid transparent; border-radius: 18px; background: rgba(255,255,255,.91); box-shadow: 0 5px 17px rgba(29,22,34,.055); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: .2s; }
+.bl-card:hover { transform: translateY(-2px); }
+.bl-card.on { border-color: var(--ed-red); box-shadow: 0 8px 22px rgba(203,16,46,.16); }
+.bl-card-ico { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; background: #ffe6ea; color: var(--ed-red); }
+.bl-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.bl-card-body b { font-size: 14px; }
+.bl-card-body small { color: var(--ed-muted); font-size: 10.5px; }
+.bl-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
+.bl-card-foot em { font-size: 12px; font-style: normal; font-weight: 800; }
+.bl-status { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; }
+.bl-status.ok { background: #d9f5e5; color: #167344; }
+.bl-status.wait { background: #fff0cf; color: #8a5a10; }
+
+.bl-actions { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
+.bl-btn { padding: 10px 18px; border: 1px solid #e3e1e8; border-radius: 24px; background: #fff; color: var(--ed-text); font: 700 12px inherit; font-family: inherit; cursor: pointer; transition: .2s; }
+.bl-btn:hover { transform: translateY(-2px); }
+.bl-btn.primary { border: 0; background: var(--ed-red); color: #fff; box-shadow: 0 6px 16px rgba(203,16,46,.25); }
+
+.bl-sheet { position: relative; overflow: hidden; padding: 30px 34px 26px; border-top: 6px solid var(--ed-red); border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(29,22,34,.09); }
+.bl-watermark { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-24deg); color: rgba(203,16,46,.07); font-size: clamp(60px, 9vw, 120px); font-weight: 800; letter-spacing: 6px; pointer-events: none; }
+.bl-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--ed-line); }
+.bl-brand { font-size: 28px; font-weight: 800; letter-spacing: -1.2px; }
+.bl-brand span { color: var(--ed-red); }
+.bl-head-title { text-align: right; }
+.bl-head-title h2 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 1.4px; }
+.bl-head-title p { margin: 3px 0 0; color: var(--ed-muted); font-size: 12px; }
+
+.bl-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; margin: 18px 0; }
+.bl-info div { padding: 9px 12px; border-radius: 10px; background: #f8f7fa; }
+.bl-info dt { color: var(--ed-muted); font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.bl-info dd { margin: 2px 0 0; font-size: 13px; font-weight: 700; }
+
+.bl-table { position: relative; width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.bl-table th { padding: 9px 7px; background: #171114; color: #fff; font-size: 10.5px; font-weight: 700; }
+.bl-table th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+.bl-table th:last-child { border-radius: 0 8px 0 0; }
+.bl-table td { padding: 9px 7px; border-bottom: 1px solid #efedf2; }
+.bl-table tbody tr:nth-child(even) { background: #fbfafc; }
+.bl-table .left { text-align: left; }
+.bl-table tfoot td { padding: 11px 7px; border-top: 2px solid #171114; border-bottom: 0; font-weight: 700; }
+
+.bl-result { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 16px; }
+.bl-result > div { padding: 12px 14px; border: 1px solid var(--ed-line); border-radius: 14px; text-align: center; }
+.bl-result span { display: block; color: var(--ed-muted); font-size: 10px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.bl-result strong { display: block; margin-top: 3px; font-size: 22px; letter-spacing: -.5px; }
+.bl-result strong small { color: var(--ed-muted); font-size: 12px; font-weight: 500; }
+.bl-verdict.ok { border-color: #bfe8d1 !important; background: #effaf4; }
+.bl-verdict.ok strong { color: #167344; }
+.bl-verdict.ko { border-color: #f3c0c8 !important; background: #fff1f3; }
+.bl-verdict.ko strong { color: var(--ed-red); }
+.bl-verdict.wait { background: #fff9ec; }
+.bl-verdict.wait strong { color: #8a5a10; }
+
+.bl-council { position: relative; padding: 14px 16px; border-left: 4px solid var(--ed-red); border-radius: 0 12px 12px 0; background: #f8f7fa; }
+.bl-council h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+.bl-council p { margin: 0; font-size: 13px; }
+.bl-sign { position: relative; display: flex; justify-content: space-between; gap: 30px; margin-top: 26px; }
+.bl-sign div { flex: 1; color: var(--ed-muted); font-size: 11px; text-align: center; }
+.bl-sign i { display: block; height: 54px; margin-top: 8px; border-bottom: 1px dashed #c8c6cf; }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1100px) {
+  .nt-grid, .bl-layout { grid-template-columns: 1fr; }
+  .bl-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .bl-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bl-result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bl-sheet { padding: 20px 16px; }
+  .bl-table { font-size: 10.5px; }
+  .bl-table th:nth-child(7), .bl-table td:nth-child(7) { display: none; }
+}
+
+/* ================= IMPRESSION DU BULLETIN ================= */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff !important; }
+  .student-sidebar, .student-topbar, .student-footer, .pg-head, .bl-list, .bl-actions { display: none !important; }
+  .student-dashboard, .student-main { display: block !important; padding: 0 !important; background: #fff !important; }
+  .bl-layout { display: block !important; }
+  .bl-sheet { padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .bl-table th, .bl-head, .bl-result > div, .bl-council { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+=======
+/* =====================================================
+   Styles COMMUNS aux pages étudiant (Mes notes + Bulletins)
+   Chargé par EtudiantLayout. S'appuie sur Dashboard.css.
+   ===================================================== */
+
+/* ---------- En-tête de page ---------- */
+.pg-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 22px;
+}
+.pg-title h1 { margin: 0; font-size: 30px; font-weight: 800; color: #1f1d2b; }
+.pg-title p { margin: 6px 0 0; color: #6b6b7b; font-size: 14px; }
+
+.pg-loading { padding: 60px 0; text-align: center; color: #6b6b7b; font-weight: 600; }
+
+/* ---------- Mentions : cas non définis dans Dashboard.css ---------- */
+.mention-none { background: #ececf2; color: #8a8a99; }
+.mention-fail { background: #fde4e8; color: #b0102a; }
+.mention-pass { background: #fff1d6; color: #9a6400; }
+>>>>>>> origin/main

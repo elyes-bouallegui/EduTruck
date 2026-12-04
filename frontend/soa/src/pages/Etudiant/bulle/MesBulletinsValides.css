@@ -1,0 +1,15 @@
+.mbv { display:flex; flex-direction:column; gap:20px; font-family:inherit; color:#2a2d5e; }
+.mbv-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;
+  padding:20px 24px; border-radius:24px; background:rgba(255,255,255,.8); border:1px solid #fff; }
+.mbv-kicker { display:block; font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#4c5088; }
+.mbv-avg { font-size:44px; font-weight:300; letter-spacing:-.03em; }
+.mbv-avg small { font-size:18px; color:#4c5088; }
+.mbv-btn { min-height:48px; padding:0 24px; border:0; border-radius:999px; background:#4b3f8f; color:#fff; font:700 14px inherit; font-family:inherit; cursor:pointer; }
+.mbv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+.mbv-card { padding:20px; border-radius:24px; background:rgba(255,255,255,.85); border:1px solid #fff; }
+.mbv-card h3 { margin:0 0 2px; font-size:18px; }
+.mbv-muted { margin:0 0 12px; font-size:13px; color:#4c5088; }
+.mbv-card ul { list-style:none; margin:0; padding:0; }
+.mbv-card li, .mbv-moy { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid rgba(42,45,94,.1); }
+.mbv-moy { margin-top:4px; font-size:16px; }
+.mbv-empty { padding:20px; border-radius:20px; background:rgba(255,255,255,.7); color:#4c5088; }

@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Mulish:wght@400;500;600;700;800&display=swap');
+
+/* ================= AJOUTER UNE MATIERE ================= */
+
+.asf-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 22px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 12px 28px rgba(56,54,130,.12);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.asf-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.asf-ico {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #fff0dc;
+  color: #ff941b;
+}
+
+.asf-head h2 {
+  margin: 0;
+  color: #101044;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.asf-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.asf-field {
+  display: block;
+  min-width: 0;
+}
+
+.asf-field.grow {
+  flex: 1;
+}
+
+.asf-field.coef {
+  width: 38%;
+}
+
+.asf-field.full {
+  margin-bottom: 12px;
+}
+
+.asf-field > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #505582;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.asf-field input,
+.asf-field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c4cafa;
+  border-radius: 13px;
+  background: #f9faff;
+  color: #101044;
+  font: 700 14px 'Mulish', sans-serif;
+  outline: none;
+  transition: .2s;
+}
+
+.asf-field input:focus,
+.asf-field select:focus {
+  border-color: #ff941b;
+  box-shadow: 0 0 0 3px rgba(255,171,74,.2);
+}
+
+.asf-hint {
+  margin: 0 0 12px;
+  color: #656b99;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.asf-hint b {
+  color: #101044;
+}
+
+.asf-error {
+  margin: 0 0 10px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: #ffe2ec;
+  color: #d1345b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.asf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #ffbd42, #ff9417);
+  color: white;
+  font: 800 14px 'Mulish', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 7px 15px rgba(255,151,31,.2);
+  transition: .2s;
+}
+
+.asf-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(255,151,31,.3);
+}
+
+@media (max-width: 550px) {
+  .asf-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .asf-field.coef {
+    width: 100%;
+  }
+
+  .asf-card {
+    padding: 15px;
+  }
+}

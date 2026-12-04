@@ -1,0 +1,318 @@
+/* =====================================================
+   Page « Mes bulletins » (route /etudiant/bulletins)
+   Liste des semestres + bulletin « imprimé » par une imprimante
+   ===================================================== */
+
+/* ---------- Mise en page : liste à gauche, bulletin à droite ---------- */
+.bl-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.bl-list { display: grid; gap: 12px; }
+
+/* ---------- Cartes des semestres ---------- */
+.bl-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #e8e8ef;
+  border-radius: 20px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.bl-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(31,29,43,.08); }
+.bl-card.on { border-color: #cb102e; box-shadow: 0 0 0 3px rgba(203,16,46,.14); }
+.bl-card:focus-visible { outline: 3px solid rgba(203,16,46,.35); outline-offset: 2px; }
+.bl-card-ico {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  background: #fde4e8;
+  color: #cb102e;
+}
+.bl-card-body { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.bl-card-body b { font-size: 15px; }
+.bl-card-body small { color: #8a8a99; font-size: 12px; }
+.bl-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.bl-card-foot em { font-style: normal; font-weight: 700; font-size: 13px; color: #1f1d2b; }
+.bl-status { padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+.bl-status.ok { background: #dcf5e4; color: #14753a; }
+.bl-status.wait { background: #fff1d6; color: #9a6400; }
+
+/* ---------- Barre d'actions (Imprimer · Détacher · Avancer · Réinitialiser) ---------- */
+.bl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  padding: 6px;
+  border: 1px solid #e3e3ea;
+  border-radius: 40px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(31,29,43,.1);
+}
+.bl-tb {
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 30px;
+  background: transparent;
+  color: #4a4858;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s, opacity .2s;
+}
+.bl-tb:hover:not(:disabled) { background: #f0f0f5; color: #1f1d2b; }
+.bl-tb:disabled { opacity: .4; cursor: default; }
+.bl-tb:focus-visible { outline: 3px solid rgba(203,16,46,.35); outline-offset: 2px; }
+.bl-tb.dark { background: #1f1d2b; color: #fff; }
+.bl-tb.dark:hover:not(:disabled) { background: #34324a; color: #fff; }
+.bl-tb.accent:not(:disabled) { background: #cb102e; color: #fff; }
+.bl-tb.accent:hover:not(:disabled) { background: #b00d28; color: #fff; }
+.bl-tb.primary { margin-left: 4px; border: 1px solid #cb102e; color: #cb102e; }
+.bl-tb.primary:hover:not(:disabled) { background: #cb102e; color: #fff; }
+.bl-tb.printing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  background: #ffe3d2;
+  color: #b4540f;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  font-size: 12px;
+  cursor: default;
+}
+
+/* ---------- Imprimante : fente + papier qui sort ---------- */
+.bl-printer { position: relative; }
+
+.bl-slot {
+  position: relative;
+  z-index: 3;
+  height: 30px;
+  margin: 0 0 -14px;
+  border-radius: 16px;
+  background: linear-gradient(#ffffff, #eceef3);
+  box-shadow: 0 6px 18px rgba(31,29,43,.18), inset 0 -2px 0 rgba(31,29,43,.06);
+}
+.bl-slot::before { /* la fente sombre par où sort le papier */
+  content: "";
+  position: absolute;
+  left: 18px; right: 18px; bottom: 7px;
+  height: 5px;
+  border-radius: 5px;
+  background: #1f1d2b;
+}
+
+/* La zone coupe seulement le haut : le papier « sort » de dessous la fente */
+.bl-zone {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(var(--feed, 0px) + var(--drop, 0px) + 26px);
+  clip-path: inset(0 -70px -500px -70px);
+  transition: padding-bottom .45s cubic-bezier(.2,.8,.2,1);
+  --drop: 0px;
+  --tilt: 0deg;
+}
+.bl-zone[data-phase="torn"] { --drop: 46px; --tilt: 1.6deg; }
+
+.bl-paper {
+  position: relative;
+  padding-top: 14px; /* le papier démarre sous la fente */
+  transform-origin: 50% 0;
+  transform:
+    translateY(calc((1 - var(--p, 1)) * -100% + var(--feed, 0px) + var(--drop, 0px)))
+    rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 18px 30px rgba(31,29,43,.18));
+  will-change: transform;
+}
+/* pendant l'impression, le papier suit l'animation JS sans transition */
+.bl-zone[data-phase="done"] .bl-paper,
+.bl-zone[data-phase="torn"] .bl-paper {
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+
+/* Bord du bas en dents de scie (papier de caisse) */
+.bl-paper::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -12px;
+  height: 12px;
+  background:
+    linear-gradient(135deg, #fff 6px, transparent 0) 0 0 / 16px 12px repeat-x,
+    linear-gradient(225deg, #fff 6px, transparent 0) 0 0 / 16px 12px repeat-x;
+}
+
+/* ---------- La feuille de bulletin ---------- */
+.bl-sheet {
+  position: relative;
+  padding: 34px 36px;
+  border: 1px solid #e8e8ef;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(31,29,43,.08);
+  overflow: hidden;
+}
+.bl-paper .bl-sheet {
+  border-radius: 6px 6px 0 0;
+  border-bottom: 0;
+  box-shadow: none; /* l'ombre vient du drop-shadow du papier */
+}
+.bl-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(203,16,46,.07);
+  font-size: 110px;
+  font-weight: 900;
+  letter-spacing: 10px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+}
+.bl-sheet > * { position: relative; }
+.bl-sheet > .bl-watermark { position: absolute; }
+
+.bl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid #cb102e;
+}
+.bl-brand { font-size: 28px; font-weight: 900; color: #1f1d2b; }
+.bl-brand span { color: #cb102e; }
+.bl-head-title { text-align: right; }
+.bl-head-title h2 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+.bl-head-title p { margin: 4px 0 0; color: #6b6b7b; font-size: 13px; }
+
+.bl-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 22px 0;
+}
+.bl-info div { display: grid; gap: 2px; }
+.bl-info dt { color: #8a8a99; font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+.bl-info dd { margin: 0; font-weight: 600; font-size: 14px; }
+
+.bl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bl-table th {
+  padding: 10px 8px;
+  background: #1f1d2b;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.bl-table th:first-child { border-radius: 10px 0 0 10px; text-align: left; }
+.bl-table th:last-child { border-radius: 0 10px 10px 0; }
+.bl-table td { padding: 10px 8px; border-bottom: 1px solid #ececf2; text-align: center; }
+.bl-table td.left { text-align: left; }
+.bl-table tfoot td { border-bottom: 0; background: #fafafd; font-weight: 700; }
+
+.bl-result {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.bl-result > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #ececf2;
+  border-radius: 16px;
+  background: #fafafd;
+}
+.bl-result span { color: #8a8a99; font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.bl-result strong { font-size: 22px; }
+.bl-result small { color: #8a8a99; font-size: 13px; font-weight: 600; }
+.bl-verdict.ok { background: #dcf5e4 !important; border-color: #b6e6c6 !important; }
+.bl-verdict.ok strong { color: #14753a; }
+.bl-verdict.wait { background: #fff1d6 !important; border-color: #f4dba5 !important; }
+.bl-verdict.wait strong { color: #9a6400; }
+.bl-verdict.ko { background: #fde4e8 !important; border-color: #f3c6cd !important; }
+.bl-verdict.ko strong { color: #b0102a; }
+
+.bl-council { padding: 16px 18px; border-left: 4px solid #cb102e; border-radius: 4px 14px 14px 4px; background: #fafafd; }
+.bl-council h3 { margin: 0 0 6px; font-size: 14px; }
+.bl-council p { margin: 0; color: #4a4858; font-size: 13.5px; line-height: 1.5; }
+
+.bl-sign { display: flex; justify-content: space-between; gap: 30px; margin-top: 34px; }
+.bl-sign div { flex: 1; display: grid; gap: 8px; color: #6b6b7b; font-size: 12.5px; }
+.bl-sign i { display: block; height: 60px; border-bottom: 1px dashed #b1b1bd; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .bl-layout { grid-template-columns: minmax(0, 1fr); }
+  .bl-list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+@media (max-width: 700px) {
+  .bl-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bl-result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bl-sheet { padding: 22px 16px; }
+  .bl-table { font-size: 12px; }
+  .bl-watermark { font-size: 64px; }
+}
+<<<<<<< HEAD
+/* Matières non encore validées par l'administration */
+.bl-pending { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: rgba(141, 185, 240, 0.4); border: 1px solid #8db9f0; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.bl-wait { font-weight: 500; color: #8a2e12; }
+@media print { .bl-pending { display: none; } }
+=======
+
+>>>>>>> origin/main
+/* ---------- Mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bl-card, .bl-tb,
+  .bl-zone, .bl-paper,
+  .bl-zone[data-phase="done"] .bl-paper,
+  .bl-zone[data-phase="torn"] .bl-paper { transition: none; }
+}
+
+/* ---------- Impression / PDF : seul le bulletin est imprimé,
+   entier et droit (même si le papier est encore rentré) ---------- */
+@media print {
+  .student-dashboard > :not(.student-main),
+  .student-topbar,
+  .student-footer,
+  .pg-head,
+  .bl-list,
+  .bl-toolbar,
+  .bl-slot { display: none !important; }
+
+  body, .student-dashboard { background: #fff !important; }
+  .student-main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+  .bl-layout { display: block; }
+
+  .bl-zone { clip-path: none !important; padding: 0 !important; }
+  .bl-paper {
+    transform: none !important;
+    filter: none !important;
+    padding-top: 0 !important;
+  }
+  .bl-paper::after { display: none !important; }
+  .bl-sheet, .bl-paper .bl-sheet { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+
+  .bl-table th, .bl-watermark { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -1,0 +1,51 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+.val-page { --ink:#2a2d5e; --muted:#4c5088; --indigo:#4b3f8f; --low:#f08f6b; --ok:#2f8f6b;
+  min-height:100vh; padding:24px 38px 56px; color:var(--ink);
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  background:linear-gradient(180deg,#8db9f0 0%,#b2bbef 38%,#e9e8f8 72%,#f5b69e 100%); background-attachment:fixed; }
+.val-page, .val-page * { box-sizing:border-box; }
+.val-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+.val-top h1 { margin:0; font-size:clamp(28px,4vw,44px); font-weight:800; letter-spacing:-.03em; }
+.val-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; } .val-actions.end { justify-content:flex-end; }
+@media (max-width:1100px) { .val-page { padding:20px 22px 40px; } }
+@media (max-width:550px) { .val-page { padding:15px 15px 40px; } }
+
+.val-btn { display:inline-flex; align-items:center; min-height:44px; padding:0 20px; border-radius:999px; border:1px solid #fff;
+  background:rgba(255,255,255,.85); color:var(--ink); font:700 14px inherit; font-family:inherit; text-decoration:none; cursor:pointer; }
+.val-btn:hover { filter:brightness(1.05); }
+.val-btn.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+.val-btn.no { background:var(--low); border-color:var(--low); color:#fff; }
+.val-page :focus-visible { outline:2px solid var(--indigo); outline-offset:2px; }
+
+.val-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.val-tab { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:0 18px; border-radius:999px; border:1px solid #fff;
+  background:rgba(255,255,255,.7); color:var(--ink); font:700 14px inherit; font-family:inherit; cursor:pointer; }
+.val-tab span { min-width:22px; height:22px; padding:0 6px; border-radius:999px; display:grid; place-items:center; font-size:12px; background:rgba(42,45,94,.12); }
+.val-tab.on { background:var(--indigo); color:#fff; border-color:var(--indigo); }
+.val-tab.on span { background:rgba(255,255,255,.25); }
+
+.val-info { padding:12px 16px; border-radius:16px; background:rgba(141,185,240,.45); border:1px solid #8db9f0; font-weight:600; }
+.val-empty { padding:24px; text-align:center; color:var(--muted); }
+.val-list { display:flex; flex-direction:column; gap:18px; }
+.val-card { padding:22px; border-radius:28px; background:rgba(255,255,255,.78); border:1px solid #fff; box-shadow:0 14px 40px rgba(75,63,143,.16); }
+.val-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.val-head h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.02em; }
+.val-muted { margin:4px 0; color:var(--muted); font-size:14px; }
+.val-motif { margin:8px 0; padding:10px 14px; border-radius:14px; background:rgba(245,182,158,.5); border:1px solid var(--low); font-size:14px; }
+.val-chip { padding:6px 14px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.val-chip.en_attente { background:#fff0b3; color:#7a5a00; }
+.val-chip.valide { background:#cdeedd; color:#1d5e43; }
+.val-chip.refuse { background:#f9cfc3; color:#8a2e12; }
+
+.val-table-wrap { margin-top:16px; overflow-x:auto; }
+.val-table { width:100%; border-collapse:collapse; font-size:14px; }
+.val-table th, .val-table td { padding:9px 12px; text-align:center; border-top:1px solid rgba(42,45,94,.12); }
+.val-table th { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); border-top:0; }
+.val-table th:first-child, .val-table td:first-child { text-align:left; }
+
+.val-modal-bg { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(42,45,94,.4); }
+.val-modal { width:100%; max-width:460px; padding:26px; border-radius:28px; background:#fff; display:flex; flex-direction:column; gap:10px; }
+.val-modal h3 { margin:0; font-size:20px; }
+.val-modal textarea { width:100%; padding:12px 14px; border-radius:16px; border:2px solid rgba(42,45,94,.2); font:inherit; color:var(--ink); resize:vertical; }
+.val-err { margin:0; color:#b5401f; font-weight:700; font-size:13px; }

@@ -1,0 +1,1207 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Mulish:wght@400;500;600;700;800&display=swap');
+
+/* ==============================
+   VARIABLES ET CONTENEUR
+============================== */
+
+.mat {
+  --ink: #101044;
+  --mute: #656b99;
+  --orange: #ffab4a;
+  --orange2: #ff941b;
+  --lav: #c9cff2;
+  --card: rgba(255,255,255,0.94);
+
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px 38px 40px;
+
+  color: var(--ink);
+  font-family: 'Mulish', sans-serif;
+
+  background:
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(255, 200, 220, .55),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 5%,
+      rgba(255,255,255,.5),
+      transparent 35%
+    ),
+    linear-gradient(
+      140deg,
+      #d8dcff 0%,
+      #b9bdf7 55%,
+      #d7c4ed 100%
+    );
+}
+
+.mat,
+.mat * {
+  box-sizing: border-box;
+}
+
+.mat h1,
+.mat h2,
+<<<<<<< HEAD
+=======
+.mat-logo,
+>>>>>>> origin/main
+.mat-coef b {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ==============================
+<<<<<<< HEAD
+=======
+   HEADER
+============================== */
+
+.mat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 34px;
+}
+
+.mat-logo {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  white-space: nowrap;
+}
+
+.mat-logo i {
+  color: var(--orange2);
+  font-style: normal;
+}
+
+.mat-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 50px;
+  background: rgba(255,255,255,.72);
+}
+
+.mat-nav a {
+  padding: 12px 18px;
+  border-radius: 30px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: .2s;
+}
+
+.mat-nav a:hover {
+  background: rgba(255,255,255,.9);
+}
+
+.mat-nav a.on {
+  color: #392000;
+  background: linear-gradient(
+    135deg,
+    #ffc04d,
+    #ff981d
+  );
+  box-shadow: 0 5px 14px rgba(242,140,28,.25);
+}
+
+.mat-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mat-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mat-bell b {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ec4760;
+  color: white;
+  font-size: 11px;
+}
+
+/* ==============================
+>>>>>>> origin/main
+   TITRE
+============================== */
+
+.mat-title {
+  margin: 0;
+  font-size: clamp(27px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.5px;
+}
+
+.mat-chip {
+  display: inline-block;
+  padding: 3px 14px;
+  border: 1px solid var(--orange);
+  border-radius: 30px;
+  background: white;
+  color: #a84f00;
+  white-space: nowrap;
+}
+
+.mat-sub {
+  margin: 10px 0 22px;
+  color: #4e5486;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ==============================
+   CARTES
+============================== */
+
+.mat-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow:
+    0 12px 28px rgba(56,54,130,.12);
+}
+
+.mat-sidebar .mat-card + .mat-card {
+  margin-top: 16px;
+}
+
+.mat h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.mat h2 small {
+  margin-left: 8px;
+  color: var(--mute);
+  font: italic 700 13px 'Mulish', sans-serif;
+}
+
+/* ==============================
+   EN-TETE DE CARTE (icone + titre)
+============================== */
+
+.mat-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.mat-card-heading h2 {
+  margin: 0;
+}
+
+.mat-heading-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+}
+
+.mat-heading-icon.orange {
+  background: #fff0dc;
+  color: var(--orange2);
+}
+
+.mat-heading-icon.purple {
+  background: #e8eaff;
+  color: #5158c5;
+}
+
+/* ==============================
+   FORMULAIRES DU HAUT
+============================== */
+
+.mat-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  align-items: stretch;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.mat-grid2 > .mat-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.mat-grid2 > .mat-card + .mat-card {
+  margin-top: 0;
+}
+
+.mat-grid2 .mat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.mat-f {
+  display: block;
+  min-width: 0;
+}
+
+.mat-f.grow {
+  flex: 1;
+}
+
+.mat-f.coef {
+  width: 38%;
+}
+
+.mat-f span {
+  display: block;
+  margin-bottom: 7px;
+  color: #505582;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mat-f input,
+.mat-f select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c4cafa;
+  border-radius: 13px;
+  background: #f9faff;
+  color: var(--ink);
+  font: 700 14px 'Mulish', sans-serif;
+  outline: none;
+  transition: .2s;
+}
+
+.mat-f input:focus,
+.mat-f select:focus {
+  border-color: var(--orange2);
+  box-shadow: 0 0 0 3px rgba(255,171,74,.2);
+}
+
+/* ==============================
+   BOUTONS
+============================== */
+
+.mat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    120deg,
+    #ffbd42,
+    #ff9417
+  );
+
+  color: white;
+  font: 800 14px 'Mulish', sans-serif;
+  cursor: pointer;
+
+  box-shadow: 0 7px 15px rgba(255,151,31,.2);
+  transition: .2s;
+}
+
+.mat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(255,151,31,.3);
+}
+
+.mat-grid2 .mat-btn {
+  margin-top: auto;
+}
+
+.mat-grid2 .mat-form {
+  margin-bottom: 12px;
+}
+
+/* ==============================
+   PILLS
+============================== */
+
+.mat-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.mat-pills span {
+  flex: 1;
+  padding: 9px 10px;
+  margin-bottom: 20px;
+  border: 1px solid #e1e3fa;
+  border-radius: 30px;
+  background: #eff0ff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mat-pills span.on {
+  border-color: var(--orange);
+  background: linear-gradient(
+    120deg,
+    #ffc14c,
+    #ff9c22
+  );
+  color: white;
+}
+
+/* ==============================
+   PARTIE INFERIEURE
+============================== */
+
+.mat-grid3 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* Cadre blanc de la liste des matières */
+
+.mat-subjects-card {
+  width: 100%;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 22px;
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 12px 30px rgba(50,50,120,.13);
+}
+
+/* ==============================
+   TITRE ET RECHERCHE
+============================== */
+
+.mat-listhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.mat-listhead h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.mat-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 270px;
+  max-width: 50%;
+  padding: 0 13px;
+  border: 1px solid #d2d7f5;
+  border-radius: 30px;
+  background: white;
+  color: #7379a6;
+}
+
+.mat-search input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px 'Mulish', sans-serif;
+}
+
+/* ==============================
+   LIGNES DES MATIERES
+============================== */
+
+.mat-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 66px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #e9ebf7;
+  background: white;
+  transition: .2s;
+}
+
+.mat-row:hover {
+  background: #f8f8ff;
+}
+
+.mat-id {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #272044;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.3);
+}
+
+.mat-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.mat-name b,
+.mat-teacher b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.mat-name small,
+.mat-teacher small,
+.mat-coef small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mat-coef {
+  min-width: 65px;
+  text-align: center;
+}
+
+.mat-coef b {
+  display: block;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.mat-tag {
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: #ffead3;
+  color: #984800;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ==============================
+   BOUTONS MODIFIER / SUPPRIMER
+============================== */
+
+.mat-ico {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #e9eaff;
+  color: #5158c5;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.mat-ico:hover {
+  transform: scale(1.08);
+  background: #d9dcff;
+}
+
+.mat-ico.danger {
+  background: #ffe2ec;
+  color: #ec3975;
+}
+
+.mat-ico.danger:hover {
+  background: #ffcddd;
+}
+
+/* ==============================
+   PAGINATION
+============================== */
+
+.mat-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mat-pager span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d8ddf5;
+  border-radius: 50%;
+  background: white;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.mat-pager span.on {
+  border-color: var(--orange);
+  background: linear-gradient(
+    120deg,
+    #ffc04b,
+    #ff941b
+  );
+  color: white;
+}
+
+.mat-pager em {
+  margin-left: 12px;
+  color: var(--mute);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.mat-empty {
+  padding: 25px;
+  color: var(--mute);
+  text-align: center;
+}
+
+/* ==============================
+   COLONNE ENSEIGNANTS
+============================== */
+
+.mat-sidebar {
+  min-width: 0;
+}
+
+.mat-teacher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 13px;
+  border: 1px solid #eceeff;
+  border-radius: 17px;
+  background: white;
+  color: var(--mute);
+  transition: .2s;
+}
+
+.mat-teacher:hover {
+  border-color: #c9cff2;
+  box-shadow: 0 5px 15px rgba(70,70,130,.08);
+}
+
+.mat-teacher > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.mat-av {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.mat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.mat-tags span {
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: #e8eaff;
+  color: #343c91;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ==============================
+   BARRE DES COEFFICIENTS
+============================== */
+
+.mat-bar {
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  margin: 8px 0 14px;
+  overflow: hidden;
+  border-radius: 30px;
+}
+
+.mat-bar span {
+  display: block;
+  min-width: 0;
+}
+
+.mat-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 10px;
+}
+
+.mat-legend span {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mat-legend i {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 2px;
+  border-radius: 50%;
+}
+
+.mat-legend small {
+  display: block;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 1100px) {
+  .mat {
+    padding: 20px 22px 35px;
+  }
+
+<<<<<<< HEAD
+=======
+  .mat-nav a {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+>>>>>>> origin/main
+  .mat-grid3 {
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  }
+
+  .mat-row {
+    gap: 8px;
+  }
+
+  .mat-tag {
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 800px) {
+<<<<<<< HEAD
+=======
+  .mat-head {
+    flex-wrap: wrap;
+  }
+
+  .mat-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+>>>>>>> origin/main
+  .mat-grid2,
+  .mat-grid3 {
+    grid-template-columns: 1fr;
+  }
+
+  .mat-grid2 > .mat-card {
+    height: auto;
+  }
+
+  .mat-title {
+    font-size: 28px;
+  }
+
+  .mat-sidebar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .mat {
+    padding: 15px;
+  }
+
+  .mat-grid2 .mat-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mat-f.coef {
+    width: 100%;
+  }
+
+  .mat-listhead {
+    flex-wrap: wrap;
+  }
+
+  .mat-search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mat-row {
+    flex-wrap: wrap;
+  }
+
+  .mat-name {
+    flex-basis: 55%;
+  }
+
+  .mat-coef {
+    min-width: 55px;
+  }
+
+  .mat-ico {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mat-card,
+  .mat-subject-card {
+    padding: 15px;
+  }
+
+  .mat-legend {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* ==============================
+   MESSAGES D'ERREUR / FEEDBACK
+============================== */
+
+.mat-error {
+  margin: 0 0 10px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: #ffe2ec;
+  color: #d1345b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mat-flash {
+  margin: 10px 0 0;
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: #ffe2ec;
+  color: #d1345b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mat-flash.ok {
+  background: #e2f8e8;
+  color: #1e9e4a;
+}
+
+/* ==============================
+   MODALES
+============================== */
+
+.mat-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(16, 16, 68, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.mat-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 25px 60px rgba(20, 20, 60, 0.3);
+  animation: matPop 0.25s ease;
+}
+
+.mat-modal.small {
+  max-width: 380px;
+}
+
+@keyframes matPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mat-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.mat-modal-head h3 {
+  margin: 0;
+  font: 800 19px 'Plus Jakarta Sans', sans-serif;
+  color: var(--ink);
+}
+
+.mat-modal-x {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #eef0ff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.mat-modal-x:hover {
+  background: #dfe3ff;
+}
+
+.mat-modal .mat-f {
+  margin-bottom: 14px;
+}
+
+.mat-modal-text {
+  margin: 0 0 18px;
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.mat-modal-text b {
+  color: var(--ink);
+}
+
+.mat-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mat-modal-actions .mat-btn {
+  margin-top: 0;
+  width: auto;
+  flex: 1;
+}
+
+/* ==============================
+   VARIANTES DE BOUTONS
+============================== */
+
+.mat-btn.ghost {
+  background: #eef0ff;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.mat-btn.ghost:hover {
+  background: #e0e4ff;
+  box-shadow: none;
+}
+
+.mat-btn.danger {
+  background: linear-gradient(120deg, #ff5f7e, #ec3975);
+  box-shadow: 0 7px 15px rgba(236, 57, 117, 0.25);
+}
+
+.mat-btn.danger:hover {
+  box-shadow: 0 10px 20px rgba(236, 57, 117, 0.35);
+}
+/* ==========================================================
+   AJOUTS : choix de la classe (niveau + section), spécialités
+   À coller À LA FIN de MatieresDesign.css
+========================================================== */
+
+/* ---------- Carte "classe sélectionnée" ---------- */
+
+.mat-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 34px;
+  margin-bottom: 20px;
+  padding: 16px 22px;
+}
+
+.mat-ctx-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mat-ctx-label {
+  color: #505582;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.mat-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mat-seg-btn {
+  padding: 9px 18px;
+  border: 1px solid #e1e3fa;
+  border-radius: 30px;
+  background: #eff0ff;
+  color: var(--ink);
+  font: 800 13px 'Mulish', sans-serif;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.mat-seg-btn:hover {
+  background: #e3e6ff;
+}
+
+.mat-seg-btn.on {
+  border-color: var(--orange);
+  background: linear-gradient(120deg, #ffc14c, #ff9c22);
+  color: white;
+  box-shadow: 0 5px 12px rgba(255, 151, 31, .25);
+}
+
+.mat-ctx-sum {
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.mat-ctx-sum b {
+  display: block;
+  color: var(--ink);
+  font: 800 17px 'Plus Jakarta Sans', sans-serif;
+}
+
+/* ---------- Champ pleine largeur sous la ligne nom / coefficient ---------- */
+
+.mat-f.full {
+  margin-bottom: 12px;
+}
+
+/* ---------- Indications (spécialité requise, destination) ---------- */
+
+.mat-hint {
+  margin: 0 0 12px;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mat-hint b {
+  color: var(--ink);
+}
+
+.mat-hint.warn,
+.mat-hint.warn b {
+  color: #d1345b;
+}
+
+/* ---------- Étiquettes des enseignants (avec bouton retirer) ---------- */
+
+.mat-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mat-tags span button {
+  padding: 0 0 0 2px;
+  border: none;
+  background: transparent;
+  color: #343c91;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mat-tags span button:hover {
+  color: #ec3975;
+}
+
+.mat-none {
+  color: var(--mute);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* ---------- Bouton et champs désactivés ---------- */
+
+.mat-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.mat-f select:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 800px) {
+  .mat-ctx-sum {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+/* ===== CORRECTION SELECTION NIVEAU / SECTION ===== */
+
+.mat .mat-context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 35px;
+  width: 100%;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.mat .mat-ctx-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.mat .mat-ctx-label {
+  color: #505582;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mat .mat-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mat .mat-seg-btn {
+  padding: 10px 18px;
+  border: 1px solid #dfe2f8;
+  border-radius: 30px;
+  background: #f1f2ff;
+  color: #101044;
+  font-family: 'Mulish', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mat .mat-seg-btn:hover {
+  background: #e2e5ff;
+  transform: translateY(-1px);
+}
+
+.mat .mat-seg-btn.on {
+  border-color: #ffab4a;
+  background: linear-gradient(120deg, #ffc14c, #ff941b);
+  color: white;
+  box-shadow: 0 5px 12px rgba(255, 151, 31, 0.25);
+}
+
+.mat .mat-ctx-sum {
+  margin-left: auto;
+  color: #656b99;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.mat .mat-ctx-sum b {
+  display: block;
+  margin-top: 5px;
+  color: #101044;
+  font-size: 17px;
+  font-weight: 800;
+}
