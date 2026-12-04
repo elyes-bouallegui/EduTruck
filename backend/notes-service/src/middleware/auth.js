@@ -1,42 +1,68 @@
-const jwt = require("jsonwebtoken");
+// src/middleware/auth.js
+//
+// Authentification / autorisation déléguées à l'Authentication Service (SOAP).
+//
+// This service NEVER verifies tokens locally: no jsonwebtoken dependency,
+// no JWT_SECRET. Every check is delegated to authentication-service via
+// authClient.identifierUtilisateur / authClient.verifierAdmin.
+//
+// Rules:
+//  - the role and account state always come from the authentication-service
+//    response, never from the token;
+//  - fail closed: service unavailable, invalid or unexpected response =>
+//    access denied.
+//
+// Each helper returns either the caller's identity
+//   { idUtilisateur, role }   (requireAnyUser, requireEnseignantOrAdmin)
+//   { idUtilisateur }         (requireEnseignant)
+// or a ready-to-send failure payload
+//   { success: false, message }.
+
 const authClient = require("../services/authClient");
 
-// ─── Token verification ──────────────────────────────────────────────
+const MSG_INDISPONIBLE =
+  "Authentication service unavailable. Please try again later.";
 
-const verifyToken = (jeton) => {
-  if (typeof jeton !== "string" || !jeton.trim()) {
-    throw new Error("Authentication token required.");
+const MSG_UNAUTHORIZED =
+  "Unauthorized: valid authentication token required.";
+
+// Identify the caller via authentication-service.
+// Returns { idUtilisateur, role } or { success: false, message }.
+const identifyCaller = async (jeton) => {
+  let r;
+  try {
+    r = await authClient.identifierUtilisateur(jeton);
+  } catch (error) {
+    console.error("Auth identifierUtilisateur error:", error.message);
+    return { success: false, message: MSG_INDISPONIBLE };
   }
 
-  if (!process.env.JWT_SECRET) {
-    throw new Error("Authentication configuration error.");
+  // authentication-service uses the French flag `succes`.
+  if (
+    r === null ||
+    typeof r !== "object" ||
+    typeof r.succes !== "boolean" ||
+    typeof r.code !== "string"
+  ) {
+    console.error("Auth identifierUtilisateur: unexpected response shape.");
+    return { success: false, message: MSG_INDISPONIBLE };
   }
 
-  const payload = jwt.verify(jeton, process.env.JWT_SECRET);
-
-  if (typeof payload.sub !== "string") {
-    throw new Error("Invalid token.");
+  if (r.succes !== true || r.code !== "OK") {
+    if (r.code === "INACTIF") {
+      return { success: false, message: "Account disabled." };
+    }
+    return { success: false, message: MSG_UNAUTHORIZED };
   }
 
-  return {
-    idUtilisateur: Number(payload.sub),
-    role: payload.role,
-  };
+  const id = Number(r.idUtilisateur);
+  if (!Number.isInteger(id) || id <= 0 || r.actif !== true) {
+    console.error("Auth identifierUtilisateur: incoherent success response.");
+    return { success: false, message: MSG_INDISPONIBLE };
+  }
+
+  return { idUtilisateur: id, role: r.role };
 };
-
-const isAuthError = (error) =>
-  ["JsonWebTokenError", "TokenExpiredError"].includes(error.name) ||
-  error.message === "Authentication token required." ||
-  error.message === "Authentication configuration error.";
-
-const authErrorMessage = (error, fallback) =>
-  isAuthError(error)
-    ? "Unauthorized: valid authentication token required."
-    : fallback;
-
-// ─── Role helpers ────────────────────────────────────────────────────
-// Each returns either the caller's identity or a ready-to-send failure
-// payload { success: false, message }.
 
 // Admin only (cross-verified via auth-service).
 // Returns null when allowed, or { success: false, message }.
@@ -54,102 +80,55 @@ const requireAdmin = async (jeton) => {
     return null;
   } catch (error) {
     console.error("Auth service unreachable:", error);
-
-    return {
-      success: false,
-      message: "Authentication service unavailable. Please try again later.",
-    };
+    return { success: false, message: MSG_INDISPONIBLE };
   }
 };
 
-// Teacher only (JWT-local).  Returns { idUtilisateur } or failure payload.
-const requireEnseignant = (jeton) => {
-  try {
-    const user = verifyToken(jeton);
-
-    if (user.role !== "enseignant") {
-      return {
-        success: false,
-        message: "Unauthorized: teacher access required.",
-      };
-    }
-    return { idUtilisateur: user.idUtilisateur };
-  } catch (error) {
+// Teacher only. Returns { idUtilisateur } or failure payload.
+const requireEnseignant = async (jeton) => {
+  const caller = await identifyCaller(jeton);
+  if (caller.success === false) return caller;
+  if (caller.role !== "enseignant") {
     return {
       success: false,
-      message: authErrorMessage(error, "Authentication failed."),
+      message: "Unauthorized: teacher access required.",
     };
   }
+  return { idUtilisateur: caller.idUtilisateur };
 };
 
-// Student only (JWT-local).  Returns { idUtilisateur } or failure payload.
-const requireEtudiant = (jeton) => {
-  try {
-    const user = verifyToken(jeton);
-
-    if (user.role !== "etudiant") {
-      return {
-        success: false,
-        message: "Unauthorized: student access required.",
-      };
-    }
-    return { idUtilisateur: user.idUtilisateur };
-  } catch (error) {
-    return {
-      success: false,
-      message: authErrorMessage(error, "Authentication failed."),
-    };
-  }
-};
-
-// Teacher or admin.  Returns { idUtilisateur, role } or failure payload.
+// Teacher or admin. Returns { idUtilisateur, role } or failure payload.
 const requireEnseignantOrAdmin = async (jeton) => {
-  try {
-    const user = verifyToken(jeton);
+  const caller = await identifyCaller(jeton);
+  if (caller.success === false) return caller;
 
-    if (user.role === "enseignant") {
-      return { idUtilisateur: user.idUtilisateur, role: "enseignant" };
-    }
-
-    if (user.role === "admin") {
-      const denied = await requireAdmin(jeton);
-      if (denied) return denied;
-
-      return { idUtilisateur: user.idUtilisateur, role: "admin" };
-    }
-
-    return {
-      success: false,
-      message: "Unauthorized: teacher or admin access required.",
-    };
-  } catch (error) {
-    return {
-      success: false,
-      message: authErrorMessage(error, "Authentication failed."),
-    };
+  if (caller.role === "enseignant") {
+    return { idUtilisateur: caller.idUtilisateur, role: "enseignant" };
   }
+
+  if (caller.role === "admin") {
+    // Re-verify admin via auth-service (fail-closed).
+    const denied = await requireAdmin(jeton);
+    if (denied) return denied;
+    return { idUtilisateur: caller.idUtilisateur, role: "admin" };
+  }
+
+  return {
+    success: false,
+    message: "Unauthorized: teacher or admin access required.",
+  };
 };
 
-// Any authenticated user.  Returns { idUtilisateur, role } or failure payload.
-const requireAnyUser = (jeton) => {
-  try {
-    const user = verifyToken(jeton);
-
-    return { idUtilisateur: user.idUtilisateur, role: user.role };
-  } catch (error) {
-    return {
-      success: false,
-      message: authErrorMessage(error, "Authentication failed."),
-    };
-  }
+// Any authenticated user. Returns { idUtilisateur, role } or failure payload.
+const requireAnyUser = async (jeton) => {
+  const caller = await identifyCaller(jeton);
+  if (caller.success === false) return caller;
+  return { idUtilisateur: caller.idUtilisateur, role: caller.role };
 };
 
 module.exports = {
-  verifyToken,
   requireAdmin,
   requireEnseignant,
-  requireEtudiant,
   requireEnseignantOrAdmin,
   requireAnyUser,
-  authErrorMessage,
 };

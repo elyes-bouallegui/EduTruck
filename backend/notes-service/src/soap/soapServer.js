@@ -6,7 +6,7 @@ const evaluationController = require("../controllers/EvaluationController");
 const noteController = require("../controllers/NoteController");
 const statistiqueController = require("../controllers/StatistiqueController");
 
-// ─── Load and clean the WSDL ─────────────────────────────────────────
+// ─── Load and clean the WSDL ──────────────────────────────────────────
 
 const wsdlPath = path.join(__dirname, "notes.wsdl");
 
@@ -19,64 +19,102 @@ const wsdlXml = fs
   .replace(/^\uFEFF/, "")
   .trimStart();
 
+// Every operation declared in notes.wsdl must have a matching implementation
+// here and a matching ${op}Input message in the WSDL. Checked at startup.
+const REQUIRED_OPERATIONS = [
+  "creerEvaluation",
+  "listerEvaluations",
+  "obtenirEvaluationParId",
+  "modifierEvaluation",
+  "supprimerEvaluation",
+  "saisirNote",
+  "saisirNotesEnMasse",
+  "modifierNote",
+  "obtenirNotesParEvaluation",
+  "obtenirNotesParEtudiant",
+  "supprimerNote",
+  "calculerMoyenneEtudiant",
+  "calculerMoyenneClasse",
+  "obtenirStatistiquesEvaluation",
+  "obtenirStatistiquesMatiere",
+  "obtenirClassementEtudiants",
+];
+
+// Generic failure payload returned if a controller throws past its own catch.
+// Controllers already return { success, message, ... } on every path; this
+// wrapper is a last-resort safety net so no exception escapes as a SOAP fault.
+const handle = (operation, controllerFn) => async (args) => {
+  try {
+    return await controllerFn(args);
+  } catch (error) {
+    console.error(`SOAP ${operation} error:`, error.message);
+    return {
+      success: false,
+      message: "An internal error occurred while processing the request.",
+    };
+  }
+};
+
 const services = {
   NoteService: {
     NoteServicePort: {
       // ── Evaluation CRUD ──
-      creerEvaluation: async (args) =>
-        evaluationController.creerEvaluation(args),
-
-      listerEvaluations: async (args) =>
-        evaluationController.listerEvaluations(args),
-
-      obtenirEvaluationParId: async (args) =>
-        evaluationController.obtenirEvaluationParId(args),
-
-      modifierEvaluation: async (args) =>
-        evaluationController.modifierEvaluation(args),
-
-      supprimerEvaluation: async (args) =>
-        evaluationController.supprimerEvaluation(args),
+      creerEvaluation: handle("creerEvaluation", evaluationController.creerEvaluation),
+      listerEvaluations: handle("listerEvaluations", evaluationController.listerEvaluations),
+      obtenirEvaluationParId: handle("obtenirEvaluationParId", evaluationController.obtenirEvaluationParId),
+      modifierEvaluation: handle("modifierEvaluation", evaluationController.modifierEvaluation),
+      supprimerEvaluation: handle("supprimerEvaluation", evaluationController.supprimerEvaluation),
 
       // ── Note CRUD ──
-      saisirNote: async (args) => noteController.saisirNote(args),
-
-      saisirNotesEnMasse: async (args) =>
-        noteController.saisirNotesEnMasse(args),
-
-      modifierNote: async (args) => noteController.modifierNote(args),
-
-      obtenirNotesParEvaluation: async (args) =>
-        noteController.obtenirNotesParEvaluation(args),
-
-      obtenirNotesParEtudiant: async (args) =>
-        noteController.obtenirNotesParEtudiant(args),
-
-      supprimerNote: async (args) => noteController.supprimerNote(args),
+      saisirNote: handle("saisirNote", noteController.saisirNote),
+      saisirNotesEnMasse: handle("saisirNotesEnMasse", noteController.saisirNotesEnMasse),
+      modifierNote: handle("modifierNote", noteController.modifierNote),
+      obtenirNotesParEvaluation: handle("obtenirNotesParEvaluation", noteController.obtenirNotesParEvaluation),
+      obtenirNotesParEtudiant: handle("obtenirNotesParEtudiant", noteController.obtenirNotesParEtudiant),
+      supprimerNote: handle("supprimerNote", noteController.supprimerNote),
 
       // ── Statistiques ──
-      calculerMoyenneEtudiant: async (args) =>
-        statistiqueController.calculerMoyenneEtudiant(args),
-
-      calculerMoyenneClasse: async (args) =>
-        statistiqueController.calculerMoyenneClasse(args),
-
-      obtenirStatistiquesEvaluation: async (args) =>
-        statistiqueController.obtenirStatistiquesEvaluation(args),
-
-      obtenirStatistiquesMatiere: async (args) =>
-        statistiqueController.obtenirStatistiquesMatiere(args),
-
-      obtenirClassementEtudiants: async (args) =>
-        statistiqueController.obtenirClassementEtudiants(args),
+      calculerMoyenneEtudiant: handle("calculerMoyenneEtudiant", statistiqueController.calculerMoyenneEtudiant),
+      calculerMoyenneClasse: handle("calculerMoyenneClasse", statistiqueController.calculerMoyenneClasse),
+      obtenirStatistiquesEvaluation: handle("obtenirStatistiquesEvaluation", statistiqueController.obtenirStatistiquesEvaluation),
+      obtenirStatistiquesMatiere: handle("obtenirStatistiquesMatiere", statistiqueController.obtenirStatistiquesMatiere),
+      obtenirClassementEtudiants: handle("obtenirClassementEtudiants", statistiqueController.obtenirClassementEtudiants),
     },
   },
 };
 
-// ─── Attach to the HTTP server ───────────────────────────────────────
+// ─── Attach to the HTTP server ────────────────────────────────────────
 
 function attachSoapServer(server) {
-  const soapServer = soap.listen(server, "/soap/notes", services, wsdlXml);
+  const soapServer = soap.listen(
+    server,
+    "/soap/notes",
+    services,
+    wsdlXml,
+    (err) => {
+      if (err) {
+        console.error("Failed to parse WSDL:", err);
+        throw err;
+      }
+
+      const messages = Object.keys(soapServer.wsdl.definitions.messages);
+      const missing = REQUIRED_OPERATIONS.filter(
+        (op) => !messages.includes(`${op}Input`),
+      );
+
+      if (missing.length > 0) {
+        throw new Error(
+          `WSDL at ${wsdlPath} is missing operation(s): ${missing.join(", ")}. ` +
+            "Update the file next to soapServer.js and restart the server.",
+        );
+      }
+
+      console.log("SOAP WSDL loaded successfully.");
+      console.log("SOAP operations:", REQUIRED_OPERATIONS.length);
+      console.log("SOAP endpoint: /soap/notes");
+      console.log("WSDL available at: /soap/notes?wsdl");
+    },
+  );
 
   const DEBUG_SOAP = process.env.DEBUG_SOAP === "true";
 
@@ -93,11 +131,6 @@ function attachSoapServer(server) {
       console.log(`SOAP request: ${methodName}`);
     });
   }
-
-  console.log("SOAP WSDL loaded successfully.");
-  console.log("SOAP operations: 16");
-  console.log("SOAP endpoint: /soap/notes");
-  console.log("WSDL available at: /soap/notes?wsdl");
 
   return soapServer;
 }
