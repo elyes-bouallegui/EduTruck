@@ -1,0 +1,596 @@
+import { createContext, useContext, useEffect, useState } from "react";
+import {
+  consulterProfil,
+  getIdUtilisateur,
+  getNomAffiche,
+  listerEtudiantsClasse,
+} from "../../../esbClient";
+import { matieresParEnseignant } from "../../../matiereClient";
+import {
+  creerEvaluation,
+  listerEvaluations,
+  obtenirNotesParEvaluation,
+  saisirNotesEnMasse,
+} from "../../../notesClient";
+import { genererPdfNotes } from "../utils/pdfNotes";
+
+export const BASE = "/enseignant"; // chemin de base des routes
+
+/* ---------- Couleurs des trois niveaux ---------- */
+export const HIGH = "#4B3F8F"; // élevé : 15 et plus
+export const MID = "#8DB9F0"; // moyen : 10 à 14,9
+export const LOW = "#F08F6B"; // faible : moins de 10
+
+/* ---------- Types de notes ---------- */
+// Valeurs de typeEvaluation reprises de Notes.jsx (DS | EXAMEN | TP | ORAL dans le WSDL notes).
+// ⚠ TD n'y figure pas : la colonne TD des anciennes données d'exemple n'existe plus.
+export const TYPES = ["TP", "DS", "EXAMEN"];
+export const TYPE_LABEL = { TP: "TP", DS: "DS", EXAMEN: "Examen" };
+
+// Barème utilisé quand une évaluation doit être créée depuis cette page
+const DEFAULT_BAREME = 20;
+
+/**
+ * @deprecated Les classes viennent maintenant de useEnseignant().classes.
+ * Export conservé vide uniquement pour ne pas casser un import existant
+ * (ex. MessagesEnseignant.jsx, non fourni) ; il ne contient plus aucune donnée.
+ */
+export const CLASSES = [];
+
+/* ---------- Correspondance matière -> classe ---------- */
+// ⚠ À CONFIRMER (identique à Notes.jsx) : le service matière décrit une classe par
+// niveau + filière + spécialité, alors que l'étudiant porte une chaîne libre `classe`.
+// Cette fonction doit renvoyer EXACTEMENT la valeur stockée dans Utilisateur.classe.
+const classeDeMatiere = (m) =>
+  `${m.filiere || ""}${m.niveau || ""}${m.specialite ? `-${m.specialite}` : ""}`;
+
+/* ---------- Valeurs par défaut d'une évaluation créée depuis cette page ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const isoDate = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const anneeUniversitaire = (d) => {
+  const start = d.getMonth() + 1 >= 9 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+};
+const semestreDe = (d) => {
+  const m = d.getMonth() + 1;
+  return m >= 9 || m === 1 ? 1 : 2;
+};
+
+/* ---------- Utilitaires ---------- */
+const toNum = (raw) => parseFloat(String(raw).replace(",", "."));
+const trim = (v) => String(v ?? "").trim();
+export const fmt = (v) =>
+  (Math.round(v * 100) / 100).toString().replace(".", ",");
+const catOf = (v) => {
+  if (v >= 15) return { label: "Élevé", color: HIGH };
+  if (v >= 10) return { label: "Moyen", color: MID };
+  return { label: "Faible", color: LOW };
+};
+export const plural = (k) => `${k} ${k > 1 ? "étudiants" : "étudiant"}`;
+const nomComplet = (e) =>
+  `${e.prenom} ${e.nom}`.trim() || e.nomUtilisateur || `Étudiant ${e.id}`;
+const initiales = (nom) => {
+  const [a = "", b = ""] = nom.split(" ");
+  return (a[0] || "") + (b[0] || "");
+};
+
+/* ---------- Import CSV (traitement local : remplit la grille, l'enregistrement passe par SOAP) ---------- */
+const norm = (s) =>
+  String(s)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+const parseCsv = (text) => {
+  const lines = text
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
+  if (!lines.length) return [];
+  const sep = lines[0].includes(";") ? ";" : ",";
+  return lines.map((l) =>
+    l.split(sep).map((c) => c.trim().replace(/^"|"$/g, "")),
+  );
+};
+
+/* ---------- Contexte partagé entre les pages ---------- */
+const Ctx = createContext(null);
+export const useEnseignant = () => {
+  const ctx = useContext(Ctx);
+  if (!ctx)
+    throw new Error(
+      "useEnseignant doit être utilisé dans <EnseignantLayout> (vérifiez vos routes).",
+    );
+  return ctx;
+};
+
+const EMPTY_SHEET = { status: "idle", evals: {}, initial: {}, error: "" };
+
+export function EnseignantProvider({ children }) {
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((k) => k + 1);
+
+  const [boot, setBoot] = useState({ status: "loading", error: "" });
+  const [classes, setClasses] = useState([]); // [{ nom, mats:[{id,nom,coef,types}], etudiants:[…], students:[noms] }]
+  const [ci, setCi] = useState(0);
+  const [mi, setMi] = useState(0);
+  const [focus, setFocus] = useState("Moyenne"); // Moyenne, TP, DS ou EXAMEN
+  const [sheet, setSheet] = useState(EMPTY_SHEET); // évaluations + notes enregistrées de la sélection
+  const [grades, setGrades] = useState({}); // { [type]: { [etudiantId]: texte saisi } }
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
+  const [saveError, setSaveError] = useState("");
+  const [q, setQ] = useState("");
+  const [importMsg, setImportMsg] = useState(null);
+  // Messagerie : aucun service ni client SOAP n'existe pour l'instant, donc aucune donnée.
+  const [messages, setMessages] = useState({});
+
+  /* ---- 1. Matières de l'enseignant (matiere-service) -> classes -> étudiants (auth-service) ---- */
+  useEffect(() => {
+    let off = false;
+    setBoot({ status: "loading", error: "" });
+    (async () => {
+      try {
+        let id = getIdUtilisateur();
+        if (!id) id = (await consulterProfil())?.idUtilisateur || 0;
+        if (!id)
+          throw new Error(
+            "Identifiant utilisateur introuvable : reconnectez-vous.",
+          );
+
+        const { matieres } = await matieresParEnseignant(id);
+        const map = new Map();
+        for (const m of matieres) {
+          const nom = classeDeMatiere(m);
+          if (!map.has(nom)) map.set(nom, { nom, mats: [] });
+          map.get(nom).mats.push({
+            id: m.id,
+            nom: m.nom_matiere,
+            coef: Number(m.coefficient) || 0,
+            types: TYPES,
+          });
+        }
+        const base = [...map.values()].sort((a, b) =>
+          a.nom.localeCompare(b.nom),
+        );
+        const lists = await Promise.all(
+          base.map((c) => listerEtudiantsClasse(c.nom)),
+        );
+        if (off) return;
+
+        setClasses(
+          base.map((c, i) => {
+            const etudiants = [...lists[i]].sort((a, b) =>
+              nomComplet(a).localeCompare(nomComplet(b)),
+            );
+            return { ...c, etudiants, students: etudiants.map(nomComplet) };
+          }),
+        );
+        setBoot({ status: "ready", error: "" });
+      } catch (e) {
+        if (!off) setBoot({ status: "error", error: e.message });
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [reloadKey]);
+
+  const ciSafe = Math.min(ci, Math.max(0, classes.length - 1));
+  const cls = classes[ciSafe];
+  const miSafe = cls ? Math.min(mi, cls.mats.length - 1) : 0;
+  const mat = cls?.mats[miSafe];
+  const etudiants = cls?.etudiants ?? [];
+  const types = TYPES;
+  const focusT =
+    focus === "Moyenne" || types.includes(focus) ? focus : "Moyenne";
+  const focusLabel = focusT === "Moyenne" ? "Moyenne" : TYPE_LABEL[focusT];
+  const classeNom = cls?.nom;
+  const matId = mat?.id;
+
+  /* ---- 2. Évaluations (une par type) et leurs notes (notes-service) ---- */
+  useEffect(() => {
+    if (boot.status !== "ready" || !classeNom || !matId) return;
+    let off = false;
+    setSheet({ ...EMPTY_SHEET, status: "loading" });
+    setGrades({});
+    setSaved(false);
+    setSaveError("");
+    setImportMsg(null);
+    (async () => {
+      try {
+        const entries = await Promise.all(
+          TYPES.map(async (t) => {
+            const l = await listerEvaluations({
+              matiereId: matId,
+              classe: classeNom,
+              typeEvaluation: t,
+            });
+            const evaluation = l.evaluations[0] || null; // la plus récente
+            const initial = {};
+            if (evaluation) {
+              const n = await obtenirNotesParEvaluation(evaluation.id);
+              for (const x of n.notes) {
+                initial[x.etudiantId] =
+                  x.valeur === "" ? "" : String(Number(x.valeur));
+              }
+            }
+            return [t, evaluation, initial];
+          }),
+        );
+        if (off) return;
+        const evals = {};
+        const initial = {};
+        for (const [t, ev, ini] of entries) {
+          evals[t] = ev;
+          initial[t] = ini;
+        }
+        setSheet({ status: "ready", evals, initial, error: "" });
+        setGrades(initial);
+      } catch (e) {
+        if (!off)
+          setSheet({ ...EMPTY_SHEET, status: "error", error: e.message });
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [boot.status, classeNom, matId, reloadKey]);
+
+  const chooseClass = (i) => {
+    setCi(i);
+    setMi(0);
+    setSaved(false);
+    setQ("");
+    setImportMsg(null);
+  };
+  const chooseMat = (j) => {
+    setMi(j);
+    setSaved(false);
+    setImportMsg(null);
+  };
+
+  const setGrade = (i, t, value) => {
+    const s = etudiants[i];
+    if (!s || saving) return;
+    setGrades((g) => ({ ...g, [t]: { ...g[t], [s.id]: value } }));
+    setSaved(false);
+    setSaveError("");
+  };
+
+  /* Lignes + validation (chaque note entre 0 et le barème de l'évaluation, sinon le service refuse) */
+  const baremeOf = (t) => Number(sheet.evals[t]?.bareme) || DEFAULT_BAREME;
+  let invalidCount = 0;
+  let filledCount = 0;
+  const allRows = etudiants.map((s, i) => {
+    const cells = types.map((t) => {
+      const raw = grades[t]?.[s.id] ?? "";
+      const filled = trim(raw) !== "";
+      const num = toNum(raw);
+      const bareme = baremeOf(t);
+      const bad = filled && (Number.isNaN(num) || num < 0 || num > bareme);
+      const ok = filled && !bad;
+      if (filled) filledCount++;
+      if (bad) invalidCount++;
+      return {
+        t,
+        raw,
+        num,
+        bareme,
+        v20: ok ? (num / bareme) * 20 : null,
+        bad,
+        ok,
+      };
+    });
+    const oks = cells.filter((c) => c.ok);
+    const moy = oks.length
+      ? oks.reduce((a, c) => a + c.v20, 0) / oks.length
+      : null;
+    const one = cells.find((c) => c.t === focusT);
+    const score = focusT === "Moyenne" ? moy : one && one.ok ? one.v20 : null;
+    const nom = nomComplet(s);
+    return {
+      i,
+      id: s.id,
+      nom,
+      cells,
+      moy,
+      score,
+      ok: score !== null,
+      cat: score !== null ? catOf(score) : null,
+      moyCat: moy !== null ? catOf(moy) : null,
+      init: initiales(nom),
+    };
+  });
+
+  /* Statistiques de la classe (sur le type analysé) */
+  const valid = allRows
+    .filter((r) => r.ok)
+    .map((r) => ({ v: r.score, nom: r.nom }));
+  const n = valid.length;
+  const high = valid.filter((x) => x.v >= 15).length;
+  const mid = valid.filter((x) => x.v >= 10 && x.v < 15).length;
+  const low = valid.filter((x) => x.v < 10).length;
+  const pctHigh = n ? Math.round((high / n) * 100) : 0;
+  const pctMid = n ? Math.round((mid / n) * 100) : 0;
+  const pctLow = n ? Math.max(0, 100 - pctHigh - pctMid) : 0;
+  const avg = n ? valid.reduce((s, x) => s + x.v, 0) / n : 0;
+  const best = n ? valid.reduce((a, x) => (x.v > a.v ? x : a)) : null;
+  const worst = n ? valid.reduce((a, x) => (x.v < a.v ? x : a)) : null;
+
+  const total = etudiants.length * types.length;
+  const totalEtudiants = classes.reduce((s, c) => s + c.etudiants.length, 0);
+  const nonLusMsgs = Object.values(messages)
+    .flat()
+    .filter((m) => m.de === "etudiant" && !m.lu).length;
+  const subLabel =
+    focusT === "Moyenne" ? "moyenne sur 20" : `${focusLabel} sur 20`;
+
+  /* États d'affichage */
+  let bootEtat = { kind: "ready", message: "" };
+  if (boot.status === "loading")
+    bootEtat = {
+      kind: "loading",
+      message: "Chargement de vos classes et matières…",
+    };
+  else if (boot.status === "error")
+    bootEtat = { kind: "error", message: boot.error };
+  else if (!classes.length)
+    bootEtat = {
+      kind: "empty",
+      message:
+        "Aucune matière ne vous est affectée pour le moment. Contactez l'administration.",
+    };
+
+  let etat = { kind: "ready", message: "" };
+  if (sheet.status === "error") etat = { kind: "error", message: sheet.error };
+  else if (sheet.status !== "ready")
+    etat = {
+      kind: "loading",
+      message: "Chargement des étudiants et des notes…",
+    };
+  else if (!etudiants.length)
+    etat = {
+      kind: "empty",
+      message: `Aucun étudiant trouvé pour la classe « ${classeNom} ».`,
+    };
+  const ready = etat.kind === "ready";
+
+  const dirty = types.some((t) =>
+    etudiants.some(
+      (s) => trim(grades[t]?.[s.id]) !== trim(sheet.initial[t]?.[s.id]),
+    ),
+  );
+  const canSave = ready && !saving && invalidCount === 0 && dirty;
+  const canPdf = ready && invalidCount === 0 && filledCount > 0;
+  const locked = saving; // champs désactivés pendant l'enregistrement
+
+  /* ---- Enregistrement : crée l'évaluation de chaque type si besoin, puis saisirNotesEnMasse ---- */
+  const enregistrer = async () => {
+    if (!canSave) return;
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+    const evals = { ...sheet.evals };
+    const initial = { ...sheet.initial };
+    const failed = [];
+    let count = 0;
+
+    for (const t of types) {
+      const cur = grades[t] || {};
+      const ini = sheet.initial[t] || {};
+      if (!etudiants.some((s) => trim(cur[s.id]) !== trim(ini[s.id]))) continue;
+      try {
+        let ev = evals[t];
+        if (!ev) {
+          const now = new Date();
+          const r = await creerEvaluation({
+            matiereId: mat.id,
+            titre: `${TYPE_LABEL[t]} ${mat.nom}`.slice(0, 100),
+            typeEvaluation: t,
+            bareme: DEFAULT_BAREME,
+            coefficient: mat.coef > 0 ? mat.coef : 1,
+            classe: cls.nom,
+            dateEvaluation: isoDate(now),
+            semestre: semestreDe(now),
+            anneeUniversitaire: anneeUniversitaire(now),
+          });
+          ev = r.evaluation;
+          evals[t] = ev; // mémorisée : un nouvel essai ne la recrée pas
+        }
+        // Notes remplies + notes précédemment enregistrées que l'on efface (valeur "")
+        const notes = etudiants
+          .filter((s) => trim(cur[s.id]) !== "" || trim(ini[s.id]) !== "")
+          .map((s) => ({
+            etudiantId: s.id,
+            valeur: trim(cur[s.id]).replace(",", "."),
+          }));
+        await saisirNotesEnMasse({ evaluationId: ev.id, notes });
+        const init = {};
+        for (const x of notes) init[x.etudiantId] = x.valeur;
+        initial[t] = init;
+        count += notes.filter((x) => x.valeur !== "").length;
+      } catch (e) {
+        failed.push(`${TYPE_LABEL[t]} : ${e.message}`);
+      }
+    }
+
+    setSheet((s) => ({ ...s, evals, initial }));
+    setSavedCount(count);
+    if (failed.length)
+      setSaveError(`Enregistrement incomplet. ${failed.join(" · ")}`);
+    else setSaved(true);
+    setSaving(false);
+  };
+
+  /* ---- PDF local (jsPDF) : généré à partir des notes affichées, rien n'est envoyé ---- */
+  const lignes = allRows.map((r) => ({
+    nom: r.nom,
+    notes: Object.fromEntries(
+      r.cells.map((c) => [TYPE_LABEL[c.t], c.ok ? c.v20 : null]),
+    ),
+    moy: r.moy,
+  }));
+  const telechargerPdf = () =>
+    genererPdfNotes({
+      classe: cls.nom,
+      matiere: mat.nom,
+      coef: mat.coef,
+      types: types.map((t) => TYPE_LABEL[t]),
+      lignes,
+      enseignant: getNomAffiche(),
+    }).telecharger();
+
+  const ringBackground = n
+    ? `conic-gradient(${HIGH} 0 ${pctHigh}%, ${MID} ${pctHigh}% ${pctHigh + pctMid}%, ${LOW} ${pctHigh + pctMid}% 100%)`
+    : "rgba(255,255,255,0.6)";
+
+  let insight;
+  if (!n) insight = "Saisissez des notes pour voir l’analyse de la classe.";
+  else if (pctLow >= 30)
+    insight = `Attention : ${pctLow} % des étudiants sont sous 10/20. Un point de rattrapage peut être utile.`;
+  else if (pctHigh >= 40)
+    insight = `Belle dynamique : ${pctHigh} % de la classe dépasse 15/20.`;
+  else insight = "La classe se concentre dans la zone moyenne, entre 10 et 15.";
+
+  const levels = [
+    {
+      label: "Élevé",
+      range: "15 et plus",
+      color: HIGH,
+      pct: pctHigh,
+      count: high,
+    },
+    { label: "Moyen", range: "10 à 14,9", color: MID, pct: pctMid, count: mid },
+    {
+      label: "Faible",
+      range: "moins de 10",
+      color: LOW,
+      pct: pctLow,
+      count: low,
+    },
+  ];
+
+  /* ---- Import CSV : colonnes « etudiant » puis les types (TP, DS, Examen) ---- */
+  const importCsv = async (file) => {
+    if (!ready || saving) return;
+    const table = parseCsv(await file.text());
+    if (table.length < 2) {
+      setImportMsg({
+        kind: "alert",
+        text: "Fichier vide ou sans ligne de données.",
+      });
+      return;
+    }
+    const [head, ...data] = table;
+    const colType = head.map((h) =>
+      types.find((t) => norm(t) === norm(h) || norm(TYPE_LABEL[t]) === norm(h)),
+    );
+    if (!colType.some(Boolean)) {
+      setImportMsg({
+        kind: "alert",
+        text: `Aucune colonne reconnue. Colonnes attendues : etudiant, ${types.map((t) => TYPE_LABEL[t]).join(", ")}.`,
+      });
+      return;
+    }
+    const byName = new Map();
+    for (const s of etudiants) {
+      for (const k of [
+        nomComplet(s),
+        `${s.nom} ${s.prenom}`.trim(),
+        s.nomUtilisateur,
+      ]) {
+        if (trim(k)) byName.set(norm(k), s);
+      }
+    }
+    const patch = Object.fromEntries(types.map((t) => [t, {}]));
+    let done = 0;
+    const unknown = [];
+    data.forEach((cells) => {
+      const s = byName.get(norm(cells[0]));
+      if (!s) {
+        unknown.push(cells[0]);
+        return;
+      }
+      colType.forEach((t, c) => {
+        if (c === 0 || !t || !trim(cells[c])) return;
+        patch[t][s.id] = String(cells[c]).replace(",", ".");
+        done++;
+      });
+    });
+    setGrades((g) => {
+      const out = { ...g };
+      for (const t of types) out[t] = { ...g[t], ...patch[t] };
+      return out;
+    });
+    setSaved(false);
+    setImportMsg({
+      kind: unknown.length ? "alert" : "notice",
+      text:
+        `${done} notes lues dans le fichier pour ${cls.nom} · ${mat.nom} (pas encore enregistrées : cliquez sur « Enregistrer les notes »).` +
+        (unknown.length
+          ? ` Étudiants non reconnus : ${unknown.join(", ")}.`
+          : ""),
+    });
+  };
+
+  const value = {
+    // données réelles
+    classes,
+    bootEtat,
+    etat,
+    reload,
+    // sélection
+    ci: ciSafe,
+    mi: miSafe,
+    cls,
+    mat,
+    types,
+    focusT,
+    focusLabel,
+    setFocus,
+    chooseClass,
+    chooseMat,
+    // notes
+    allRows,
+    setGrade,
+    invalidCount,
+    filledCount,
+    total,
+    canSave,
+    canPdf,
+    saving,
+    saved,
+    savedCount,
+    saveError,
+    enregistrer,
+    q,
+    setQ,
+    importMsg,
+    importCsv,
+    locked,
+    // PDF local
+    telechargerPdf,
+    // analyse
+    n,
+    avg,
+    best,
+    worst,
+    pctHigh,
+    pctMid,
+    pctLow,
+    levels,
+    insight,
+    subLabel,
+    ringBackground,
+    // divers
+    totalEtudiants,
+    messages,
+    setMessages,
+    nonLusMsgs,
+  };
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

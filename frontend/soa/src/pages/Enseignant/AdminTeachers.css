@@ -1,0 +1,415 @@
+/* Espace administration : gestion des enseignants */
+
+.adm {
+  min-height: 100vh;
+  background: #f4f8ff;
+  color: #0b1b3a;
+  font:
+    15px/1.5 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.adm,
+.adm * {
+  box-sizing: border-box;
+}
+
+.adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 28px;
+  color: #fff;
+  background: linear-gradient(135deg, #061636, #0a3d91 60%, #1a6ef0);
+}
+
+.adm-logo {
+  font:
+    800 24px "Bricolage Grotesque",
+    Inter,
+    sans-serif;
+}
+
+.adm-logo b {
+  color: #7cc0ff;
+}
+
+.adm-logo span {
+  margin-left: 10px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.15);
+  font:
+    600 12px Inter,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.adm-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.adm-main {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) 1fr;
+  gap: 22px;
+  align-items: start;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 26px 28px 48px;
+}
+
+@media (max-width: 960px) {
+  .adm-main {
+    grid-template-columns: 1fr;
+    padding: 18px 14px 36px;
+  }
+  .adm-head {
+    padding: 14px;
+  }
+}
+
+.adm-card {
+  padding: 22px;
+  border: 1px solid #d9e3f5;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 40px -26px rgba(10, 61, 145, 0.45);
+}
+
+.adm-card h2 {
+  margin: 0;
+  font:
+    800 22px "Bricolage Grotesque",
+    Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.adm-sub {
+  margin: 4px 0 18px;
+  color: #5b6b8c;
+  font-size: 14px;
+}
+
+.adm-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .adm-row2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 2px 0 14px;
+  color: #5b6b8c;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.adm-check input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: #1a6ef0;
+}
+
+.adm-btn {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1a6ef0, #0a3d91);
+  box-shadow: 0 12px 24px -12px rgba(26, 110, 240, 0.8);
+  color: #fff;
+  font:
+    700 15px Inter,
+    sans-serif;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.adm-btn:hover {
+  transform: translateY(-2px);
+}
+
+.adm-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+}
+
+.adm-btn.ghost {
+  width: auto;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.adm-reveal .adm-btn.ghost {
+  width: 100%;
+  margin-top: 10px;
+  border-color: #d9a441;
+  color: #7a5a10;
+}
+
+.adm-error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #b91c1c;
+  font-size: 13.5px;
+}
+
+/* identifiants à communiquer */
+.adm-reveal {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1.5px dashed #d9a441;
+  border-radius: 14px;
+  background: #fffbeb;
+  font-size: 14px;
+}
+
+.adm-reveal p {
+  margin: 6px 0;
+}
+
+.adm-reveal dl {
+  margin: 10px 0;
+}
+
+.adm-reveal dt {
+  margin-top: 8px;
+  color: #7a5a10;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adm-reveal dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+
+.adm-reveal code {
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  font:
+    600 15px ui-monospace,
+    Consolas,
+    monospace;
+}
+
+.adm-reveal dd button {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid #d9a441;
+  border-radius: 8px;
+  background: #fff;
+  color: #7a5a10;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-ok {
+  color: #15803d;
+  font-weight: 600;
+}
+.adm-warn {
+  color: #b45309;
+  font-weight: 600;
+}
+.adm-hint {
+  color: #7a5a10;
+  font-size: 13px;
+}
+
+/* liste */
+.adm-listhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.adm-count {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #e6f0ff;
+  color: #0a3d91;
+  font:
+    700 13px Inter,
+    sans-serif;
+  vertical-align: middle;
+}
+
+.adm-search {
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 1.5px solid #d9e3f5;
+  border-radius: 12px;
+  outline: none;
+  font: inherit;
+}
+
+.adm-search:focus {
+  border-color: #1a6ef0;
+  box-shadow: 0 0 0 4px rgba(26, 110, 240, 0.12);
+}
+
+.adm-table {
+  overflow-x: auto;
+}
+
+.adm-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.adm-table th {
+  padding: 8px 10px;
+  border-bottom: 1.5px solid #d9e3f5;
+  color: #5b6b8c;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.adm-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #eef2fa;
+  vertical-align: middle;
+}
+
+.adm-mail {
+  color: #5b6b8c;
+  font-size: 13px;
+}
+
+.adm-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-badge.on {
+  background: #dcfce7;
+  color: #15803d;
+}
+.adm-badge.tmp {
+  background: #fef3c7;
+  color: #b45309;
+}
+.adm-badge.off {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.adm-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.adm-actions button {
+  margin-left: 6px;
+  padding: 6px 10px;
+  border: 1.5px solid #d9e3f5;
+  border-radius: 9px;
+  background: #fff;
+  color: #0a3d91;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-actions button:hover {
+  border-color: #1a6ef0;
+}
+
+.adm-actions button.danger {
+  color: #b91c1c;
+}
+
+.adm-actions button.danger:hover {
+  border-color: #b91c1c;
+}
+
+.adm-empty {
+  padding: 24px 0;
+  color: #5b6b8c;
+  text-align: center;
+}
+
+/* spécialités (création d'un enseignant) */
+.adm-spec {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1.5px solid #d9e3f5;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.adm-spec summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.adm-spec summary small {
+  color: #5b6b8c;
+  font-weight: 400;
+}
+
+.adm-spec-hint {
+  margin: 8px 0;
+  color: #5b6b8c;
+  font-size: 13px;
+}
+
+.adm-spec-group {
+  margin: 10px 0 4px;
+}
+
+.adm-spec-group > b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+
+.adm-spec .adm-check {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+}

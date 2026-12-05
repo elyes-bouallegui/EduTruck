@@ -1,14 +1,5 @@
-// seeders/seed.js
-// Usage (depuis le dossier de matiere-service) :
-//   node seeders/seed.js            -> ajoute les données manquantes (rejouable sans doublons)
-//   node seeders/seed.js --reset    -> VIDE matieres, affectations et spécialités, puis resème
-//   node seeders/seed.js --teachers=2,3,4
-//        -> donne TOUTES les spécialités à ces enseignants (ids du service d'authentification),
-//           pratique en développement pour pouvoir tout assigner tout de suite
-//
-// Prérequis : base créée et migration.sql exécutée ; .env avec DB_NAME, DB_USER, ...
-
 const sequelize = require("../src/config/config");
+
 const {
   Matiere,
   EnseignantMatiere,

@@ -1,0 +1,34 @@
+.saisie { flex: 2 1 440px; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.card-head h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.types-note { margin: -8px 0 0; }
+
+/* ---------- Recherche ---------- */
+.search { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid #fff; }
+.search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; font-size: 15px; color: var(--ink); }
+
+/* ---------- Tableau de saisie ---------- */
+.table-wrap { overflow-x: auto; }
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.g-head, .g-row { display: grid; grid-template-columns: minmax(170px, 1.4fr) repeat(var(--cols), minmax(84px, 1fr)) minmax(130px, 1.1fr); gap: 10px; align-items: center; min-width: 560px; }
+.g-head { padding-bottom: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.g-head span { text-align: center; }
+.g-head span:first-child, .g-head span:last-child { text-align: left; }
+.g-row { padding: 10px 0; border-top: 1px solid rgba(42, 45, 94, 0.12); }
+.g-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.g-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.g-cell .grade-input { width: 100%; max-width: 92px; }
+.g-avg { display: flex; flex-direction: column; gap: 6px; }
+.g-avg .level-label { justify-content: flex-start; min-width: 0; }
+
+.avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--lavender); border: 1.5px solid var(--blue); font-size: 13px; font-weight: 700; }
+.who { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { font-size: 16px; font-weight: 600; }
+.grade-input { width: 84px; min-height: 44px; text-align: center; padding: 0 8px; border-radius: 14px; border: 2px solid rgba(42, 45, 94, 0.2); background: rgba(255, 255, 255, 0.9); color: var(--ink); font-size: 18px; font-weight: 700; }
+.grade-input.is-ok { border-color: var(--indigo); }
+.grade-input.is-bad { border-color: var(--low); }
+.hint { min-height: 14px; font-size: 12px; font-weight: 600; color: #b5401f; }
+.level-label { min-width: 74px; display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 12px; font-weight: 700; }
+.level-label i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.empty { margin: 0; padding: 12px 0; font-size: 14px; }
+.grade-input:disabled { opacity: 0.6; cursor: not-allowed; background: rgba(255, 255, 255, 0.5); }

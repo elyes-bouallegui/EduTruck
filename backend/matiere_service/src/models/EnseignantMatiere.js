@@ -39,6 +39,13 @@ const EnseignantMatiere = sequelize.define(
     tableName: "enseignant_matieres",
     timestamps: true,
     updatedAt: false,
+    indexes: [
+      {
+        unique: true,
+        name: "uq_enseignant_matiere",
+        fields: ["enseignantId", "matiereId"],
+      },
+    ],
   },
 );
 

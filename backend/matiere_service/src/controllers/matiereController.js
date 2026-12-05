@@ -371,6 +371,9 @@ const assignEnseignantToMatiere = async (args) => {
 
     // Verify the teacher in authentication-service (separate database).
     // The admin's token is forwarded; auth-service checks it too.
+    // auth-service answers succes=true ONLY when the user exists, has the
+    // "enseignant" role and an active account (userController.verifierEnseignant).
+    // Fail closed: anything other than an explicit boolean true is a refusal.
     let verification;
 
     try {
@@ -387,7 +390,7 @@ const assignEnseignantToMatiere = async (args) => {
       };
     }
 
-    if (!verification?.succes) {
+    if (verification?.succes !== true) {
       return {
         success: false,
         message: verification?.message || "Teacher verification failed.",
@@ -433,6 +436,8 @@ const assignEnseignantToMatiere = async (args) => {
       }
     }
 
+    // One row per (teacher, subject): re-assigning updates the role in place.
+    // The unique index uq_enseignant_matiere makes findOrCreate race-safe.
     const [assignment, created] = await EnseignantMatiere.findOrCreate({
       where: {
         enseignantId,
@@ -541,6 +546,41 @@ const updateMatiere = async (args) => {
         success: false,
         message: "Another subject already uses this name.",
       };
+    }
+
+    // Changing the specialty must not leave assigned teachers who lack the new
+    // one. Only checked when the specialty actually changes, so ordinary edits
+    // (name, coefficient...) are never blocked by older inconsistent rows.
+    if (matiere.specialite !== classe.specialite) {
+      const assignments = await EnseignantMatiere.findAll({
+        where: { matiereId: id },
+        attributes: ["enseignantId"],
+      });
+
+      if (assignments.length > 0) {
+        const teacherIds = [...new Set(assignments.map((a) => a.enseignantId))];
+
+        const qualified = await EnseignantSpecialite.findAll({
+          where: {
+            enseignantId: { [Op.in]: teacherIds },
+            specialite: classe.specialite,
+          },
+          attributes: ["enseignantId"],
+        });
+
+        const qualifiedIds = new Set(qualified.map((q) => q.enseignantId));
+        const unqualified = teacherIds.filter((t) => !qualifiedIds.has(t));
+
+        if (unqualified.length > 0) {
+          return {
+            success: false,
+            message:
+              `Cannot change the specialty: assigned teacher(s) ${unqualified.join(", ")} ` +
+              `do not have the specialty "${classe.specialite}". ` +
+              "Unassign them or update their specialties first.",
+          };
+        }
+      }
     }
 
     await matiere.update({
@@ -913,7 +953,56 @@ const setEnseignantSpecialites = async (args) => {
       };
     }
 
+    // A specialty that is being REMOVED must not be required by a subject this
+    // teacher is still assigned to. Only removals are checked: adding a specialty,
+    // or keeping an old inconsistent one, is never blocked.
+    let blockedMessage = null;
+
     await EnseignantSpecialite.sequelize.transaction(async (transaction) => {
+      const current = await EnseignantSpecialite.findAll({
+        where: { enseignantId },
+        attributes: ["specialite"],
+        transaction,
+      });
+
+      const removed = current
+        .map((row) => row.specialite)
+        .filter((sp) => !specialites.includes(sp));
+
+      if (removed.length > 0) {
+        const assignments = await EnseignantMatiere.findAll({
+          where: { enseignantId },
+          attributes: ["matiereId"],
+          transaction,
+        });
+
+        if (assignments.length > 0) {
+          const blocking = await Matiere.findAll({
+            where: {
+              id: { [Op.in]: assignments.map((a) => a.matiereId) },
+              specialite: { [Op.in]: removed },
+            },
+            attributes: ["nom_matiere", "specialite"],
+            order: [["nom_matiere", "ASC"]],
+            transaction,
+          });
+
+          if (blocking.length > 0) {
+            const shown = blocking
+              .slice(0, 3)
+              .map((m) => `"${m.nom_matiere}" (${m.specialite})`)
+              .join(", ");
+            const more =
+              blocking.length > 3 ? ` and ${blocking.length - 3} more` : "";
+
+            blockedMessage =
+              "Cannot remove a specialty still required by assigned subjects: " +
+              `${shown}${more}. Unassign the teacher from them first.`;
+            return; // nothing written: the transaction ends without changes
+          }
+        }
+      }
+
       await EnseignantSpecialite.destroy({
         where: { enseignantId },
         transaction,
@@ -926,6 +1015,10 @@ const setEnseignantSpecialites = async (args) => {
         );
       }
     });
+
+    if (blockedMessage) {
+      return { success: false, message: blockedMessage };
+    }
 
     return {
       success: true,

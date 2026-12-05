@@ -1,12 +1,4 @@
 // SOAP client for authentication-service.
-// Same pattern as etudiants-service / notes-service.
-//
-// This service NEVER verifies tokens locally: no jsonwebtoken dependency,
-// no JWT_SECRET. Every check is delegated to authentication-service.
-//
-// Environment variables:
-//   AUTH_WSDL_URL   – default http://localhost:3002/soap/auth?wsdl
-//   AUTH_TIMEOUT_MS – default 5000
 
 const soap = require("soap");
 
@@ -78,4 +70,37 @@ const verifierAdmin = async (jeton) => {
   return result;
 };
 
-module.exports = { identifierUtilisateur, verifierEnseignant, verifierAdmin };
+// List users of one role (admin only). Used by scripts/auditAssignments.js to
+// classify assignment rows without touching authentication_db directly.
+// Returns the raw SOAP response { succes, message, utilisateursJson }.
+const listerUtilisateurs = async (jeton, role) => {
+  const client = await getClient();
+
+  const [result] = await client.listerUtilisateursAsync(
+    { jeton: asToken(jeton), role },
+    { timeout: TIMEOUT_MS },
+  );
+
+  return result;
+};
+
+// Log in (used by scripts/auditAssignments.js when no ADMIN_JETON is supplied).
+// Returns the raw SOAP response { succes, message, jeton, ... }.
+const seConnecter = async (identifiant, motDePasse) => {
+  const client = await getClient();
+
+  const [result] = await client.seConnecterAsync(
+    { identifiant, motDePasse },
+    { timeout: TIMEOUT_MS },
+  );
+
+  return result;
+};
+
+module.exports = {
+  identifierUtilisateur,
+  verifierEnseignant,
+  verifierAdmin,
+  listerUtilisateurs,
+  seConnecter,
+};

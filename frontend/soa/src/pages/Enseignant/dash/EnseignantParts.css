@@ -1,0 +1,36 @@
+.eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.side-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* ---------- Analyse ---------- */
+.analyse-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.analyse-head .field { flex: 0 0 110px; }
+.levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.levels li { display: flex; flex-direction: column; gap: 8px; }
+.levels-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.levels-name { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+.levels-name i { width: 12px; height: 12px; border-radius: 4px; }
+.levels-name small { font-size: 12px; color: var(--muted); font-weight: 500; }
+.levels-pct { font-size: 28px; font-weight: 300; letter-spacing: -0.02em; }
+.levels-pct small { font-size: 14px; color: var(--muted); }
+.spark-wrap { display: flex; flex-direction: column; gap: 8px; }
+.spark { position: relative; height: 96px; display: flex; align-items: flex-end; gap: 6px; padding: 0 2px; border-bottom: 1px solid rgba(42, 45, 94, 0.3); }
+.threshold { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(42, 45, 94, 0.35); }
+.spark-bar { flex: 1; min-width: 0; border-radius: 6px 6px 2px 2px; transition: height 0.25s ease; }
+.spark-legend { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); }
+.insight { margin: 0; padding: 14px 16px; border-radius: 18px; background: rgba(245, 182, 158, 0.5); border: 1px solid rgba(240, 143, 107, 0.6); font-size: 14px; line-height: 1.5; }
+
+/* ---------- Récapitulatif ---------- */
+.recap { gap: 16px; }
+.recap-title { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.recap-stats { display: flex; padding: 12px 0; border-top: 1px solid rgba(42, 45, 94, 0.12); border-bottom: 1px solid rgba(42, 45, 94, 0.12); }
+.recap-stats > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.recap-stats > div + div { border-left: 1px solid rgba(42, 45, 94, 0.12); }
+.recap-stats small { font-size: 12px; color: var(--muted); }
+.recap-stats b { font-size: 16px; font-weight: 700; }
+.recap-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.recap-foot code { font-size: 12px; color: var(--muted); }
+.btn-outline:disabled { opacity: 0.5; }
+
+/* ---------- Boutons d'envoi à l'administration ---------- */
+.recap-actions { display: flex; flex-direction: column; gap: 10px; }
+.recap-actions .btn-outline { width: 100%; }
