@@ -3,11 +3,7 @@
 // À supprimer quand tout fonctionne.
 import { useState } from "react";
 import ProfileMenu from "./ProfileMenu";
-<<<<<<< HEAD
 import { saveProfile, clearProfile } from "./utils/profileStore";
-=======
-import { saveProfile, clearProfile } from "./profileStore";
->>>>>>> origin/main
 
 // Petite photo de test dessinée dans un canvas (aucun fichier nécessaire)
 function fakePhoto() {

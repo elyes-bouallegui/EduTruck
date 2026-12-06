@@ -1,30 +1,20 @@
 // src/pages/Etudiant/Bulletins.jsx : page « Mes bulletins » (route /etudiant/bulletins)
-<<<<<<< HEAD
 // Seules les matières VALIDÉES par l'administration sont publiées, et uniquement les notes de l'étudiant connecté.
-=======
->>>>>>> origin/main
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../composants/icons";
 import EtudiantLayout from "./EtudiantLayout";
 import "./Bulletins.css";
 import {
-<<<<<<< HEAD
   getReleve, moyenneMatiere, mention, mentionClass,
   fmt, decision, appreciation,
 } from "./utils/etudiantData";
 import { useSoumissions, bulletinsDe, normTexte } from "../Enseignant/utils/soumissions";
-=======
-  getReleve, moyenneMatiere, moyenneGenerale, mention, mentionClass,
-  fmt, decision, appreciation,
-} from "./etudiantData";
->>>>>>> origin/main
 
 const PRINT_MS = 3200;   // durée de l'impression
 const PRINT_STEPS = 120; // le papier avance « par à-coups », comme une vraie imprimante
 const FEED_STEP = 40;    // px ajoutés à chaque clic sur « Avancer »
 const FEED_MAX = 160;
 
-<<<<<<< HEAD
 /* ---------- Publication : on n'affiche que ce que l'administration a validé ---------- */
 
 // Associe chaque matière du relevé à la soumission validée (même nom de matière).
@@ -56,11 +46,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
   const [releve, setReleve] = useState(null);
   const [selId, setSelId] = useState("S1");
   const soumissions = useSoumissions();
-=======
-export default function Bulletins({ displayName = "Étudiant", onLogout }) {
-  const [releve, setReleve] = useState(null);
-  const [selId, setSelId] = useState("S1");
->>>>>>> origin/main
 
   /* ---------- Animation d'impression ---------- */
   const [progress, setProgress] = useState(0);   // 0 = papier rentré, 1 = sorti
@@ -132,7 +117,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
     );
   }
 
-<<<<<<< HEAD
   /* ---------- Matières validées par l'administration, pour CET étudiant ---------- */
   // bulletinsDe ne renvoie que les relevés « validé » et uniquement la ligne de l'étudiant connecté.
   const pubMap = new Map(
@@ -153,17 +137,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
   const coefsTotal = lignes.reduce((a, l) => a + l.coef, 0);
   const statutPourDecision = publie ? "disponible" : "en cours";
   const verdict = decision(generale, statutPourDecision);
-=======
-  const { etudiant, semestres } = releve;
-  const sem = semestres.find((s) => s.id === selId);
-  const provisoire = sem.statut !== "disponible";
-
-  const lignes = sem.matieres.map((m) => ({ ...m, moyenne: moyenneMatiere(m) }));
-  const generale = moyenneGenerale(sem.matieres);
-  const coefsNotes = lignes.filter((l) => l.moyenne !== null).reduce((a, l) => a + l.coef, 0);
-  const coefsTotal = lignes.reduce((a, l) => a + l.coef, 0);
-  const verdict = decision(generale, sem.statut);
->>>>>>> origin/main
 
   // Impression : le navigateur permet « Enregistrer au format PDF »
   const imprimerPapier = () => window.print();
@@ -184,14 +157,9 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
         {/* LISTE DES BULLETINS */}
         <aside className="bl-list" aria-label="Liste des bulletins">
           {semestres.map((s) => {
-<<<<<<< HEAD
             const ls = calcLignes(appliquerValidations(s.matieres, pubMap));
             const dispo = ls.length > 0 && ls.every((l) => l.valide);
             const g = moyGenerale(ls);
-=======
-            const g = moyenneGenerale(s.matieres);
-            const dispo = s.statut === "disponible";
->>>>>>> origin/main
             return (
               <button
                 key={s.id}
@@ -216,7 +184,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
 
         {/* BULLETIN « IMPRIMÉ » */}
         <section className="bl-main">
-<<<<<<< HEAD
           {nbAttente > 0 && (
             <p className="bl-pending" role="status">
               {nbValidees === 0
@@ -225,8 +192,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
             </p>
           )}
 
-=======
->>>>>>> origin/main
           <div className="bl-toolbar" role="toolbar" aria-label="Actions du bulletin">
             {imprimante ? (
               <span className="bl-tb printing" aria-live="polite">Impression {pct} %</span>
@@ -297,14 +262,10 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
                     <tbody>
                       {lignes.map((m) => (
                         <tr key={m.nom}>
-<<<<<<< HEAD
                           <td className="left">
                             <strong>{m.nom}</strong>
                             {!m.valide && <small className="bl-wait"> · en attente de validation</small>}
                           </td>
-=======
-                          <td className="left"><strong>{m.nom}</strong></td>
->>>>>>> origin/main
                           <td>{m.coef}</td>
                           <td>{fmt(m.ds)}</td>
                           <td>{m.poids.tp ? fmt(m.tp) : "n/a"}</td>
@@ -330,7 +291,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
                   <div className="bl-result">
                     <div><span>Moyenne générale</span><strong>{fmt(generale)}<small> / 20</small></strong></div>
                     <div><span>Mention</span><strong>{mention(generale)}</strong></div>
-<<<<<<< HEAD
                     <div>
                       <span>Rang</span>
                       <strong>
@@ -338,9 +298,6 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
                         <small> / {sem.effectif}</small>
                       </strong>
                     </div>
-=======
-                    <div><span>Rang</span><strong>{sem.rang ? `${sem.rang}${sem.rang === 1 ? "er" : "e"}` : "—"}<small> / {sem.effectif}</small></strong></div>
->>>>>>> origin/main
                     <div className={"bl-verdict " + (verdict === "Admis" ? "ok" : verdict === "En attente" ? "wait" : "ko")}>
                       <span>Décision</span><strong>{verdict}</strong>
                     </div>
@@ -348,11 +305,7 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
 
                   <div className="bl-council">
                     <h3>Appréciation du conseil de classe</h3>
-<<<<<<< HEAD
                     <p>{appreciation(generale, statutPourDecision)}</p>
-=======
-                    <p>{appreciation(generale, sem.statut)}</p>
->>>>>>> origin/main
                   </div>
 
                   <footer className="bl-sign">

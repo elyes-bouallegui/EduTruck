@@ -3,11 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Icon from "../../composants/icons";
 import EtudiantLayout from "./EtudiantLayout";
 import "./MesNotes.css";
-<<<<<<< HEAD
-import { getReleve, moyenneMatiere, moyenneGenerale, mention, mentionClass, fmt } from "./utils/etudiantData";
-=======
 import { getReleve, moyenneMatiere, moyenneGenerale, mention, mentionClass, fmt } from "./etudiantData";
->>>>>>> origin/main
 
 const TRIS = {
   matiere: (a, b) => a.nom.localeCompare(b.nom, "fr"),

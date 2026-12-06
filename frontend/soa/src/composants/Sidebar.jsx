@@ -3,14 +3,16 @@ import Icon from "./icons";
 import "./Sidebar.css";
 
 /*
-  Sidebar.jsx - menu latéral étudiant EduTruck
+  Sidebar.jsx - menu latéral EduTruck
   Props :
     - active    : clé de la page courante (par défaut "dashboard")
     - onLogout  : fonction appelée au clic sur « Déconnexion »
+    - items     : liste des liens (par défaut ceux de l'étudiant ; l'admin passe les siens)
 */
 
 const ITEMS = [
   { key: "dashboard", label: "Tableau de bord", icon: "home", href: "/etudiant/dashboard" },
+  { key: "informations", label: "Mes informations", icon: "user", href: "/etudiant/informations" },
   { key: "notes", label: "Mes notes", icon: "chart", href: "/etudiant/notes" },
   { key: "bulletins", label: "Mes bulletins", icon: "file", href: "/etudiant/bulletins" },
   { key: "profil", label: "Mon profil", icon: "user", href: "/profil" },
@@ -67,7 +69,7 @@ function BottomWaves() {
   );
 }
 
-export default function Sidebar({ active = "dashboard", onLogout }) {
+export default function Sidebar({ active = "dashboard", onLogout, items = ITEMS }) {
   return (
     <aside className="student-sidebar">
       <TopSwoosh />
@@ -79,8 +81,8 @@ export default function Sidebar({ active = "dashboard", onLogout }) {
         <small>Apprendre · Réussir · Grandir</small>
       </a>
 
-      <nav className="student-nav" aria-label="Navigation étudiant">
-        {ITEMS.map((item) => {
+      <nav className="student-nav" aria-label="Navigation">
+        {items.map((item) => {
           const isActive = item.key === active;
           return (
             <a

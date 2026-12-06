@@ -112,7 +112,7 @@ async function call(op, fields = {}) {
   return result;
 }
 
-/* ---------------- Lecture (aucun jeton requis) ---------------- */
+/* ---------------- Lecture (jeton requis, tous les rôles) ---------------- */
 
 // Liste paginée (limit max = 100 côté backend) + total des coefficients de la classe.
 // niveau ("1" | "2" | "3" | "M"), filiere (code) et specialite filtrent sur la classe choisie ;
@@ -126,6 +126,7 @@ export async function listerMatieres({
   search,
 } = {}) {
   const r = await call("GetMatieres", {
+    jeton: getJeton(),
     page,
     limit,
     search: search || undefined,
@@ -144,13 +145,19 @@ export async function listerMatieres({
 
 // Enseignants (ids + rôles) affectés à une matière
 export async function enseignantsParMatiere(matiereId) {
-  const r = await call("GetEnseignantsByMatiere", { matiereId });
+  const r = await call("GetEnseignantsByMatiere", {
+    jeton: getJeton(),
+    matiereId,
+  });
   return { enseignants: r.enseignants || [] };
 }
 
 // Matières d'un enseignant, avec ses rôles (isResponsable / isCoEnseignant / isTP)
 export async function matieresParEnseignant(enseignantId) {
-  const r = await call("GetMatieresByEnseignant", { enseignantId });
+  const r = await call("GetMatieresByEnseignant", {
+    jeton: getJeton(),
+    enseignantId,
+  });
   return { matieres: r.matieres || [] };
 }
 
@@ -225,7 +232,7 @@ export const retirerAffectation = ({ enseignantId, matiereId }) =>
 
 // [{ enseignantId, specialite }] pour tous les enseignants
 export async function listerSpecialitesEnseignants() {
-  const r = await call("GetEnseignantSpecialites");
+  const r = await call("GetEnseignantSpecialites", { jeton: getJeton() });
   return r.specialites || [];
 }
 

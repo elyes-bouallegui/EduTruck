@@ -5,11 +5,7 @@ import {
   saveProfile,
   clearProfile,
   loadProfile,
-<<<<<<< HEAD
 } from "./pages/Etudiant/utils/profileStore";
-=======
-} from "./pages/Etudiant/profileStore";
->>>>>>> origin/main
 const ESB = "/soap/auth";
 const NS = "http://example.com/authentication";
 
@@ -35,14 +31,22 @@ async function call(op, fields) {
   // Même format que le client SOAP officiel (namespace par défaut, enfants sans préfixe)
   const envelope = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="${NS}"><soap:Body><${op} xmlns="${NS}">${body}</${op}></soap:Body></soap:Envelope>`;
 
-  const res = await fetch(ESB, {
-    method: "POST",
-    headers: {
-      "Content-Type": "text/xml; charset=utf-8",
-      SOAPAction: `"${op}"`, // = soapAction déclaré dans le WSDL
-    },
-    body: envelope,
-  });
+  let res;
+  try {
+    res = await fetch(ESB, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/xml; charset=utf-8",
+        SOAPAction: `"${op}"`, // = soapAction déclaré dans le WSDL
+      },
+      body: envelope,
+    });
+  } catch {
+    // Aucune réponse HTTP : service arrêté, planté ou proxy mal configuré
+    throw new Error(
+      "Service d'authentification injoignable. Vérifiez qu'il est démarré (port 3002).",
+    );
+  }
 
   const text = await res.text();
   const doc = new DOMParser().parseFromString(text, "text/xml");
@@ -87,12 +91,14 @@ const toBase64 = (file) =>
 
 /* ---------------- Session (jeton, rôle, nom) ---------------- */
 
-const KEYS = ["jeton", "role", "nomAffiche"];
+const KEYS = ["jeton", "role", "nomAffiche", "idUtilisateur"];
 const read = (k) => localStorage.getItem(k) || sessionStorage.getItem(k) || "";
 
 export const getJeton = () => read("jeton");
 export const getRole = () => read("role");
 export const getNomAffiche = () => read("nomAffiche");
+// Identifiant numérique de l'utilisateur (0 si session ouverte avant ce correctif)
+export const getIdUtilisateur = () => Number(read("idUtilisateur")) || 0;
 
 // Efface seulement la session (le profil est géré à part)
 function clearSession() {
@@ -114,6 +120,7 @@ function saveSession(r, remember) {
   s.setItem("jeton", r.jeton);
   s.setItem("role", r.role || "etudiant");
   s.setItem("nomAffiche", r.nomAffiche || r.nomUtilisateur || "");
+  s.setItem("idUtilisateur", String(r.idUtilisateur ?? ""));
 }
 
 /* ---------------- Profil (photo, nom, email, téléphone) ---------------- */
@@ -130,6 +137,7 @@ export async function consulterProfil() {
 
   const r = await call("consulterProfil", { jeton });
   return {
+    idUtilisateur: Number(r.idUtilisateur) || 0,
     nomUtilisateur: r.nomUtilisateur,
     email: r.email,
     telephone: r.telephone,
@@ -262,8 +270,25 @@ export const reinitialiserMotDePasseUtilisateur = (
 
 // Désactiver ou réactiver (cahier : desactiverUtilisateur)
 export const modifierActivation = (idUtilisateur, actif) =>
-<<<<<<< HEAD
   call("modifierActivation", { jeton: getJeton(), idUtilisateur, actif });
-=======
-  call("modifierActivation", { jeton: getJeton(), idUtilisateur, actif });
->>>>>>> origin/main
+
+/* ---------------- Étudiants d'une classe (admin ou enseignant) ---------------- */
+
+export async function listerEtudiantsClasse(classe) {
+  const r = await call("GetStudentsByClass", { jeton: getJeton(), classe });
+  let list;
+  try {
+    list = JSON.parse(r.etudiantsJson || "[]");
+  } catch {
+    throw new Error("Liste d'étudiants illisible (JSON invalide).");
+  }
+  return (Array.isArray(list) ? list : [])
+    .map((e) => ({
+      id: Number(e.idUtilisateur ?? e.id),
+      nom: e.nom || "",
+      prenom: e.prenom || "",
+      nomUtilisateur: e.nomUtilisateur || "",
+      classe: e.classe || classe,
+    }))
+    .filter((e) => Number.isInteger(e.id) && e.id > 0);
+}

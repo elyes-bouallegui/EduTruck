@@ -45,110 +45,11 @@
 
 .mat h1,
 .mat h2,
-<<<<<<< HEAD
-=======
-.mat-logo,
->>>>>>> origin/main
 .mat-coef b {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 /* ==============================
-<<<<<<< HEAD
-=======
-   HEADER
-============================== */
-
-.mat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 34px;
-}
-
-.mat-logo {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -1.5px;
-  white-space: nowrap;
-}
-
-.mat-logo i {
-  color: var(--orange2);
-  font-style: normal;
-}
-
-.mat-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px;
-  border-radius: 50px;
-  background: rgba(255,255,255,.72);
-}
-
-.mat-nav a {
-  padding: 12px 18px;
-  border-radius: 30px;
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
-  transition: .2s;
-}
-
-.mat-nav a:hover {
-  background: rgba(255,255,255,.9);
-}
-
-.mat-nav a.on {
-  color: #392000;
-  background: linear-gradient(
-    135deg,
-    #ffc04d,
-    #ff981d
-  );
-  box-shadow: 0 5px 14px rgba(242,140,28,.25);
-}
-
-.mat-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.mat-bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: none;
-  border-radius: 50%;
-  background: white;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.mat-bell b {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #ec4760;
-  color: white;
-  font-size: 11px;
-}
-
-/* ==============================
->>>>>>> origin/main
    TITRE
 ============================== */
 
@@ -728,14 +629,6 @@
     padding: 20px 22px 35px;
   }
 
-<<<<<<< HEAD
-=======
-  .mat-nav a {
-    padding: 10px 12px;
-    font-size: 12px;
-  }
-
->>>>>>> origin/main
   .mat-grid3 {
     grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
   }
@@ -751,19 +644,6 @@
 }
 
 @media (max-width: 800px) {
-<<<<<<< HEAD
-=======
-  .mat-head {
-    flex-wrap: wrap;
-  }
-
-  .mat-nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-  }
-
->>>>>>> origin/main
   .mat-grid2,
   .mat-grid3 {
     grid-template-columns: 1fr;

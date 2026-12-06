@@ -1,3 +1,4 @@
+
 {
   "name": "soa",
   "private": true,
@@ -10,11 +11,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-<<<<<<< HEAD
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-=======
->>>>>>> origin/main
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5"

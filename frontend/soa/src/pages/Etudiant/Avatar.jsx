@@ -1,9 +1,5 @@
 // src/profile/Avatar.jsx
-<<<<<<< HEAD
 import "./Avatar.css";
-=======
-import "./Profile.css";
->>>>>>> origin/main
 
 const COLORS = ["#ffab4a", "#f0c4a0", "#c9cff2", "#9fb4d6", "#ff9fc0", "#a8d8c4"];
 

@@ -1,16 +1,9 @@
-<<<<<<< HEAD
-// src/App.jsx (projet EduTruck)
-=======
->>>>>>> origin/main
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
-<<<<<<< HEAD
   Outlet,
-=======
->>>>>>> origin/main
   useNavigate,
 } from "react-router-dom";
 
@@ -19,38 +12,35 @@ import Login from "./pages/Etudiant/Login";
 import ForgotPassword from "./pages/Etudiant/ForgotPassword";
 import ResetPassword from "./pages/Etudiant/ResetPassword";
 import PortalLogin from "./pages/Enseignant/PortalLogin";
-<<<<<<< HEAD
+
 import AdminTeachers from "./pages/Administrateur/AdminTeachers";
 import ProfilePage from "./pages/Etudiant/ProfilePage";
 import ProfileDemo from "./pages/Etudiant/ProfileDemo";
 import MatieresDesign from "./pages/Administrateur/MatieresDesign";
 import ValidationsNotes from "./pages/Administrateur/ValidationsNotes";
+import StudentRequests from "./pages/Administrateur/StudentRequests";
 import AdminHeader from "./pages/Administrateur/AdminHeader";
 import { AdminProvider } from "./pages/Administrateur/AdminContext";
+
 import Dashboard from "./pages/Etudiant/Dashboard";
 import MesNotes from "./pages/Etudiant/MesNotes";
 import Bulletins from "./pages/Etudiant/Bulletins";
 import Messagerie from "./pages/Etudiant/Messagerie";
+import UniversityInfo from "./pages/Etudiant/UniversityInfo";
+import Parametres from "./pages/Etudiant/Parametres";
+import { saveProfile } from "./pages/Etudiant/utils/profileStore";
+import { demandeDe, STATUT } from "./pages/Etudiant/utils/demandesUniversite";
+import "./pages/Etudiant/utils/themeStore"; // applique le thème choisi (clair / sombre) dès le démarrage
 import Home from "./Home";
 
-/* Espace enseignant : un layout (rail + filtres) et trois pages */
+/* Espace enseignant */
 import EnseignantLayout from "./pages/Enseignant/dash/EnseignantLayout";
 import DashboardEnseignant from "./pages/Enseignant/DashboardEnseignant";
 import NotesEnseignant from "./pages/Enseignant/NotesEnseignant";
 import MessagesEnseignant from "./pages/Enseignant/MessagesEnseignant";
 
-=======
-import Notes from "./pages/Enseignant/Notes";
-import AdminTeachers from "./pages/Enseignant/AdminTeachers";
-import ProfilePage from "./pages/Etudiant/ProfilePage";
-import ProfileDemo from "./pages/Etudiant/ProfileDemo";
-import MatieresDesign from "./pages/Administrateur/MatieresDesign";
-import Dashboard from "./pages/Etudiant/Dashboard";
-import MesNotes from "./pages/Etudiant/MesNotes";
-import Bulletins from "./pages/Etudiant/Bulletins";
-import Home from "./Home";
->>>>>>> origin/main
 import { definirSpecialites } from "./matiereClient";
+
 import {
   creerCompte,
   seConnecter,
@@ -77,6 +67,7 @@ const adminApi = {
 
 function StudentLoginPage() {
   const navigate = useNavigate();
+
   return (
     <Login
       onSubmit={async ({ email, motDePasse, remember }) => {
@@ -86,7 +77,19 @@ function StudentLoginPage() {
           remember,
           "etudiant",
         );
-        setTimeout(() => navigate("/etudiant/dashboard"), 2000);
+
+        // Identifie l'étudiant pour le suivi de sa demande « Informations université »
+        saveProfile({ email });
+
+        // Pas de demande, ou demande refusée : la page « Informations » s'ouvre à chaque connexion.
+        // L'étudiant peut cliquer sur « Plus tard » ; la page reviendra à sa prochaine connexion.
+        const demande = demandeDe(email);
+        const aCompleter = !demande || demande.statut === STATUT.REFUSE;
+
+        setTimeout(
+          () => navigate(aCompleter ? "/etudiant/informations" : "/etudiant/dashboard"),
+          2000,
+        );
         return result;
       }}
     />
@@ -95,6 +98,7 @@ function StudentLoginPage() {
 
 function ProfileRoute() {
   const navigate = useNavigate();
+
   return (
     <ProfilePage
       backHref="/profil-demo"
@@ -114,7 +118,7 @@ function RequireRole({ role, redirect, children }) {
   );
 }
 
-<<<<<<< HEAD
+/* Layout administratif */
 function AdminShell() {
   return (
     <AdminProvider>
@@ -125,10 +129,12 @@ function AdminShell() {
 
 function AdminProfilePage() {
   const navigate = useNavigate();
+
   const handleLogout = () => {
     seDeconnecter();
     navigate("/admin/login");
   };
+
   return (
     <ProfilePage
       backHref="/admin/enseignants"
@@ -138,17 +144,13 @@ function AdminProfilePage() {
   );
 }
 
-=======
->>>>>>> origin/main
 function AdminPage() {
   const navigate = useNavigate();
+
   return (
     <AdminTeachers
       api={adminApi}
-<<<<<<< HEAD
-=======
       nomAffiche={getNomAffiche()}
->>>>>>> origin/main
       onLogout={() => {
         seDeconnecter();
         navigate("/admin/login");
@@ -159,6 +161,7 @@ function AdminPage() {
 
 function MatieresPage() {
   const navigate = useNavigate();
+
   return (
     <MatieresDesign
       onLogout={() => {
@@ -169,10 +172,10 @@ function MatieresPage() {
   );
 }
 
-<<<<<<< HEAD
-/* Validation des relevés de notes envoyés par les enseignants (admin uniquement) */
+/* Validation des relevés de notes envoyés par les enseignants */
 function ValidationsPage() {
   const navigate = useNavigate();
+
   return (
     <ValidationsNotes
       onLogout={() => {
@@ -183,18 +186,26 @@ function ValidationsPage() {
   );
 }
 
-/* Layout enseignant : fournit la déconnexion au rail / à la barre du haut.
-   Les pages (Dashboard, Notes, Messages) s'affichent à la place de <Outlet />. */
+/* Validation des demandes « Informations université » des étudiants */
+function DemandesPage() {
+  const navigate = useNavigate();
+
+  return (
+    <StudentRequests
+      onLogout={() => {
+        seDeconnecter();
+        navigate("/admin/login");
+      }}
+    />
+  );
+}
+
+/* Layout enseignant */
 function EnseignantShell() {
   const navigate = useNavigate();
+
   return (
     <EnseignantLayout
-=======
-function NotesPage() {
-  const navigate = useNavigate();
-  return (
-    <Notes
->>>>>>> origin/main
       onLogout={() => {
         seDeconnecter();
         navigate("/enseignant/login");
@@ -203,32 +214,9 @@ function NotesPage() {
   );
 }
 
-<<<<<<< HEAD
-=======
-function TeacherHome() {
-  const navigate = useNavigate();
-  return (
-    <div style={{ padding: 40, fontFamily: "Inter, system-ui, sans-serif" }}>
-      <h1>Bienvenue {getNomAffiche()} 👋</h1>
-      <p>Ton espace enseignant arrive bientôt.</p>
-      <p>
-        <a href="/enseignant/notes">Saisie des notes →</a>
-      </p>
-      <button
-        onClick={() => {
-          seDeconnecter();
-          navigate("/enseignant/login");
-        }}
-      >
-        Déconnexion
-      </button>
-    </div>
-  );
-}
-
->>>>>>> origin/main
 function PortalPage({ portal, to }) {
   const navigate = useNavigate();
+
   return (
     <PortalLogin
       portal={portal}
@@ -248,6 +236,7 @@ function PortalPage({ portal, to }) {
 
 function PageTableauDeBord() {
   const navigate = useNavigate();
+
   return (
     <Dashboard
       displayName={getNomAffiche()}
@@ -259,14 +248,10 @@ function PageTableauDeBord() {
   );
 }
 
-<<<<<<< HEAD
-/* Pages étudiant secondaires (Mes notes, Mes bulletins, Messagerie) :
-=======
-/* Pages étudiant secondaires (Mes notes, Mes bulletins) :
->>>>>>> origin/main
-   fournit le nom affiché et la déconnexion à la page reçue. */
+/* Pages étudiant secondaires */
 function PageEtudiant({ Page }) {
   const navigate = useNavigate();
+
   return (
     <Page
       displayName={getNomAffiche()}
@@ -286,15 +271,19 @@ function App() {
 
         {/* Étudiants */}
         <Route path="/register" element={<Register onSubmit={creerCompte} />} />
+
         <Route path="/login" element={<StudentLoginPage />} />
+
         <Route
           path="/forgot-password"
           element={<ForgotPassword onSubmit={motDePasseOublie} />}
         />
+
         <Route
           path="/reset-password"
           element={<ResetPassword onSubmit={reinitialiserMotDePasse} />}
         />
+
         <Route
           path="/profil"
           element={
@@ -303,6 +292,7 @@ function App() {
             </RequireRole>
           }
         />
+
         <Route
           path="/etudiant/dashboard"
           element={
@@ -311,6 +301,16 @@ function App() {
             </RequireRole>
           }
         />
+
+        <Route
+          path="/etudiant/informations"
+          element={
+            <RequireRole role="etudiant" redirect="/login">
+              <PageEtudiant Page={UniversityInfo} />
+            </RequireRole>
+          }
+        />
+
         <Route
           path="/etudiant/notes"
           element={
@@ -319,6 +319,7 @@ function App() {
             </RequireRole>
           }
         />
+
         <Route
           path="/etudiant/bulletins"
           element={
@@ -327,7 +328,7 @@ function App() {
             </RequireRole>
           }
         />
-<<<<<<< HEAD
+
         <Route
           path="/etudiant/messages"
           element={
@@ -336,8 +337,16 @@ function App() {
             </RequireRole>
           }
         />
-=======
->>>>>>> origin/main
+
+        <Route
+          path="/etudiant/parametres"
+          element={
+            <RequireRole role="etudiant" redirect="/login">
+              <PageEtudiant Page={Parametres} />
+            </RequireRole>
+          }
+        />
+
         <Route path="/profil-demo" element={<ProfileDemo />} />
 
         {/* Enseignants */}
@@ -345,11 +354,11 @@ function App() {
           path="/enseignant/login"
           element={<PortalPage portal="enseignant" to="/enseignant" />}
         />
+
         <Route
           path="/enseignant"
           element={
             <RequireRole role="enseignant" redirect="/enseignant/login">
-<<<<<<< HEAD
               <EnseignantShell />
             </RequireRole>
           }
@@ -358,28 +367,14 @@ function App() {
           <Route path="notes" element={<NotesEnseignant />} />
           <Route path="messages" element={<MessagesEnseignant />} />
         </Route>
-=======
-              <TeacherHome />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/enseignant/notes"
-          element={
-            <RequireRole role="enseignant" redirect="/enseignant/login">
-              <NotesPage />
-            </RequireRole>
-          }
-        />
->>>>>>> origin/main
 
         {/* Administration */}
         <Route
           path="/admin/login"
           element={<PortalPage portal="admin" to="/admin/enseignants" />}
         />
+
         <Route
-<<<<<<< HEAD
           path="/admin"
           element={
             <RequireRole role="admin" redirect="/admin/login">
@@ -391,25 +386,9 @@ function App() {
           <Route path="enseignants" element={<AdminPage />} />
           <Route path="matieres" element={<MatieresPage />} />
           <Route path="validations" element={<ValidationsPage />} />
+          <Route path="demandes" element={<DemandesPage />} />
           <Route path="profil" element={<AdminProfilePage />} />
         </Route>
-=======
-          path="/admin/enseignants"
-          element={
-            <RequireRole role="admin" redirect="/admin/login">
-              <AdminPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/admin/matieres"
-          element={
-            <RequireRole role="admin" redirect="/admin/login">
-              <MatieresPage />
-            </RequireRole>
-          }
-        />
->>>>>>> origin/main
       </Routes>
     </BrowserRouter>
   );

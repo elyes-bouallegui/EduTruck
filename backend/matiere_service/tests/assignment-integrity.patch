@@ -1,0 +1,200 @@
+--- a/controllers/matiereController.js
++++ b/controllers/matiereController.js
+@@ -371,6 +371,9 @@
+ 
+     // Verify the teacher in authentication-service (separate database).
+     // The admin's token is forwarded; auth-service checks it too.
++    // auth-service answers succes=true ONLY when the user exists, has the
++    // "enseignant" role and an active account (userController.verifierEnseignant).
++    // Fail closed: anything other than an explicit boolean true is a refusal.
+     let verification;
+ 
+     try {
+@@ -387,7 +390,7 @@
+       };
+     }
+ 
+-    if (!verification?.succes) {
++    if (verification?.succes !== true) {
+       return {
+         success: false,
+         message: verification?.message || "Teacher verification failed.",
+@@ -433,6 +436,8 @@
+       }
+     }
+ 
++    // One row per (teacher, subject): re-assigning updates the role in place.
++    // The unique index uq_enseignant_matiere makes findOrCreate race-safe.
+     const [assignment, created] = await EnseignantMatiere.findOrCreate({
+       where: {
+         enseignantId,
+@@ -543,6 +548,41 @@
+       };
+     }
+ 
++    // Changing the specialty must not leave assigned teachers who lack the new
++    // one. Only checked when the specialty actually changes, so ordinary edits
++    // (name, coefficient...) are never blocked by older inconsistent rows.
++    if (matiere.specialite !== classe.specialite) {
++      const assignments = await EnseignantMatiere.findAll({
++        where: { matiereId: id },
++        attributes: ["enseignantId"],
++      });
++
++      if (assignments.length > 0) {
++        const teacherIds = [...new Set(assignments.map((a) => a.enseignantId))];
++
++        const qualified = await EnseignantSpecialite.findAll({
++          where: {
++            enseignantId: { [Op.in]: teacherIds },
++            specialite: classe.specialite,
++          },
++          attributes: ["enseignantId"],
++        });
++
++        const qualifiedIds = new Set(qualified.map((q) => q.enseignantId));
++        const unqualified = teacherIds.filter((t) => !qualifiedIds.has(t));
++
++        if (unqualified.length > 0) {
++          return {
++            success: false,
++            message:
++              `Cannot change the specialty: assigned teacher(s) ${unqualified.join(", ")} ` +
++              `do not have the specialty "${classe.specialite}". ` +
++              "Unassign them or update their specialties first.",
++          };
++        }
++      }
++    }
++
+     await matiere.update({
+       nom_matiere: normalizedName,
+       coefficient: parsedCoefficient,
+@@ -913,7 +953,56 @@
+       };
+     }
+ 
++    // A specialty that is being REMOVED must not be required by a subject this
++    // teacher is still assigned to. Only removals are checked: adding a specialty,
++    // or keeping an old inconsistent one, is never blocked.
++    let blockedMessage = null;
++
+     await EnseignantSpecialite.sequelize.transaction(async (transaction) => {
++      const current = await EnseignantSpecialite.findAll({
++        where: { enseignantId },
++        attributes: ["specialite"],
++        transaction,
++      });
++
++      const removed = current
++        .map((row) => row.specialite)
++        .filter((sp) => !specialites.includes(sp));
++
++      if (removed.length > 0) {
++        const assignments = await EnseignantMatiere.findAll({
++          where: { enseignantId },
++          attributes: ["matiereId"],
++          transaction,
++        });
++
++        if (assignments.length > 0) {
++          const blocking = await Matiere.findAll({
++            where: {
++              id: { [Op.in]: assignments.map((a) => a.matiereId) },
++              specialite: { [Op.in]: removed },
++            },
++            attributes: ["nom_matiere", "specialite"],
++            order: [["nom_matiere", "ASC"]],
++            transaction,
++          });
++
++          if (blocking.length > 0) {
++            const shown = blocking
++              .slice(0, 3)
++              .map((m) => `"${m.nom_matiere}" (${m.specialite})`)
++              .join(", ");
++            const more =
++              blocking.length > 3 ? ` and ${blocking.length - 3} more` : "";
++
++            blockedMessage =
++              "Cannot remove a specialty still required by assigned subjects: " +
++              `${shown}${more}. Unassign the teacher from them first.`;
++            return; // nothing written: the transaction ends without changes
++          }
++        }
++      }
++
+       await EnseignantSpecialite.destroy({
+         where: { enseignantId },
+         transaction,
+@@ -927,6 +1016,10 @@
+       }
+     });
+ 
++    if (blockedMessage) {
++      return { success: false, message: blockedMessage };
++    }
++
+     return {
+       success: true,
+       message: "Teacher specialties updated successfully.",
+--- a/models/EnseignantMatiere.js
++++ b/models/EnseignantMatiere.js
+@@ -39,6 +39,16 @@
+     tableName: "enseignant_matieres",
+     timestamps: true,
+     updatedAt: false,
++    indexes: [
++      // One row per (teacher, subject). The role flags are updated in place by
++      // assignEnseignantToMatiere; this index makes duplicates impossible even
++      // when two requests race. Existing databases: see scripts/sql/assignment_integrity.sql
++      {
++        unique: true,
++        name: "uq_enseignant_matiere",
++        fields: ["enseignantId", "matiereId"],
++      },
++    ],
+   },
+ );
+ 
+--- a/services/authClient.js
++++ b/services/authClient.js
+@@ -78,4 +78,37 @@
+   return result;
+ };
+ 
+-module.exports = { identifierUtilisateur, verifierEnseignant, verifierAdmin };
++// List users of one role (admin only). Used by scripts/auditAssignments.js to
++// classify assignment rows without touching authentication_db directly.
++// Returns the raw SOAP response { succes, message, utilisateursJson }.
++const listerUtilisateurs = async (jeton, role) => {
++  const client = await getClient();
++
++  const [result] = await client.listerUtilisateursAsync(
++    { jeton: asToken(jeton), role },
++    { timeout: TIMEOUT_MS },
++  );
++
++  return result;
++};
++
++// Log in (used by scripts/auditAssignments.js when no ADMIN_JETON is supplied).
++// Returns the raw SOAP response { succes, message, jeton, ... }.
++const seConnecter = async (identifiant, motDePasse) => {
++  const client = await getClient();
++
++  const [result] = await client.seConnecterAsync(
++    { identifiant, motDePasse },
++    { timeout: TIMEOUT_MS },
++  );
++
++  return result;
++};
++
++module.exports = {
++  identifierUtilisateur,
++  verifierEnseignant,
++  verifierAdmin,
++  listerUtilisateurs,
++  seConnecter,
++};

@@ -2,6 +2,7 @@
 // Cadre commun des pages étudiant : sidebar + barre du haut (même design que le Dashboard).
 import Icon from "../../composants/icons";
 import Sidebar from "../../composants/Sidebar";
+import ClocheEtudiant from "./notif/ClocheEtudiant";
 import "./Dashboard.css";
 import "./EtudiantPages.css";
 
@@ -20,10 +21,7 @@ export default function EtudiantLayout({ active, displayName = "Étudiant", onLo
             <input type="search" placeholder="Rechercher..." aria-label="Rechercher" />
           </label>
           <div className="topbar-actions">
-            <button className="notification-button" type="button" aria-label="Notifications">
-              <Icon name="bell" size={22} />
-              <span>2</span>
-            </button>
+            <ClocheEtudiant displayName={displayName} />
             <button className="profile-menu" type="button">
               <span className="profile-avatar">{initials}</span>
               <strong>{displayName}</strong>

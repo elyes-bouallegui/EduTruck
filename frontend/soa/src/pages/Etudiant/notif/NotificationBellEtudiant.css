@@ -1,0 +1,24 @@
+/* Adapte la cloche NotificationBell aux couleurs rouges du dashboard étudiant.
+   À importer après NotificationBell.css. */
+
+.student-topbar .nb-bell { color: #171719; box-shadow: 0 2px 8px rgba(23, 23, 25, .08); }
+.student-topbar .nb-bell:hover,
+.student-topbar .nb-bell.on { box-shadow: 0 6px 16px rgba(203, 16, 46, .2); }
+.student-topbar .nb-bell b { background: #cb102e; }
+
+.student-topbar .nb-panel { border-color: #ececf0; box-shadow: 0 16px 40px rgba(23, 23, 25, .16); }
+.student-topbar .nb-head { border-bottom-color: #ececf0; }
+.student-topbar .nb-head b { color: #171719; font-family: 'DM Sans', system-ui, sans-serif; }
+.student-topbar .nb-head span { background: #fde8eb; color: #cb102e; }
+
+.student-topbar .nb-item { border-bottom-color: #f2f2f5; }
+.student-topbar .nb-item:hover { background: #fafafc; }
+.student-topbar .nb-item.unread { background: #fff6f7; }
+.student-topbar .nb-item.unread:hover { background: #ffeef0; }
+.student-topbar .nb-item.unread .nb-dot { background: #cb102e; }
+.student-topbar .nb-item b { color: #171719; }
+.student-topbar .nb-item small { color: #55535b; }
+.student-topbar .nb-item em { color: #8a8a94; }
+
+.student-topbar .nb-clear { color: #cb102e; border-top-color: #ececf0; background: #fafafc; font-family: 'DM Sans', system-ui, sans-serif; }
+.student-topbar .nb-clear:hover { background: #fff0f2; }

@@ -274,14 +274,11 @@
   .bl-table { font-size: 12px; }
   .bl-watermark { font-size: 64px; }
 }
-<<<<<<< HEAD
 /* Matières non encore validées par l'administration */
 .bl-pending { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: rgba(141, 185, 240, 0.4); border: 1px solid #8db9f0; font-size: 14px; font-weight: 600; line-height: 1.45; }
 .bl-wait { font-weight: 500; color: #8a2e12; }
 @media print { .bl-pending { display: none; } }
-=======
 
->>>>>>> origin/main
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
   .bl-card, .bl-tb,

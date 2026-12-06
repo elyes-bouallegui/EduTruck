@@ -1,17 +1,10 @@
 // src/profile/ProfileMenu.jsx
 import { useEffect, useRef, useState } from "react";
-<<<<<<< HEAD
 import { Link } from "react-router-dom";
 import "./Avatar.css";
 import "./ProfileMenu.css";
 import Avatar from "./Avatar";
 import useProfile, { nomAffiche, formatTelephone } from "./utils/useProfile";
-=======
-import "./Profile.css";
-import "./ProfileMenu.css";
-import Avatar from "./Avatar";
-import useProfile, { nomAffiche, formatTelephone } from "./useProfile";
->>>>>>> origin/main
 
 export default function ProfileMenu({ profileHref = "/profil", onLogout }) {
   const { profile } = useProfile();
@@ -85,7 +78,6 @@ export default function ProfileMenu({ profileHref = "/profil", onLogout }) {
             </div>
           </div>
 
-<<<<<<< HEAD
           <Link
             className="prf-pop-link"
             to={profileHref}
@@ -94,11 +86,6 @@ export default function ProfileMenu({ profileHref = "/profil", onLogout }) {
           >
             Mon profil
           </Link>
-=======
-          <a className="prf-pop-link" href={profileHref} role="menuitem">
-            Mon profil
-          </a>
->>>>>>> origin/main
 
           <button
             type="button"

@@ -1,0 +1,76 @@
+/* Page Paramètres (étudiant) : s'appuie sur Dashboard.css (.panel) et EtudiantPages.css (.pg-head) */
+
+.prm-card { padding: 22px 24px; }
+.prm-card h2 { margin: 0; font-size: 18px; }
+.prm-sub { margin: 6px 0 18px; color: #777781; font-size: 13.5px; }
+
+.prm-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.prm-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.prm-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1.5px solid #e4e2ea;
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.prm-option:hover { border-color: #cfcdd8; }
+.prm-option.on {
+  border-color: var(--ed-red, #cb102e);
+  box-shadow: 0 0 0 4px rgba(203, 16, 46, .12);
+}
+.prm-option:has(input:focus-visible) { outline: 2px solid var(--ed-red, #cb102e); outline-offset: 2px; }
+
+/* le bouton radio reste accessible au clavier, mais invisible */
+.prm-option input { position: absolute; opacity: 0; pointer-events: none; }
+
+.prm-name { margin-top: 8px; font-size: 14px; font-weight: 800; }
+.prm-desc { color: #777781; font-size: 12.5px; line-height: 1.4; }
+
+/* ---------- Aperçus miniatures ---------- */
+.prm-preview {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+  height: 78px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #e4e2ea;
+}
+.prm-preview i { border-radius: 4px; }
+.prm-preview i:nth-child(1) { grid-row: 1 / 4; }
+.prm-preview i:nth-child(2) { grid-column: 2; }
+.prm-preview i:nth-child(3) { grid-column: 2; }
+
+.prm-preview.clair { background: #f6f6f9; }
+.prm-preview.clair i:nth-child(1) { background: #171719; }
+.prm-preview.clair i:nth-child(2),
+.prm-preview.clair i:nth-child(3) { background: #fff; }
+
+.prm-preview.sombre { background: #0f0f12; border-color: #2d2d35; }
+.prm-preview.sombre i:nth-child(1) { background: #cb102e; }
+.prm-preview.sombre i:nth-child(2),
+.prm-preview.sombre i:nth-child(3) { background: #212127; }
+
+/* « auto » : moitié clair, moitié sombre */
+.prm-preview.auto { background: linear-gradient(115deg, #f6f6f9 50%, #0f0f12 50%); }
+.prm-preview.auto i:nth-child(1) { background: #171719; }
+.prm-preview.auto i:nth-child(2),
+.prm-preview.auto i:nth-child(3) { background: #fff; }
+
+@media (max-width: 650px) {
+  .prm-card { padding: 16px; }
+}

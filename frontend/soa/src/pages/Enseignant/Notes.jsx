@@ -1,57 +1,50 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Notes.css";
+// Chemins relatifs à src/pages/Enseignant/ : à ajuster si Notes.jsx est ailleurs.
+import {
+  consulterProfil,
+  getIdUtilisateur,
+  getRole,
+  listerEtudiantsClasse,
+} from "../../esbClient";
+import { matieresParEnseignant } from "../../matiereClient";
+import {
+  creerEvaluation,
+  listerEvaluations,
+  obtenirNotesParEvaluation,
+  saisirNotesEnMasse,
+} from "../../notesClient";
 
-/* ---------- Données d'exemple (à remplacer par vos appels API) ---------- */
-// Classes et matières affectées à l'enseignant par l'administration.
-// Plus tard : GET /enseignants/{id}/affectations
-const CLASSES = [
-  {
-    nom: "GL2-A",
-    mats: [
-      { nom: "Services Web et SOA", coef: 2 },
-      { nom: "Bases de données", coef: 3 },
-    ],
-    students: [
-      "Amine B.",
-      "Asma C.",
-      "Bilel D.",
-      "Chaima E.",
-      "Dhia F.",
-      "Eya G.",
-      "Farouk H.",
-      "Ghada J.",
-    ],
-  },
-  {
-    nom: "GL2-B",
-    mats: [{ nom: "Services Web et SOA", coef: 2 }],
-    students: [
-      "Hamza K.",
-      "Ines L.",
-      "Jawher M.",
-      "Khaled N.",
-      "Lina O.",
-      "Mehdi P.",
-      "Nour R.",
-      "Omar S.",
-    ],
-  },
-  {
-    nom: "GL3-A",
-    mats: [{ nom: "Bases de données", coef: 3 }],
-    students: [
-      "Rim T.",
-      "Sami U.",
-      "Takwa V.",
-      "Wassim W.",
-      "Yassine X.",
-      "Yosr Y.",
-      "Zied Z.",
-      "Meriem Q.",
-    ],
-  },
+// label = texte affiché ; value = typeEvaluation du WSDL notes (DS | EXAMEN | TP | ORAL)
+const TYPES = [
+  { label: "DS", value: "DS" },
+  { label: "Examen", value: "EXAMEN" },
+  { label: "TP", value: "TP" },
 ];
-const TYPES = ["DS", "Examen", "TP"];
+
+// La page note sur 20 : barème utilisé quand l'évaluation doit être créée.
+const DEFAULT_BAREME = 20;
+
+/* ---------- Correspondance matière -> classe ---------- */
+// ⚠ À CONFIRMER : le service matière décrit une classe par niveau + filière + spécialité,
+// alors que l'étudiant (authentication-service) porte une chaîne libre `classe`.
+// Aucun fichier fourni ne fixe le lien entre les deux. Adaptez cette fonction pour qu'elle
+// renvoie EXACTEMENT la valeur stockée dans Utilisateur.classe (ex. "GL2-A").
+const classeDeMatiere = (m) =>
+  `${m.filiere || ""}${m.niveau || ""}${m.specialite ? `-${m.specialite}` : ""}`;
+
+/* ---------- Valeurs par défaut d'une évaluation créée depuis cette page ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const isoDate = (d) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const anneeUniversitaire = (d) => {
+  const start = d.getMonth() + 1 >= 9 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${start}-${start + 1}`;
+};
+const semestreDe = (d) => {
+  const m = d.getMonth() + 1;
+  return m >= 9 || m === 1 ? 1 : 2;
+};
 
 /* ---------- Couleurs des trois niveaux ---------- */
 const HIGH = "#4B3F8F"; // élevé  : 15 et plus
@@ -59,16 +52,12 @@ const MID = "#8DB9F0"; // moyen  : 10 à 14,9
 const LOW = "#F08F6B"; // faible : moins de 10
 
 /* ---------- Utilitaires ---------- */
-const hash = (s) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
+const nomComplet = (e) =>
+  `${e.prenom} ${e.nom}`.trim() || e.nomUtilisateur || `Étudiant ${e.id}`;
+const initiales = (nom) => {
+  const [a = "", b = ""] = nom.split(" ");
+  return (a[0] || "") + (b[0] || "");
 };
-// Notes de départ pour la démo (la dernière reste vide).
-const defaults = (key, n) =>
-  Array.from({ length: n }, (_, i) =>
-    i === n - 1 ? "" : String(5 + ((hash(key) + i * 7) % 29) / 2),
-  );
 const fmt = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",");
 const catOf = (v) => {
   if (v >= 15) return { label: "Élevé", color: HIGH };
@@ -102,47 +91,173 @@ const Svg = ({
 
 /* ---------- Application ---------- */
 export default function Notes({ onLogout }) {
+  const [boot, setBoot] = useState({ status: "loading", error: "" });
+  const [matieres, setMatieres] = useState([]);
   const [ci, setCi] = useState(0);
   const [mi, setMi] = useState(0);
-  const [type, setType] = useState("DS");
-  const [grades, setGrades] = useState({});
+  const [type, setType] = useState(TYPES[0].value);
+  const [students, setStudents] = useState({
+    status: "idle",
+    list: [],
+    error: "",
+  });
+  const [sheet, setSheet] = useState({
+    status: "idle",
+    evaluation: null,
+    initial: {},
+    error: "",
+  });
+  const [grades, setGrades] = useState({}); // { [etudiantId]: texte saisi }
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [q, setQ] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
-  const cls = CLASSES[ci];
-  const mat = cls.mats[Math.min(mi, cls.mats.length - 1)];
-  const key = `${ci}|${mi}|${type}`;
-  const current = grades[key] ?? defaults(key, cls.students.length);
+  /* ---- 1. Matières de l'enseignant (matiere-service) -> classes ---- */
+  useEffect(() => {
+    let off = false;
+    setBoot({ status: "loading", error: "" });
+    (async () => {
+      try {
+        if (getRole() !== "enseignant") {
+          throw new Error("Cette page est réservée aux enseignants.");
+        }
+        let id = getIdUtilisateur();
+        if (!id) id = (await consulterProfil())?.idUtilisateur || 0;
+        if (!id)
+          throw new Error(
+            "Identifiant utilisateur introuvable : reconnectez-vous.",
+          );
+        const r = await matieresParEnseignant(id);
+        if (off) return;
+        setMatieres(r.matieres);
+        setBoot({ status: "ready", error: "" });
+      } catch (e) {
+        if (!off) setBoot({ status: "error", error: e.message });
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [reloadKey]);
 
-  const setGrade = (i, value) => {
-    const next = [...current];
-    next[i] = value;
-    setGrades({ ...grades, [key]: next });
+  // Une classe = un groupe de matières partageant le même libellé de classe
+  const CLASSES = useMemo(() => {
+    const map = new Map();
+    for (const m of matieres) {
+      const nom = classeDeMatiere(m);
+      if (!map.has(nom)) map.set(nom, { nom, mats: [] });
+      map
+        .get(nom)
+        .mats.push({ id: m.id, nom: m.nom_matiere, coef: m.coefficient });
+    }
+    return [...map.values()].sort((a, b) => a.nom.localeCompare(b.nom));
+  }, [matieres]);
+
+  const ciSafe = Math.min(ci, Math.max(0, CLASSES.length - 1));
+  const cls = CLASSES[ciSafe];
+  const miSafe = cls ? Math.min(mi, cls.mats.length - 1) : 0;
+  const mat = cls?.mats[miSafe];
+  const classeNom = cls?.nom;
+  const matId = mat?.id;
+  const typeLabel = TYPES.find((t) => t.value === type)?.label ?? type;
+
+  /* ---- 2. Étudiants de la classe (authentication-service) ---- */
+  useEffect(() => {
+    if (!classeNom) return;
+    let off = false;
+    setStudents({ status: "loading", list: [], error: "" });
+    listerEtudiantsClasse(classeNom)
+      .then((list) => {
+        if (off) return;
+        list.sort((a, b) => nomComplet(a).localeCompare(nomComplet(b)));
+        setStudents({ status: "ready", list, error: "" });
+      })
+      .catch(
+        (e) =>
+          !off && setStudents({ status: "error", list: [], error: e.message }),
+      );
+    return () => {
+      off = true;
+    };
+  }, [classeNom, reloadKey]);
+
+  /* ---- 3. Évaluation (classe + matière + type) et ses notes (notes-service) ---- */
+  useEffect(() => {
+    if (!classeNom || !matId) return;
+    let off = false;
+    setSheet({ status: "loading", evaluation: null, initial: {}, error: "" });
+    setGrades({});
     setSaved(false);
+    setSaveError("");
+    (async () => {
+      try {
+        const l = await listerEvaluations({
+          matiereId: matId,
+          classe: classeNom,
+          typeEvaluation: type,
+        });
+        const evaluation = l.evaluations[0] || null; // la plus récente
+        const initial = {};
+        if (evaluation) {
+          const n = await obtenirNotesParEvaluation(evaluation.id);
+          for (const x of n.notes) {
+            initial[x.etudiantId] =
+              x.valeur === "" ? "" : String(Number(x.valeur));
+          }
+        }
+        if (off) return;
+        setSheet({ status: "ready", evaluation, initial, error: "" });
+        setGrades(initial);
+      } catch (e) {
+        if (!off)
+          setSheet({
+            status: "error",
+            evaluation: null,
+            initial: {},
+            error: e.message,
+          });
+      }
+    })();
+    return () => {
+      off = true;
+    };
+  }, [classeNom, matId, type, reloadKey]);
+
+  const bareme = Number(sheet.evaluation?.bareme) || DEFAULT_BAREME;
+
+  const setGrade = (id, value) => {
+    setGrades((g) => ({ ...g, [id]: value }));
+    setSaved(false);
+    setSaveError("");
   };
 
-  /* Lignes + validation (règle de gestion : note entre 0 et 20, sinon refus 400) */
+  /* Lignes + validation (note entre 0 et le barème, sinon le service refuse) */
   let invalidCount = 0;
   const valid = [];
-  const allRows = cls.students.map((nom, i) => {
-    const raw = current[i];
+  const allRows = students.list.map((s, i) => {
+    const raw = grades[s.id] ?? "";
     const filled = String(raw).trim() !== "";
     const num = parseFloat(String(raw).replace(",", "."));
-    const bad = filled && (Number.isNaN(num) || num < 0 || num > 20);
+    const bad = filled && (Number.isNaN(num) || num < 0 || num > bareme);
     const ok = filled && !bad;
+    const v20 = ok ? (num / bareme) * 20 : 0; // catégories et stats toujours sur 20
+    const nom = nomComplet(s);
     if (bad) invalidCount++;
-    if (ok) valid.push({ v: num, nom });
-    const [a, b] = nom.split(" ");
+    if (ok) valid.push({ v: v20, nom });
     return {
       i,
+      id: s.id,
       nom,
       raw,
-      num,
+      num: v20,
       ok,
       bad,
       filled,
-      cat: ok ? catOf(num) : null,
-      init: (a[0] || "") + (b ? b[0] : ""),
+      cat: ok ? catOf(v20) : null,
+      init: initiales(nom),
     };
   });
 
@@ -164,8 +279,121 @@ export default function Notes({ onLogout }) {
   const worst = n ? valid.reduce((a, x) => (x.v < a.v ? x : a)) : null;
 
   const filledCount = allRows.filter((r) => r.filled).length;
-  const total = cls.students.length;
-  const canSave = invalidCount === 0 && filledCount > 0;
+  const total = students.list.length;
+
+  // État d'affichage de la zone de saisie
+  const loadError = students.error || sheet.error;
+  let status = "ready";
+  if (students.status === "error" || sheet.status === "error") status = "error";
+  else if (students.status !== "ready" || sheet.status !== "ready")
+    status = "loading";
+  else if (total === 0) status = "no-students";
+  const ready = status === "ready";
+
+  const dirty = students.list.some(
+    (s) =>
+      String(grades[s.id] ?? "").trim() !==
+      String(sheet.initial[s.id] ?? "").trim(),
+  );
+  const canSave = ready && !saving && invalidCount === 0 && dirty;
+
+  /* ---- Enregistrement : crée l'évaluation si besoin, puis saisirNotesEnMasse ---- */
+  const onSave = async () => {
+    setSaving(true);
+    setSaved(false);
+    setSaveError("");
+    try {
+      let evaluation = sheet.evaluation;
+      if (!evaluation) {
+        const now = new Date();
+        const r = await creerEvaluation({
+          matiereId: mat.id,
+          titre: `${typeLabel} ${mat.nom}`.slice(0, 100),
+          typeEvaluation: type,
+          bareme: DEFAULT_BAREME,
+          coefficient: mat.coef > 0 ? mat.coef : 1,
+          classe: cls.nom,
+          dateEvaluation: isoDate(now),
+          semestre: semestreDe(now),
+          anneeUniversitaire: anneeUniversitaire(now),
+        });
+        evaluation = r.evaluation;
+        // mémorisée tout de suite : un nouvel essai ne tentera pas de la recréer
+        setSheet((s) => ({ ...s, evaluation }));
+      }
+
+      // Notes remplies + notes précédemment enregistrées que l'on efface (valeur "")
+      const notes = students.list
+        .filter(
+          (s) =>
+            String(grades[s.id] ?? "").trim() !== "" ||
+            String(sheet.initial[s.id] ?? "").trim() !== "",
+        )
+        .map((s) => ({
+          etudiantId: s.id,
+          valeur: String(grades[s.id] ?? "")
+            .trim()
+            .replace(",", "."),
+        }));
+
+      await saisirNotesEnMasse({ evaluationId: evaluation.id, notes });
+
+      const initial = {};
+      for (const x of notes) initial[x.etudiantId] = x.valeur;
+      setSheet({ status: "ready", evaluation, initial, error: "" });
+      setSaved(true);
+    } catch (e) {
+      setSaveError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /* ---- États plein écran : chargement, erreur, aucune matière ---- */
+  const shell = (content) => (
+    <div className="page">
+      <div className="main">
+        <section className="work">
+          <article className="card glass saisie">
+            {content}
+            {onLogout && (
+              <button type="button" className="btn-ghost" onClick={onLogout}>
+                Déconnexion
+              </button>
+            )}
+          </article>
+        </section>
+      </div>
+    </div>
+  );
+
+  if (boot.status === "loading") {
+    return shell(
+      <p className="muted empty" role="status">
+        Chargement de vos classes et matières…
+      </p>,
+    );
+  }
+  if (boot.status === "error") {
+    return shell(
+      <>
+        <div role="alert" className="alert">
+          {boot.error}
+        </div>
+        <button type="button" className="btn-outline" onClick={reload}>
+          Réessayer
+        </button>
+      </>,
+    );
+  }
+  if (!cls || !mat) {
+    return shell(
+      <p className="muted empty">
+        Aucune matière ne vous est affectée pour le moment. Contactez
+        l'administration.
+      </p>,
+    );
+  }
 
   const ringBackground = n
     ? `conic-gradient(${HIGH} 0 ${pctHigh}%, ${MID} ${pctHigh}% ${pctHigh + pctMid}%, ${LOW} ${pctHigh + pctMid}% 100%)`
@@ -247,32 +475,28 @@ export default function Notes({ onLogout }) {
             <label className="field">
               Classe
               <select
-                value={ci}
+                value={ciSafe}
                 onChange={(e) => {
                   setCi(+e.target.value);
                   setMi(0);
-                  setSaved(false);
                   setQ("");
                 }}
               >
                 {CLASSES.map((c, i) => (
                   <option key={c.nom} value={i}>
-                    {c.nom} · {c.students.length} étudiants
+                    {c.nom}
+                    {i === ciSafe && students.status === "ready"
+                      ? ` · ${students.list.length} étudiants`
+                      : ""}
                   </option>
                 ))}
               </select>
             </label>
             <label className="field">
               Matière
-              <select
-                value={mi}
-                onChange={(e) => {
-                  setMi(+e.target.value);
-                  setSaved(false);
-                }}
-              >
+              <select value={miSafe} onChange={(e) => setMi(+e.target.value)}>
                 {cls.mats.map((m, j) => (
-                  <option key={m.nom} value={j}>
+                  <option key={m.id} value={j}>
                     {m.nom}
                   </option>
                 ))}
@@ -280,16 +504,10 @@ export default function Notes({ onLogout }) {
             </label>
             <label className="field narrow">
               Type de note
-              <select
-                value={type}
-                onChange={(e) => {
-                  setType(e.target.value);
-                  setSaved(false);
-                }}
-              >
+              <select value={type} onChange={(e) => setType(e.target.value)}>
                 {TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
+                  <option key={t.value} value={t.value}>
+                    {t.label}
                   </option>
                 ))}
               </select>
@@ -330,11 +548,11 @@ export default function Notes({ onLogout }) {
             <div className="stats">
               <span className="stat">
                 <b>{CLASSES.length}</b>
-                <small>classes</small>
+                <small>{CLASSES.length > 1 ? "classes" : "classe"}</small>
               </span>
               <span className="stat">
-                <b>{CLASSES.reduce((s, c) => s + c.students.length, 0)}</b>
-                <small>étudiants</small>
+                <b>{students.status === "ready" ? total : "—"}</b>
+                <small>étudiants de la classe</small>
               </span>
               <span className="stat">
                 <b>
@@ -386,7 +604,7 @@ export default function Notes({ onLogout }) {
                 {cls.nom} · {mat.nom}
               </h2>
               <span className="muted">
-                {filledCount} sur {total} notes saisies
+                {ready ? `${filledCount} sur ${total} notes saisies` : "…"}
               </span>
             </div>
 
@@ -404,9 +622,28 @@ export default function Notes({ onLogout }) {
               />
             </div>
 
+            {status === "loading" && (
+              <p className="muted empty" role="status">
+                Chargement des étudiants et des notes…
+              </p>
+            )}
+            {status === "error" && (
+              <div role="alert" className="alert">
+                {loadError}{" "}
+                <button type="button" className="btn-outline" onClick={reload}>
+                  Réessayer
+                </button>
+              </div>
+            )}
+            {status === "no-students" && (
+              <p className="muted empty">
+                Aucun étudiant trouvé pour la classe « {cls.nom} ».
+              </p>
+            )}
+
             <ul className="rows">
               {rows.map((r) => (
-                <li key={r.nom} className="row">
+                <li key={r.id} className="row">
                   <span className="avatar">{r.init}</span>
                   <div className="who">
                     <span className="name">{r.nom}</span>
@@ -420,15 +657,20 @@ export default function Notes({ onLogout }) {
                         type="number"
                         inputMode="decimal"
                         step="0.25"
+                        min="0"
+                        max={bareme}
                         placeholder="—"
                         aria-label={`Note de ${r.nom}`}
                         value={r.raw}
-                        onChange={(e) => setGrade(r.i, e.target.value)}
+                        onChange={(e) => setGrade(r.id, e.target.value)}
+                        disabled={saving}
                         className={`grade-input ${r.bad ? "is-bad" : r.ok ? "is-ok" : ""}`}
                       />
-                      <span className="muted small">/ 20</span>
+                      <span className="muted small">/ {bareme}</span>
                     </div>
-                    <span className="hint">{r.bad ? "Entre 0 et 20" : ""}</span>
+                    <span className="hint">
+                      {r.bad ? `Entre 0 et ${bareme}` : ""}
+                    </span>
                   </div>
                   <div className="level">
                     <div className="track">
@@ -456,7 +698,7 @@ export default function Notes({ onLogout }) {
                 </li>
               ))}
             </ul>
-            {rows.length === 0 && (
+            {ready && total > 0 && rows.length === 0 && (
               <p className="muted empty">
                 Aucun étudiant ne correspond à cette recherche.
               </p>
@@ -466,12 +708,18 @@ export default function Notes({ onLogout }) {
               <div role="alert" className="alert">
                 <code>400</code> · {invalidCount}{" "}
                 {invalidCount > 1 ? "notes refusées." : "note refusée."} Une
-                note doit être comprise entre 0 et 20, le service la refuse.
+                note doit être comprise entre 0 et {bareme}, le service la
+                refuse.
+              </div>
+            )}
+            {saveError && (
+              <div role="alert" className="alert">
+                {saveError}
               </div>
             )}
             {saved && (
               <div className="notice">
-                Notes enregistrées pour {cls.nom} · {mat.nom} · {type}.
+                Notes enregistrées pour {cls.nom} · {mat.nom} · {typeLabel}.
               </div>
             )}
           </article>
@@ -482,7 +730,7 @@ export default function Notes({ onLogout }) {
               <div>
                 <h2 className="eyebrow">Analyse du score</h2>
                 <span className="side-title">
-                  {cls.nom} · {type}
+                  {cls.nom} · {typeLabel}
                 </span>
               </div>
 
@@ -522,7 +770,7 @@ export default function Notes({ onLogout }) {
                   <div className="threshold" style={{ bottom: "75%" }} />
                   {allRows.map((r) => (
                     <div
-                      key={r.nom}
+                      key={r.id}
                       className="spark-bar"
                       style={{
                         height: `${r.ok ? (r.num / 20) * 100 : 0}%`,
@@ -546,7 +794,7 @@ export default function Notes({ onLogout }) {
                   {cls.nom} · {mat.nom}
                 </span>
                 <span className="muted small block">
-                  {type} · coefficient {mat.coef}
+                  {typeLabel} · coefficient {mat.coef}
                 </span>
               </div>
               <div className="recap-stats">
@@ -569,26 +817,25 @@ export default function Notes({ onLogout }) {
                 type="button"
                 className="btn-primary"
                 disabled={!canSave}
-                onClick={() => setSaved(true)}
+                onClick={onSave}
               >
-                Enregistrer les notes
+                {saving ? "Enregistrement…" : "Enregistrer les notes"}
               </button>
               <div className="recap-foot">
                 <button type="button" className="btn-outline">
                   Importer un CSV
                 </button>
-                <code>POST /notes</code>
+                <code>saisirNotesEnMasse</code>
               </div>
             </aside>
           </div>
         </section>
 
         <footer id="reglages" className="footer">
-          <code>GET /etudiants/{"{id}"}/notes · POST /notes</code>
-          <span>
-            Maquette avec données d'exemple · Mini-projet SOA et services web,
-            Sujet 2
-          </span>
+          <code>
+            listerEvaluations · obtenirNotesParEvaluation · saisirNotesEnMasse
+          </code>
+          <span>Mini-projet SOA et services web, Sujet 2</span>
         </footer>
       </div>
     </div>

@@ -4,13 +4,8 @@ import "./MatieresDesign.css";
 import AddSubjectForm from "../../composants/AddSubjectForm";
 import AssignTeacherForm from "../../composants/AssignTeacherForm";
 import TeachersPanel from "../../composants/TeachersPanel";
-<<<<<<< HEAD
 import AdminHeader from "./AdminHeader";
 import { useAdminNotifications } from "./adminNotifications";
-=======
-import NotificationBell from "../../composants/NotificationBell";
-import ProfileMenu from "../Etudiant/ProfileMenu";
->>>>>>> origin/main
 
 import { Pencil, Trash, Search, X } from "../../composants/icons";
 import { colorOf, plural } from "../../composants/utils";
@@ -21,10 +16,6 @@ import {
   COLORS,
   roleToFlags,
   roleOf,
-<<<<<<< HEAD
-=======
-  INITIAL_NOTIFICATIONS,
->>>>>>> origin/main
 } from "../../composants/data";
 
 import {
@@ -40,18 +31,6 @@ import {
 } from "../../matiereClient";
 import { listerUtilisateurs } from "../../esbClient";
 
-<<<<<<< HEAD
-=======
-const NAV = [
-  "Tableau de bord",
-  "Matières",
-  "Étudiants",
-  "Enseignants",
-  "Notes",
-  "Paramètres",
-];
-
->>>>>>> origin/main
 const PAGE_SIZE = 6;
 
 const filiereOf = (id) => FILIERES.find((f) => f.id === id);
@@ -131,11 +110,7 @@ export default function MatieresDesign({ onLogout }) {
   const [classSubjects, setClassSubjects] = useState([]); // toutes les matières de la classe
   const [totalCoef, setTotalCoef] = useState(0);
   const [teachers, setTeachers] = useState([]);
-<<<<<<< HEAD
   const { pushNotification } = useAdminNotifications();
-=======
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
->>>>>>> origin/main
 
   // Compteurs pour relancer les chargements après une écriture
   const [subjectsRev, setSubjectsRev] = useState(0);
@@ -298,25 +273,6 @@ export default function MatieresDesign({ onLogout }) {
     resetSearch();
   };
 
-<<<<<<< HEAD
-=======
-  /* ================= NOTIFICATIONS ================= */
-
-  const pushNotification = (title, text) =>
-    setNotifications((prev) => [
-      { id: Date.now(), title, text, time: "à l'instant", read: false },
-      ...prev,
-    ]);
-
-  const markRead = (id) =>
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    );
-
-  const markAllRead = () =>
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-
->>>>>>> origin/main
   /* ================= AJOUTER MATIERE ================= */
 
   // Retourne null si OK, sinon le message d'erreur du backend
@@ -479,44 +435,12 @@ export default function MatieresDesign({ onLogout }) {
 
   return (
     <div className="mat">
-<<<<<<< HEAD
       <AdminHeader onLogout={onLogout} />
 
       <main id="admin-main" tabIndex={-1}>
         {/* TITRE */}
 
         <section className="mat-intro">
-=======
-      {/* HEADER */}
-
-      <header className="mat-head">
-        <div className="mat-logo">
-          EduTruck<i>.</i>
-        </div>
-
-        <nav className="mat-nav">
-          {NAV.map((n) => (
-            <a key={n} href="#!" className={n === "Matières" ? "on" : ""}>
-              {n}
-            </a>
-          ))}
-        </nav>
-
-        <div className="mat-right">
-          <NotificationBell
-            notifications={notifications}
-            onMarkRead={markRead}
-            onMarkAllRead={markAllRead}
-          />
-
-          <ProfileMenu onLogout={onLogout} />
-        </div>
-      </header>
-
-      {/* TITRE */}
-
-      <section className="mat-intro">
->>>>>>> origin/main
         <h1 className="mat-title">
           Organise tes matières,{" "}
           <span className="mat-chip">
@@ -771,10 +695,7 @@ export default function MatieresDesign({ onLogout }) {
           </div>
         </aside>
       </section>
-<<<<<<< HEAD
       </main>
-=======
->>>>>>> origin/main
 
       {/* MODALE MODIFIER */}
 
