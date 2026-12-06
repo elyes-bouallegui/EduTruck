@@ -579,7 +579,7 @@
 
     <service name="EtudiantsService">
         <port name="EtudiantsServicePort" binding="tns:EtudiantsServiceBinding">
-            <soap:address location="http://localhost:3001/soap/etudiants"/>
+            <soap:address location="http://localhost:3006/soap/etudiants"/>
         </port>
     </service>
 

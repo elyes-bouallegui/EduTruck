@@ -17,7 +17,7 @@ export default defineConfig({
       },
       // Service étudiants
       "/soap/etudiants": {
-        target: "http://localhost:3001",
+        target: "http://localhost:3006",
         changeOrigin: true,
       },
       // Service d'authentification

@@ -3,7 +3,7 @@ const { GROUP_FIELDS, hasGroup } = require("../utils/academicGroup");
 
 const WSDL_URL =
   process.env.ETUDIANTS_SERVICE_WSDL ||
-  "http://localhost:3001/soap/etudiants?wsdl";
+  "http://localhost:3006/soap/etudiants?wsdl";
 const ENDPOINT = WSDL_URL.replace(/\?wsdl$/i, "");
 const TIMEOUT_MS = Number(process.env.ETUDIANTS_SERVICE_TIMEOUT_MS) || 8000;
 
