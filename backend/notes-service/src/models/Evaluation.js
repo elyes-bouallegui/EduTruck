@@ -20,9 +20,24 @@ const Evaluation = sequelize.define(
       allowNull: false,
     },
 
-    classe: {
+    niveau: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
+    },
+
+    filiere: {
       type: DataTypes.STRING(50),
-      allowNull: false,
+      allowNull: true,
+    },
+
+    specialite: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+
+    groupe: {
+      type: DataTypes.STRING(10),
+      allowNull: true,
     },
 
     titre: {

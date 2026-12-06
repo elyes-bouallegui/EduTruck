@@ -10,7 +10,7 @@ if (!fs.existsSync(wsdlPath)) {
   throw new Error(`WSDL file not found: ${wsdlPath}`);
 }
 
-const wsdlXml = fs.readFileSync(wsdlPath, "utf8").replace(/^[\uFEFF\s]+/, "");
+const wsdlXml = fs.readFileSync(wsdlPath, "utf8").replace(/^[﻿\s]+/, "");
 
 const OPERATIONS = [
   "creerEtudiant",
@@ -19,7 +19,23 @@ const OPERATIONS = [
   "modifierEtudiant",
   "supprimerEtudiant",
   "verifierExistenceEtudiant",
+  "soumettreProfil",
+  "traiterProfil",
+  "verifierGroupeAcademique",
+  "verifierAppartenanceEtudiants",
+  "listerEtudiantsParGroupe",
 ];
+
+// Chaque opération configurée doit exister dans le contrôleur (échec au démarrage sinon).
+const sansHandler = OPERATIONS.filter(
+  (operation) => typeof etudiantController[operation] !== "function",
+);
+
+if (sansHandler.length > 0) {
+  throw new Error(
+    `Controller is missing handler(s): ${sansHandler.join(", ")}`,
+  );
+}
 
 // Aucune exception ne doit sortir en SOAP Fault : réponse d'échec explicite (jamais d'accès accordé).
 const handle = (operation) => (args, callback) => {
@@ -57,10 +73,13 @@ const attachSoapServer = (server) => {
       }
 
       const messages = Object.keys(soapServer.wsdl.definitions.messages);
-      const missing = OPERATIONS.filter((op) => !messages.includes(`${op}Input`));
+      const missing = OPERATIONS.flatMap((op) => [
+        `${op}Input`,
+        `${op}Output`,
+      ]).filter((message) => !messages.includes(message));
 
       if (missing.length > 0) {
-        throw new Error(`WSDL is missing operation(s): ${missing.join(", ")}`);
+        throw new Error(`WSDL is missing message(s): ${missing.join(", ")}`);
       }
 
       console.log("SOAP endpoint configured at /soap/etudiants");
@@ -68,7 +87,6 @@ const attachSoapServer = (server) => {
     },
   );
 
-  // Ne jamais journaliser les requêtes complètes (elles contiennent le jeton).
   soapServer.log = (type, data) => {
     if (type === "error") console.error("[soap error]", data);
   };

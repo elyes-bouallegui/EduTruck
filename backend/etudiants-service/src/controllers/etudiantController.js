@@ -11,18 +11,67 @@ const {
   NUMERO_ETUDIANT_MAX,
   trimIfString,
   erreurNumeroEtudiant,
-  erreurDateInscription,
+  erreurDateNaissance,
   erreurProfilAcademique,
   parseId,
   estAbsent,
   parseBooleen,
 } = require("../utils/validators");
+const { erreurGroupeAcademique } = require("../utils/groupeAcademique");
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
-const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const hasOwn = (object, key) =>
+  Object.prototype.hasOwnProperty.call(object, key);
+
+// ========================
+// Workflow du profil académique
+// ========================
+// NON_RENSEIGNE -> (soumettreProfil) -> EN_ATTENTE -> (traiterProfil, admin) -> APPROUVE | REFUSE
+// REFUSE -> l'étudiant corrige puis soumet à nouveau -> EN_ATTENTE
+
+const STATUTS = Object.freeze({
+  NON_RENSEIGNE: "NON_RENSEIGNE",
+  EN_ATTENTE: "EN_ATTENTE",
+  APPROUVE: "APPROUVE",
+  REFUSE: "REFUSE",
+});
+
+// L'étudiant ne peut modifier / soumettre son profil que dans ces statuts.
+const STATUTS_MODIFIABLES = [STATUTS.NON_RENSEIGNE, STATUTS.REFUSE];
+
+// Décisions possibles pour traiterProfil (identiques au statut résultant).
+const DECISIONS = [STATUTS.APPROUVE, STATUTS.REFUSE];
+
+// Champs qu'un étudiant peut renseigner lui-même.
+const CHAMPS_PROFIL = [
+  "numeroEtudiant",
+  "dateNaissance",
+  "niveau",
+  "filiere",
+  "specialite",
+  "cin",
+  "etablissement",
+  "anneeUniversitaire",
+  "groupe",
+];
+
+// Longueurs maximales des colonnes facultatives (le CIN est validé par le modèle).
+const LONGUEURS_MAX = { etablissement: 100, anneeUniversitaire: 9, groupe: 10 };
+
+// Champs académiques que l'admin peut corriger (comportement existant de modifierEtudiant).
+const CHAMPS_ACADEMIQUES = ["niveau", "filiere", "specialite"];
+
+// Jamais acceptés dans la saisie d'un étudiant : définis uniquement par le service.
+const CHAMPS_INTERDITS_ETUDIANT = [
+  "idUtilisateur",
+  "statutAcademique",
+  "motifRefus",
+  "actif",
+  "reactiver",
+];
 
 // ========================
 // Helpers de réponse
@@ -44,13 +93,21 @@ const fail = (code, message, extra = {}) => ({
 
 const failFromAuth = (auth) => fail(auth.code, auth.message);
 
+// L'ordre des clés suit l'ordre de EtudiantType dans le WSDL.
+// Les champs non renseignés sont renvoyés comme chaîne vide.
 const toSoapEtudiant = (e) => ({
   idUtilisateur: e.idUtilisateur,
-  numeroEtudiant: e.numeroEtudiant,
-  niveau: e.niveau,
-  filiere: e.filiere,
-  specialite: e.specialite,
-  dateInscription: String(e.dateInscription),
+  numeroEtudiant: e.numeroEtudiant ?? "",
+  niveau: e.niveau ?? "",
+  filiere: e.filiere ?? "",
+  specialite: e.specialite ?? "",
+  dateNaissance: e.dateNaissance ? String(e.dateNaissance) : "",
+  cin: e.cin ?? "",
+  etablissement: e.etablissement ?? "",
+  anneeUniversitaire: e.anneeUniversitaire ?? "",
+  groupe: e.groupe ?? "",
+  statutAcademique: e.statutAcademique,
+  motifRefus: e.motifRefus ?? "",
   actif: e.actif === true,
   createdAt: new Date(e.createdAt).toISOString(),
   updatedAt: new Date(e.updatedAt).toISOString(),
@@ -69,7 +126,10 @@ const failFromDbError = (error, label) => {
   }
   if (error.name === "SequelizeValidationError") {
     const messages = [...new Set((error.errors || []).map((e) => e.message))];
-    return fail(CODES.DONNEES_INVALIDES, messages.join(" ") || "Données invalides.");
+    return fail(
+      CODES.DONNEES_INVALIDES,
+      messages.join(" ") || "Données invalides.",
+    );
   }
   console.error(`${label} error:`, error.message);
   return fail(CODES.ERREUR, "Erreur interne du service étudiants.");
@@ -79,46 +139,151 @@ const failFromDbError = (error, label) => {
 const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
 
 // ========================
-// 1. creerEtudiant (admin)
+// Helpers du profil
+// ========================
+
+// Champs interdits présents dans la saisie d'un étudiant (liste de noms).
+const champsInterditsPresents = (input) =>
+  CHAMPS_INTERDITS_ETUDIANT.filter((champ) => !estAbsent(input[champ]));
+
+const failChampsInterdits = (champs) =>
+  fail(
+    CODES.NON_AUTORISE,
+    `Champ(s) non modifiable(s) par un étudiant : ${champs.join(", ")}.`,
+  );
+
+// Extrait les champs autorisés présents dans la saisie (chaînes rognées).
+// Les erreurs de type sont ajoutées à `erreurs`.
+const extraireChamps = (input, noms, erreurs) => {
+  const champs = {};
+  for (const nom of noms) {
+    if (estAbsent(input[nom])) continue;
+    if (typeof input[nom] !== "string") {
+      erreurs.push(`Le champ ${nom} doit être une chaîne de caractères.`);
+      continue;
+    }
+    champs[nom] = input[nom].trim();
+  }
+  return champs;
+};
+
+// Brouillon : chaque champ présent doit être valide.
+// La cohérence niveau / filière / spécialité est exigée à la soumission.
+const erreursBrouillon = (champs) => {
+  const erreurs = [];
+
+  const erreurNumero = erreurNumeroEtudiant(champs.numeroEtudiant);
+  if (erreurNumero) erreurs.push(erreurNumero);
+
+  const erreurDate = erreurDateNaissance(champs.dateNaissance);
+  if (erreurDate) erreurs.push(erreurDate);
+
+  if (champs.niveau !== undefined && !NIVEAUX.includes(champs.niveau)) {
+    erreurs.push(
+      `Niveau invalide (valeurs possibles : ${NIVEAUX.join(", ")}).`,
+    );
+  }
+  if (champs.filiere !== undefined && !hasOwn(FILIERES, champs.filiere)) {
+    erreurs.push(
+      `Filière invalide (valeurs possibles : ${Object.keys(FILIERES).join(", ")}).`,
+    );
+  }
+  if (
+    champs.specialite !== undefined &&
+    !SPECIALITES.includes(champs.specialite)
+  ) {
+    erreurs.push("Spécialité invalide.");
+  }
+
+  for (const [champ, max] of Object.entries(LONGUEURS_MAX)) {
+    if (champs[champ] !== undefined && champs[champ].length > max) {
+      erreurs.push(`Le champ ${champ} ne doit pas dépasser ${max} caractères.`);
+    }
+  }
+
+  return erreurs;
+};
+
+// Profil complet exigé avant soumission / approbation :
+// numéro étudiant, date de naissance et profil académique renseignés et cohérents.
+const erreursProfilComplet = (etudiant) => {
+  const erreurs = [];
+
+  if (estAbsent(etudiant.numeroEtudiant)) {
+    erreurs.push("Le numéro étudiant est obligatoire.");
+  } else {
+    const erreurNumero = erreurNumeroEtudiant(etudiant.numeroEtudiant);
+    if (erreurNumero) erreurs.push(erreurNumero);
+  }
+
+  if (estAbsent(etudiant.dateNaissance)) {
+    erreurs.push("La date de naissance est obligatoire.");
+  } else {
+    const erreurDate = erreurDateNaissance(etudiant.dateNaissance);
+    if (erreurDate) erreurs.push(erreurDate);
+  }
+
+  const erreurProfil = erreurProfilAcademique({
+    niveau: etudiant.niveau,
+    filiere: etudiant.filiere,
+    specialite: etudiant.specialite,
+  });
+  if (erreurProfil) erreurs.push(erreurProfil);
+
+  return erreurs;
+};
+
+// Le numéro est-il déjà pris par un autre étudiant ?
+const numeroDejaUtilise = async (numeroEtudiant, idUtilisateur) =>
+  Boolean(
+    await Etudiant.findOne({
+      where: { numeroEtudiant, idUtilisateur: { [Op.ne]: idUtilisateur } },
+    }),
+  );
+
+// Charge le dossier de l'étudiant authentifié (identifiant issu de l'Authentication
+// Service, jamais de la saisie). Retourne { etudiant } ou { echec }.
+const chargerProfilPropre = async (auth) => {
+  const etudiant = await Etudiant.findByPk(auth.user.idUtilisateur);
+  if (!etudiant) {
+    return {
+      echec: fail(
+        CODES.INTROUVABLE,
+        "Profil introuvable : créez d'abord votre profil.",
+      ),
+    };
+  }
+  if (etudiant.actif !== true) {
+    return {
+      echec: fail(CODES.INACTIF, "Votre dossier étudiant est inactif."),
+    };
+  }
+  return { etudiant };
+};
+
+// ========================
+// 1. creerEtudiant (étudiant) : crée son propre profil, statut NON_RENSEIGNE
 // ========================
 const creerEtudiant = async (args) => {
   try {
     const input = args || {};
 
-    const auth = await authenticateWithRole(input.jeton, [ROLES.ADMIN]);
+    const auth = await authenticateWithRole(input.jeton, [ROLES.ETUDIANT]);
     if (!auth.ok) return failFromAuth(auth);
 
-    // Validation locale complète (toutes les erreurs sont retournées ensemble).
+    const interdits = champsInterditsPresents(input);
+    if (interdits.length > 0) return failChampsInterdits(interdits);
+
+    // Tous les champs du profil sont facultatifs à la création (brouillon).
     const erreurs = [];
-
-    const idUtilisateur = parseId(input.idUtilisateur);
-    if (idUtilisateur === null) {
-      erreurs.push("L'identifiant utilisateur doit être un entier strictement positif.");
-    }
-
-    const numeroEtudiant = trimIfString(input.numeroEtudiant);
-    const erreurNumero = erreurNumeroEtudiant(numeroEtudiant);
-    if (erreurNumero) erreurs.push(erreurNumero);
-
-    const profil = {
-      niveau: trimIfString(input.niveau),
-      filiere: trimIfString(input.filiere),
-      specialite: trimIfString(input.specialite),
-    };
-    const erreurProfil = erreurProfilAcademique(profil);
-    if (erreurProfil) erreurs.push(erreurProfil);
-
-    const dateInscription = trimIfString(input.dateInscription);
-    const erreurDate = erreurDateInscription(dateInscription);
-    if (erreurDate) erreurs.push(erreurDate);
-
+    const champs = extraireChamps(input, CHAMPS_PROFIL, erreurs);
+    erreurs.push(...erreursBrouillon(champs));
     if (erreurs.length > 0) {
       return fail(CODES.DONNEES_INVALIDES, erreurs.join(" "));
     }
 
-    // Le compte cible doit exister, être un étudiant et être actif (Authentication Service).
-    const verification = await verifierCompteEtudiant(input.jeton, idUtilisateur);
-    if (!verification.ok) return failFromAuth(verification);
+    // L'identité vient de l'Authentication Service (compte étudiant actif garanti).
+    const idUtilisateur = auth.user.idUtilisateur;
 
     if (await Etudiant.findByPk(idUtilisateur)) {
       return fail(
@@ -126,15 +291,21 @@ const creerEtudiant = async (args) => {
         "Un dossier étudiant existe déjà pour cet utilisateur.",
       );
     }
-    if (await Etudiant.findOne({ where: { numeroEtudiant } })) {
-      return fail(CODES.DONNEES_INVALIDES, "Ce numéro étudiant est déjà utilisé.");
+    if (
+      champs.numeroEtudiant &&
+      (await numeroDejaUtilise(champs.numeroEtudiant, idUtilisateur))
+    ) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        "Ce numéro étudiant est déjà utilisé.",
+      );
     }
 
     const etudiant = await Etudiant.create({
+      ...champs,
       idUtilisateur,
-      numeroEtudiant,
-      ...profil,
-      dateInscription,
+      statutAcademique: STATUTS.NON_RENSEIGNE,
+      motifRefus: null,
       actif: true,
     });
 
@@ -197,7 +368,9 @@ const parseEntierPositifOptionnel = (value, defaut, nom) => {
   if (estAbsent(value)) return { valeur: defaut };
   const id = parseId(value);
   return id === null
-    ? { erreur: `Le paramètre ${nom} doit être un entier supérieur ou égal à 1.` }
+    ? {
+        erreur: `Le paramètre ${nom} doit être un entier supérieur ou égal à 1.`,
+      }
     : { valeur: id };
 };
 
@@ -233,9 +406,26 @@ const listerEtudiants = async (args) => {
       return valeur;
     };
 
-    const niveau = filtre("niveau", (v) => NIVEAUX.includes(v), `Filtre niveau invalide (valeurs : ${NIVEAUX.join(", ")}).`);
-    const filiere = filtre("filiere", (v) => hasOwn(FILIERES, v), `Filtre filière invalide (valeurs : ${Object.keys(FILIERES).join(", ")}).`);
-    const specialite = filtre("specialite", (v) => SPECIALITES.includes(v), "Filtre spécialité invalide.");
+    const niveau = filtre(
+      "niveau",
+      (v) => NIVEAUX.includes(v),
+      `Filtre niveau invalide (valeurs : ${NIVEAUX.join(", ")}).`,
+    );
+    const filiere = filtre(
+      "filiere",
+      (v) => hasOwn(FILIERES, v),
+      `Filtre filière invalide (valeurs : ${Object.keys(FILIERES).join(", ")}).`,
+    );
+    const specialite = filtre(
+      "specialite",
+      (v) => SPECIALITES.includes(v),
+      "Filtre spécialité invalide.",
+    );
+    const statutAcademique = filtre(
+      "statutAcademique",
+      (v) => Object.values(STATUTS).includes(v),
+      `Filtre statutAcademique invalide (valeurs : ${Object.values(STATUTS).join(", ")}).`,
+    );
     const recherche = filtre(
       "recherche",
       (v) => v.length <= NUMERO_ETUDIANT_MAX,
@@ -254,6 +444,7 @@ const listerEtudiants = async (args) => {
     if (niveau) where.niveau = niveau;
     if (filiere) where.filiere = filiere;
     if (specialite) where.specialite = specialite;
+    if (statutAcademique) where.statutAcademique = statutAcademique;
     if (recherche) {
       where.numeroEtudiant = { [Op.iLike]: `%${escapeLike(recherche)}%` };
     }
@@ -280,80 +471,127 @@ const listerEtudiants = async (args) => {
 };
 
 // ========================
-// 4. modifierEtudiant (admin) : champs académiques uniquement + réactivation
+// 4. modifierEtudiant
+//    étudiant : son propre profil, uniquement en NON_RENSEIGNE ou REFUSE
+//    admin    : champs académiques + réactivation (comportement existant)
 // ========================
+const modifierParEtudiant = async (input, auth) => {
+  // Aucun champ réservé au service ne doit venir d'un étudiant.
+  const interdits = champsInterditsPresents(input);
+  if (interdits.length > 0) return failChampsInterdits(interdits);
+
+  const { etudiant, echec } = await chargerProfilPropre(auth);
+  if (echec) return echec;
+
+  if (!STATUTS_MODIFIABLES.includes(etudiant.statutAcademique)) {
+    return fail(
+      CODES.NON_AUTORISE,
+      `Modification impossible : le profil est au statut ${etudiant.statutAcademique} (modifiable uniquement en ${STATUTS_MODIFIABLES.join(" ou ")}).`,
+    );
+  }
+
+  const erreurs = [];
+  const champs = extraireChamps(input, CHAMPS_PROFIL, erreurs);
+  erreurs.push(...erreursBrouillon(champs));
+  if (erreurs.length === 0 && Object.keys(champs).length === 0) {
+    erreurs.push("Aucune modification demandée.");
+  }
+  if (erreurs.length > 0) {
+    return fail(CODES.DONNEES_INVALIDES, erreurs.join(" "));
+  }
+
+  if (
+    champs.numeroEtudiant &&
+    (await numeroDejaUtilise(champs.numeroEtudiant, etudiant.idUtilisateur))
+  ) {
+    return fail(
+      CODES.DONNEES_INVALIDES,
+      "Ce numéro étudiant est déjà utilisé.",
+    );
+  }
+
+  // Le statut et le motif de refus ne changent pas ici : seuls soumettreProfil
+  // et traiterProfil font évoluer le workflow.
+  etudiant.set(champs);
+  await etudiant.save();
+
+  return ok("Étudiant modifié.", { etudiant: toSoapEtudiant(etudiant) });
+};
+
+const modifierParAdmin = async (input) => {
+  const erreurs = [];
+
+  const idUtilisateur = parseId(input.idUtilisateur);
+  if (idUtilisateur === null) {
+    erreurs.push(
+      "L'identifiant utilisateur doit être un entier strictement positif.",
+    );
+  }
+
+  let reactiver = false;
+  if (!estAbsent(input.reactiver)) {
+    reactiver = parseBooleen(input.reactiver);
+    if (reactiver === undefined) {
+      erreurs.push("Le paramètre reactiver doit être un booléen.");
+    }
+  }
+
+  // Seuls niveau, filiere et specialite sont modifiables par l'admin (jamais idUtilisateur / actif
+  // / statut : le statut ne change que via traiterProfil).
+  const modifications = extraireChamps(input, CHAMPS_ACADEMIQUES, erreurs);
+  erreurs.push(...erreursBrouillon(modifications));
+
+  if (
+    erreurs.length === 0 &&
+    Object.keys(modifications).length === 0 &&
+    reactiver !== true
+  ) {
+    erreurs.push("Aucune modification demandée.");
+  }
+
+  if (erreurs.length > 0) {
+    return fail(CODES.DONNEES_INVALIDES, erreurs.join(" "));
+  }
+
+  const etudiant = await Etudiant.findByPk(idUtilisateur);
+  if (!etudiant) return fail(CODES.INTROUVABLE, "Étudiant introuvable.");
+
+  // Chargement + affectation + save() : les validations du modèle sont appliquées
+  // (cohérence du profil académique pour les statuts EN_ATTENTE et APPROUVE).
+  etudiant.set(modifications);
+
+  let reactive = false;
+  if (reactiver === true && etudiant.actif !== true) {
+    // Le compte d'authentification doit toujours exister, être étudiant et actif.
+    const verification = await verifierCompteEtudiant(
+      input.jeton,
+      idUtilisateur,
+    );
+    if (!verification.ok) return failFromAuth(verification);
+    etudiant.actif = true;
+    reactive = true;
+  }
+
+  await etudiant.save();
+
+  return ok(reactive ? "Étudiant modifié et réactivé." : "Étudiant modifié.", {
+    etudiant: toSoapEtudiant(etudiant),
+  });
+};
+
 const modifierEtudiant = async (args) => {
   try {
     const input = args || {};
 
-    const auth = await authenticateWithRole(input.jeton, [ROLES.ADMIN]);
+    const auth = await authenticateWithRole(input.jeton, [
+      ROLES.ADMIN,
+      ROLES.ETUDIANT,
+    ]);
     if (!auth.ok) return failFromAuth(auth);
 
-    const erreurs = [];
-
-    const idUtilisateur = parseId(input.idUtilisateur);
-    if (idUtilisateur === null) {
-      erreurs.push("L'identifiant utilisateur doit être un entier strictement positif.");
-    }
-
-    let reactiver = false;
-    if (!estAbsent(input.reactiver)) {
-      reactiver = parseBooleen(input.reactiver);
-      if (reactiver === undefined) {
-        erreurs.push("Le paramètre reactiver doit être un booléen.");
-      }
-    }
-
-    // Seuls niveau, filiere et specialite sont modifiables (jamais idUtilisateur / actif).
-    const modifications = {};
-    for (const champ of ["niveau", "filiere", "specialite"]) {
-      if (estAbsent(input[champ])) continue;
-      if (typeof input[champ] !== "string") {
-        erreurs.push(`Le champ ${champ} doit être une chaîne de caractères.`);
-        continue;
-      }
-      modifications[champ] = input[champ].trim();
-    }
-
-    if (
-      erreurs.length === 0 &&
-      Object.keys(modifications).length === 0 &&
-      reactiver !== true
-    ) {
-      erreurs.push("Aucune modification demandée.");
-    }
-
-    if (erreurs.length > 0) {
-      return fail(CODES.DONNEES_INVALIDES, erreurs.join(" "));
-    }
-
-    const etudiant = await Etudiant.findByPk(idUtilisateur);
-    if (!etudiant) return fail(CODES.INTROUVABLE, "Étudiant introuvable.");
-
-    // Chargement + affectation + save() : la combinaison complète est revalidée.
-    etudiant.set(modifications);
-
-    const erreurProfil = erreurProfilAcademique({
-      niveau: etudiant.niveau,
-      filiere: etudiant.filiere,
-      specialite: etudiant.specialite,
-    });
-    if (erreurProfil) return fail(CODES.DONNEES_INVALIDES, erreurProfil);
-
-    let reactive = false;
-    if (reactiver === true && etudiant.actif !== true) {
-      // Le compte d'authentification doit toujours exister, être étudiant et actif.
-      const verification = await verifierCompteEtudiant(input.jeton, idUtilisateur);
-      if (!verification.ok) return failFromAuth(verification);
-      etudiant.actif = true;
-      reactive = true;
-    }
-
-    await etudiant.save();
-
-    return ok(reactive ? "Étudiant modifié et réactivé." : "Étudiant modifié.", {
-      etudiant: toSoapEtudiant(etudiant),
-    });
+    return auth.user.role === ROLES.ADMIN
+      ? await modifierParAdmin(input)
+      : await modifierParEtudiant(input, auth);
   } catch (error) {
     return failFromDbError(error, "modifierEtudiant");
   }
@@ -429,17 +667,25 @@ const verifierExistenceEtudiant = async (args) => {
     const etudiant = await Etudiant.findByPk(id);
 
     if (!etudiant) {
-      return fail(CODES.INTROUVABLE, "Aucun dossier étudiant pour cet identifiant.", {
-        existe: false,
-        actif: false,
-      });
+      return fail(
+        CODES.INTROUVABLE,
+        "Aucun dossier étudiant pour cet identifiant.",
+        {
+          existe: false,
+          actif: false,
+        },
+      );
     }
 
     if (etudiant.actif !== true) {
-      return fail(CODES.INACTIF, "Le dossier étudiant existe mais est inactif.", {
-        existe: true,
-        actif: false,
-      });
+      return fail(
+        CODES.INACTIF,
+        "Le dossier étudiant existe mais est inactif.",
+        {
+          existe: true,
+          actif: false,
+        },
+      );
     }
 
     return ok("Le dossier étudiant existe et est actif.", {
@@ -451,11 +697,318 @@ const verifierExistenceEtudiant = async (args) => {
   }
 };
 
+// ========================
+// 7. soumettreProfil (étudiant) : NON_RENSEIGNE | REFUSE -> EN_ATTENTE
+// ========================
+const soumettreProfil = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(input.jeton, [ROLES.ETUDIANT]);
+    if (!auth.ok) return failFromAuth(auth);
+
+    // Seul le jeton compte : le dossier soumis est toujours celui de l'appelant.
+    const { etudiant, echec } = await chargerProfilPropre(auth);
+    if (echec) return echec;
+
+    if (!STATUTS_MODIFIABLES.includes(etudiant.statutAcademique)) {
+      return fail(
+        CODES.NON_AUTORISE,
+        `Soumission impossible : le profil est au statut ${etudiant.statutAcademique} (soumission possible uniquement depuis ${STATUTS_MODIFIABLES.join(" ou ")}).`,
+      );
+    }
+
+    // Le profil complet est validé avant tout changement de statut.
+    const erreurs = erreursProfilComplet(etudiant);
+    if (erreurs.length > 0) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        `Profil incomplet ou invalide. ${erreurs.join(" ")}`,
+      );
+    }
+
+    // Une nouvelle soumission (y compris après un refus) efface l'ancien motif de refus.
+    etudiant.statutAcademique = STATUTS.EN_ATTENTE;
+    etudiant.motifRefus = null;
+    await etudiant.save();
+
+    return ok("Profil soumis pour validation.", {
+      etudiant: toSoapEtudiant(etudiant),
+    });
+  } catch (error) {
+    return failFromDbError(error, "soumettreProfil");
+  }
+};
+
+// ========================
+// 8. traiterProfil (admin) : EN_ATTENTE -> APPROUVE | REFUSE
+// ========================
+const traiterProfil = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(input.jeton, [ROLES.ADMIN]);
+    if (!auth.ok) return failFromAuth(auth);
+
+    const erreurs = [];
+
+    const idUtilisateur = parseId(input.idUtilisateur);
+    if (idUtilisateur === null) {
+      erreurs.push(
+        "L'identifiant utilisateur doit être un entier strictement positif.",
+      );
+    }
+
+    const decision = trimIfString(input.decision);
+    if (!DECISIONS.includes(decision)) {
+      erreurs.push(`La décision doit être ${DECISIONS.join(" ou ")}.`);
+    }
+
+    // Un refus exige un motif non vide ; une approbation efface toujours le motif.
+    let motifRefus = null;
+    if (decision === STATUTS.REFUSE) {
+      const motif = trimIfString(input.motifRefus);
+      if (typeof motif !== "string" || motif === "") {
+        erreurs.push("Le motif de refus est obligatoire.");
+      } else {
+        motifRefus = motif;
+      }
+    }
+
+    if (erreurs.length > 0) {
+      return fail(CODES.DONNEES_INVALIDES, erreurs.join(" "));
+    }
+
+    const etudiant = await Etudiant.findByPk(idUtilisateur);
+    if (!etudiant) return fail(CODES.INTROUVABLE, "Étudiant introuvable.");
+
+    if (etudiant.actif !== true) {
+      return fail(
+        CODES.INACTIF,
+        "Le dossier étudiant est inactif : réactivez-le avant de traiter son profil.",
+      );
+    }
+
+    if (etudiant.statutAcademique !== STATUTS.EN_ATTENTE) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        `Seul un profil ${STATUTS.EN_ATTENTE} peut être traité (statut actuel : ${etudiant.statutAcademique}).`,
+      );
+    }
+
+    if (decision === STATUTS.APPROUVE) {
+      const erreursProfil = erreursProfilComplet(etudiant);
+      if (erreursProfil.length > 0) {
+        return fail(
+          CODES.DONNEES_INVALIDES,
+          `Approbation impossible : profil incomplet ou invalide. ${erreursProfil.join(" ")}`,
+        );
+      }
+    }
+
+    etudiant.statutAcademique = decision;
+    etudiant.motifRefus = motifRefus;
+    await etudiant.save();
+
+    return ok(
+      decision === STATUTS.APPROUVE ? "Profil approuvé." : "Profil refusé.",
+      {
+        etudiant: toSoapEtudiant(etudiant),
+      },
+    );
+  } catch (error) {
+    return failFromDbError(error, "traiterProfil");
+  }
+};
+
+// ========================
+// 9 & 10. Vérifications académiques pour le Notes Service (enseignant, admin)
+// ========================
+// Ces opérations ne renvoient AUCUNE donnée de profil : uniquement des indicateurs
+// (valide / éligible + motif) pour les identifiants et le groupe fournis par l'appelant.
+// L'authentification reste entièrement déléguée à l'Authentication Service
+// (authenticateWithRole) : le jeton de l'enseignant est simplement transmis.
+const ROLES_VERIFICATION_ACADEMIQUE = [
+  ROLES.ADMIN,
+  ROLES.ENSEIGNANT || "enseignant",
+];
+
+const MAX_ETUDIANTS_VERIFICATION = 500;
+
+const MOTIFS = Object.freeze({
+  OK: "OK",
+  INTROUVABLE: "INTROUVABLE",
+  INACTIF: "INACTIF",
+  NON_APPROUVE: "NON_APPROUVE",
+  NON_CORRESPONDANT: "NON_CORRESPONDANT",
+});
+
+const CHAMPS_GROUPE = ["niveau", "filiere", "specialite", "groupe"];
+
+// Extrait et valide le groupe académique (4 champs). Retourne { groupe } ou { echec }.
+const extraireGroupeAcademique = (input) => {
+  const groupe = {};
+  for (const nom of CHAMPS_GROUPE) {
+    const valeur = trimIfString(input[nom]);
+    groupe[nom] = typeof valeur === "string" ? valeur : "";
+  }
+  const erreur = erreurGroupeAcademique(groupe);
+  return erreur ? { echec: fail(CODES.DONNEES_INVALIDES, erreur) } : { groupe };
+};
+
+// verifierGroupeAcademique : la combinaison niveau/filière/spécialité/groupe est-elle valide ?
+const verifierGroupeAcademique = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(
+      input.jeton,
+      ROLES_VERIFICATION_ACADEMIQUE,
+    );
+    if (!auth.ok) return failFromAuth(auth);
+
+    const { echec } = extraireGroupeAcademique(input);
+    if (echec) return echec;
+
+    return ok("Groupe académique valide.");
+  } catch (error) {
+    return failFromDbError(error, "verifierGroupeAcademique");
+  }
+};
+
+// verifierAppartenanceEtudiants : pour chaque identifiant, l'étudiant existe-t-il, est-il actif,
+// APPROUVE et dans le groupe donné (les 4 champs doivent correspondre) ?
+// success = true signifie "vérification effectuée" ; le résultat est par étudiant.
+const verifierAppartenanceEtudiants = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(
+      input.jeton,
+      ROLES_VERIFICATION_ACADEMIQUE,
+    );
+    if (!auth.ok) return failFromAuth(auth);
+
+    const { groupe, echec } = extraireGroupeAcademique(input);
+    if (echec) return echec;
+
+    const bruts = [].concat(input.etudiantIds ?? []);
+    if (bruts.length === 0) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        "Au moins un identifiant étudiant est requis.",
+      );
+    }
+    const ids = [];
+    for (const brut of bruts) {
+      const id = parseId(brut);
+      if (id === null) {
+        return fail(
+          CODES.DONNEES_INVALIDES,
+          "Chaque identifiant étudiant doit être un entier strictement positif.",
+        );
+      }
+      if (!ids.includes(id)) ids.push(id);
+    }
+    if (ids.length > MAX_ETUDIANTS_VERIFICATION) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        `Impossible de vérifier plus de ${MAX_ETUDIANTS_VERIFICATION} étudiants à la fois.`,
+      );
+    }
+
+    const etudiants = await Etudiant.findAll({
+      where: { idUtilisateur: { [Op.in]: ids } },
+      attributes: [
+        "idUtilisateur",
+        "actif",
+        "statutAcademique",
+        ...CHAMPS_GROUPE,
+      ],
+    });
+    const parId = new Map(etudiants.map((e) => [e.idUtilisateur, e]));
+
+    const resultats = ids.map((id) => {
+      const e = parId.get(id);
+      let motif = MOTIFS.OK;
+      if (!e) motif = MOTIFS.INTROUVABLE;
+      else if (e.actif !== true) motif = MOTIFS.INACTIF;
+      else if (e.statutAcademique !== STATUTS.APPROUVE)
+        motif = MOTIFS.NON_APPROUVE;
+      else if (CHAMPS_GROUPE.some((nom) => e[nom] !== groupe[nom]))
+        motif = MOTIFS.NON_CORRESPONDANT;
+      return { idUtilisateur: id, eligible: motif === MOTIFS.OK, motif };
+    });
+
+    return ok("Vérification effectuée.", { resultats });
+  } catch (error) {
+    return failFromDbError(error, "verifierAppartenanceEtudiants");
+  }
+};
+
+// ========================
+// 11. listerEtudiantsParGroupe (enseignant, admin)
+// ========================
+// Étudiants du groupe académique donné (les 4 champs doivent correspondre), actifs et APPROUVE.
+// La combinaison est validée par extraireGroupeAcademique (config/classes.js : pas de règle dupliquée).
+// Seules des données académiques minimales sont renvoyées : l'identité (nom, e-mail...)
+// reste dans l'Authentication Service, rattachée par idUtilisateur.
+const toSoapEtudiantGroupe = (e) => ({
+  idUtilisateur: e.idUtilisateur,
+  numeroEtudiant: e.numeroEtudiant ?? "",
+  niveau: e.niveau ?? "",
+  filiere: e.filiere ?? "",
+  specialite: e.specialite ?? "",
+  groupe: e.groupe ?? "",
+});
+
+const listerEtudiantsParGroupe = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(
+      input.jeton,
+      ROLES_VERIFICATION_ACADEMIQUE,
+    );
+    if (!auth.ok) return failFromAuth(auth);
+
+    const { groupe, echec } = extraireGroupeAcademique(input);
+    if (echec) return echec;
+
+    const etudiants = await Etudiant.findAll({
+      where: {
+        ...groupe,
+        actif: true,
+        statutAcademique: STATUTS.APPROUVE,
+      },
+      attributes: ["idUtilisateur", "numeroEtudiant", ...CHAMPS_GROUPE],
+      order: [
+        ["numeroEtudiant", "ASC"],
+        ["idUtilisateur", "ASC"],
+      ],
+    });
+
+    return ok(
+      etudiants.length === 0
+        ? "Aucun étudiant trouvé pour ce groupe."
+        : "Liste des étudiants du groupe.",
+      { etudiants: etudiants.map(toSoapEtudiantGroupe) },
+    );
+  } catch (error) {
+    return failFromDbError(error, "listerEtudiantsParGroupe");
+  }
+};
+
 module.exports = {
+  verifierGroupeAcademique,
+  listerEtudiantsParGroupe,
+  verifierAppartenanceEtudiants,
   creerEtudiant,
   obtenirEtudiant,
   listerEtudiants,
   modifierEtudiant,
   supprimerEtudiant,
   verifierExistenceEtudiant,
+  soumettreProfil,
+  traiterProfil,
 };

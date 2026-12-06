@@ -2,6 +2,18 @@ const { Evaluation, Note } = require("../models");
 const { Op } = require("sequelize");
 const { requireEnseignantOrAdmin } = require("../middleware/auth");
 const { ensureTeacherAssigned } = require("../services/matiereClient");
+const {
+  ensureValidGroup,
+  ensureExistingNotesInGroup,
+} = require("../services/etudiantsClient");
+const {
+  GROUP_FIELDS,
+  readGroup,
+  missingGroupFields,
+  groupFilter,
+  formatGroup,
+  sameGroup,
+} = require("../utils/academicGroup");
 
 const VALID_TYPES = ["DS", "EXAMEN", "TP", "ORAL"];
 const MAX_BAREME = 100;
@@ -11,7 +23,7 @@ const formatEvaluation = (e) => ({
   id: e.id,
   matiereId: e.matiereId,
   enseignantId: e.enseignantId,
-  classe: e.classe,
+  ...formatGroup(e),
   titre: e.titre,
   typeEvaluation: e.typeEvaluation,
   bareme: String(e.bareme),
@@ -29,7 +41,7 @@ const parseEvaluationFields = (args) => {
     .toUpperCase();
   const bareme = Number(args?.bareme);
   const coefficient = Number(args?.coefficient);
-  const classe = String(args?.classe ?? "").trim();
+  const group = readGroup(args);
   const dateEvaluation = String(args?.dateEvaluation ?? "").trim();
   const semestre = Number(args?.semestre);
   const anneeUniversitaire = String(args?.anneeUniversitaire ?? "").trim();
@@ -53,7 +65,11 @@ const parseEvaluationFields = (args) => {
     return {
       error: `coefficient must be a positive number not greater than ${MAX_COEFFICIENT}.`,
     };
-  if (!classe) return { error: "classe is required." };
+  const missingGroup = missingGroupFields(group);
+  if (missingGroup.length > 0)
+    return {
+      error: `${missingGroup.join(", ")} ${missingGroup.length > 1 ? "are" : "is"} required (niveau, filiere, specialite and groupe together identify the target group).`,
+    };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateEvaluation))
     return { error: "dateEvaluation must be in YYYY-MM-DD format." };
   if (!Number.isInteger(semestre) || semestre < 1 || semestre > 2)
@@ -69,7 +85,7 @@ const parseEvaluationFields = (args) => {
     typeEvaluation,
     bareme,
     coefficient,
-    classe,
+    ...group,
     dateEvaluation,
     semestre,
     anneeUniversitaire,
@@ -89,6 +105,10 @@ const creerEvaluation = async (args) => {
       fields.matiereId,
     );
     if (notAssigned) return notAssigned;
+    // The niveau/filiere/specialite/groupe combination is validated by etudiants-service,
+    // which owns the academic configuration.
+    const invalidGroup = await ensureValidGroup(args?.jeton, readGroup(fields));
+    if (invalidGroup) return invalidGroup;
     const enseignantId =
       caller.role === "admin" && args?.enseignantId
         ? Number(args.enseignantId)
@@ -99,7 +119,7 @@ const creerEvaluation = async (args) => {
       where: {
         matiereId: fields.matiereId,
         titre: fields.titre,
-        classe: fields.classe,
+        ...readGroup(fields),
         typeEvaluation: fields.typeEvaluation,
         dateEvaluation: fields.dateEvaluation,
       },
@@ -113,7 +133,7 @@ const creerEvaluation = async (args) => {
     const evaluation = await Evaluation.create({
       matiereId: fields.matiereId,
       enseignantId,
-      classe: fields.classe,
+      ...readGroup(fields),
       titre: fields.titre,
       typeEvaluation: fields.typeEvaluation,
       bareme: fields.bareme,
@@ -146,7 +166,7 @@ const listerEvaluations = async (args) => {
       const mid = Number(args.matiereId);
       if (Number.isInteger(mid) && mid > 0) where.matiereId = mid;
     }
-    if (args?.classe) where.classe = String(args.classe).trim();
+    Object.assign(where, groupFilter(args));
     if (args?.typeEvaluation) {
       const t = String(args.typeEvaluation).trim().toUpperCase();
       if (VALID_TYPES.includes(t)) where.typeEvaluation = t;
@@ -166,7 +186,7 @@ const listerEvaluations = async (args) => {
         "id",
         "matiereId",
         "enseignantId",
-        "classe",
+        ...GROUP_FIELDS,
         "titre",
         "typeEvaluation",
         "bareme",
@@ -275,7 +295,7 @@ const modifierEvaluation = async (args) => {
       where: {
         matiereId: fields.matiereId,
         titre: fields.titre,
-        classe: fields.classe,
+        ...readGroup(fields),
         typeEvaluation: fields.typeEvaluation,
         dateEvaluation: fields.dateEvaluation,
         id: { [Op.ne]: id },
@@ -301,10 +321,29 @@ const modifierEvaluation = async (args) => {
         success: false,
         message: `bareme cannot be lower than an existing note (${highestNote}).`,
       };
+    // Academic group: only re-validated (and checked against existing notes) when it changes.
+    // This is also how a legacy evaluation (no group yet) receives its four fields.
+    const newGroup = readGroup(fields);
+    if (!sameGroup(newGroup, evaluation)) {
+      const invalidGroup = await ensureValidGroup(args?.jeton, newGroup);
+      if (invalidGroup) return invalidGroup;
+      const existingNotes = await Note.findAll({
+        where: { evaluationId: id },
+        attributes: ["etudiantId"],
+      });
+      if (existingNotes.length > 0) {
+        const outsideGroup = await ensureExistingNotesInGroup(
+          args?.jeton,
+          newGroup,
+          existingNotes.map((n) => n.etudiantId),
+        );
+        if (outsideGroup) return outsideGroup;
+      }
+    }
     await evaluation.update({
       matiereId: fields.matiereId,
       enseignantId,
-      classe: fields.classe,
+      ...newGroup,
       titre: fields.titre,
       typeEvaluation: fields.typeEvaluation,
       bareme: fields.bareme,

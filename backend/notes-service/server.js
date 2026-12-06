@@ -18,8 +18,7 @@ async function startServer() {
     await sequelize.authenticate();
     console.log("Database connected successfully.");
 
-    // 2. Sync tables (kept from the original server.js — do NOT remove)
-    await sequelize.sync({ alter: true });
+    await sequelize.sync();
     console.log("Database tables synchronized successfully.");
 
     attachSoapServer(server);

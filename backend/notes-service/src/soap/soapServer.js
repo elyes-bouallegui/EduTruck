@@ -45,27 +45,114 @@ const REQUIRED_OPERATIONS = [
 // fields (minOccurs="0") as zero/empty defaults so SOAP clients never receive
 // a partial response. Field names and types are taken from the WSDL.
 const FAILURE_PAYLOADS = {
-  creerEvaluation: { success: false, message: "An internal error occurred while processing the request." },
-  listerEvaluations: { success: false, message: "An internal error occurred while processing the request.", currentPage: 1, totalPages: 0, totalItems: 0, evaluations: [] },
-  obtenirEvaluationParId: { success: false, message: "An internal error occurred while processing the request." },
-  modifierEvaluation: { success: false, message: "An internal error occurred while processing the request." },
-  supprimerEvaluation: { success: false, message: "An internal error occurred while processing the request." },
-  saisirNote: { success: false, message: "An internal error occurred while processing the request." },
-  saisirNotesEnMasse: { success: false, message: "An internal error occurred while processing the request.", saved: 0, created: 0, updated: 0, notes: [] },
-  modifierNote: { success: false, message: "An internal error occurred while processing the request." },
-  obtenirNotesParEvaluation: { success: false, message: "An internal error occurred while processing the request.", totalNotes: 0, gradedNotes: 0, notes: [] },
-  obtenirNotesParEtudiant: { success: false, message: "An internal error occurred while processing the request.", etudiantId: 0, totalNotes: 0, gradedNotes: 0, notes: [] },
-  supprimerNote: { success: false, message: "An internal error occurred while processing the request." },
-  calculerMoyenneEtudiant: { success: false, message: "An internal error occurred while processing the request.", etudiantId: 0, moyenne: null, totalEvaluations: 0, gradedEvaluations: 0, missingEvaluations: 0 },
-  calculerMoyenneClasse: { success: false, message: "An internal error occurred while processing the request.", classe: "", moyenne: null, totalStudents: 0, gradedStudents: 0 },
-  obtenirStatistiquesEvaluation: { success: false, message: "An internal error occurred while processing the request.", totalStudents: 0, gradedStudents: 0, missingStudents: 0 },
-  obtenirStatistiquesMatiere: { success: false, message: "An internal error occurred while processing the request.", matiereId: 0, totalEvaluations: 0, totalNotes: 0, overallMoyenne: null, evaluations: [] },
-  obtenirClassementEtudiants: { success: false, message: "An internal error occurred while processing the request.", classe: "", totalStudents: 0, rankedStudents: 0, classement: [] },
+  creerEvaluation: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  listerEvaluations: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    currentPage: 1,
+    totalPages: 0,
+    totalItems: 0,
+    evaluations: [],
+  },
+  obtenirEvaluationParId: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  modifierEvaluation: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  supprimerEvaluation: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  saisirNote: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  saisirNotesEnMasse: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    saved: 0,
+    created: 0,
+    updated: 0,
+    notes: [],
+  },
+  modifierNote: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  obtenirNotesParEvaluation: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    totalNotes: 0,
+    gradedNotes: 0,
+    notes: [],
+  },
+  obtenirNotesParEtudiant: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    etudiantId: 0,
+    totalNotes: 0,
+    gradedNotes: 0,
+    notes: [],
+  },
+  supprimerNote: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  calculerMoyenneEtudiant: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    etudiantId: 0,
+    moyenne: null,
+    totalEvaluations: 0,
+    gradedEvaluations: 0,
+    missingEvaluations: 0,
+  },
+  calculerMoyenneClasse: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    niveau: "",
+    filiere: "",
+    specialite: "",
+    groupe: "",
+    moyenne: null,
+    totalStudents: 0,
+    gradedStudents: 0,
+  },
+  obtenirStatistiquesEvaluation: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    totalStudents: 0,
+    gradedStudents: 0,
+    missingStudents: 0,
+  },
+  obtenirStatistiquesMatiere: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    matiereId: 0,
+    totalEvaluations: 0,
+    totalNotes: 0,
+    overallMoyenne: null,
+    evaluations: [],
+  },
+  obtenirClassementEtudiants: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    niveau: "",
+    filiere: "",
+    specialite: "",
+    groupe: "",
+    totalStudents: 0,
+    rankedStudents: 0,
+    classement: [],
+  },
 };
 
-// Failure wrapper returned if a controller throws past its own catch.
-// Controllers already return { success, message, ... } on every path; this
-// wrapper is a last-resort safety net so no exception escapes as a SOAP fault.
 const handle = (operation, controllerFn) => async (args) => {
   try {
     return await controllerFn(args);
@@ -79,26 +166,65 @@ const services = {
   NoteService: {
     NoteServicePort: {
       // ── Evaluation CRUD ──
-      creerEvaluation: handle("creerEvaluation", evaluationController.creerEvaluation),
-      listerEvaluations: handle("listerEvaluations", evaluationController.listerEvaluations),
-      obtenirEvaluationParId: handle("obtenirEvaluationParId", evaluationController.obtenirEvaluationParId),
-      modifierEvaluation: handle("modifierEvaluation", evaluationController.modifierEvaluation),
-      supprimerEvaluation: handle("supprimerEvaluation", evaluationController.supprimerEvaluation),
+      creerEvaluation: handle(
+        "creerEvaluation",
+        evaluationController.creerEvaluation,
+      ),
+      listerEvaluations: handle(
+        "listerEvaluations",
+        evaluationController.listerEvaluations,
+      ),
+      obtenirEvaluationParId: handle(
+        "obtenirEvaluationParId",
+        evaluationController.obtenirEvaluationParId,
+      ),
+      modifierEvaluation: handle(
+        "modifierEvaluation",
+        evaluationController.modifierEvaluation,
+      ),
+      supprimerEvaluation: handle(
+        "supprimerEvaluation",
+        evaluationController.supprimerEvaluation,
+      ),
 
       // ── Note CRUD ──
       saisirNote: handle("saisirNote", noteController.saisirNote),
-      saisirNotesEnMasse: handle("saisirNotesEnMasse", noteController.saisirNotesEnMasse),
+      saisirNotesEnMasse: handle(
+        "saisirNotesEnMasse",
+        noteController.saisirNotesEnMasse,
+      ),
       modifierNote: handle("modifierNote", noteController.modifierNote),
-      obtenirNotesParEvaluation: handle("obtenirNotesParEvaluation", noteController.obtenirNotesParEvaluation),
-      obtenirNotesParEtudiant: handle("obtenirNotesParEtudiant", noteController.obtenirNotesParEtudiant),
+      obtenirNotesParEvaluation: handle(
+        "obtenirNotesParEvaluation",
+        noteController.obtenirNotesParEvaluation,
+      ),
+      obtenirNotesParEtudiant: handle(
+        "obtenirNotesParEtudiant",
+        noteController.obtenirNotesParEtudiant,
+      ),
       supprimerNote: handle("supprimerNote", noteController.supprimerNote),
 
       // ── Statistiques ──
-      calculerMoyenneEtudiant: handle("calculerMoyenneEtudiant", statistiqueController.calculerMoyenneEtudiant),
-      calculerMoyenneClasse: handle("calculerMoyenneClasse", statistiqueController.calculerMoyenneClasse),
-      obtenirStatistiquesEvaluation: handle("obtenirStatistiquesEvaluation", statistiqueController.obtenirStatistiquesEvaluation),
-      obtenirStatistiquesMatiere: handle("obtenirStatistiquesMatiere", statistiqueController.obtenirStatistiquesMatiere),
-      obtenirClassementEtudiants: handle("obtenirClassementEtudiants", statistiqueController.obtenirClassementEtudiants),
+      calculerMoyenneEtudiant: handle(
+        "calculerMoyenneEtudiant",
+        statistiqueController.calculerMoyenneEtudiant,
+      ),
+      calculerMoyenneClasse: handle(
+        "calculerMoyenneClasse",
+        statistiqueController.calculerMoyenneClasse,
+      ),
+      obtenirStatistiquesEvaluation: handle(
+        "obtenirStatistiquesEvaluation",
+        statistiqueController.obtenirStatistiquesEvaluation,
+      ),
+      obtenirStatistiquesMatiere: handle(
+        "obtenirStatistiquesMatiere",
+        statistiqueController.obtenirStatistiquesMatiere,
+      ),
+      obtenirClassementEtudiants: handle(
+        "obtenirClassementEtudiants",
+        statistiqueController.obtenirClassementEtudiants,
+      ),
     },
   },
 };

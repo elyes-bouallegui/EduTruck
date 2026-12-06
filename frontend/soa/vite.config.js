@@ -10,9 +10,14 @@ export default defineConfig({
         target: "http://localhost:3004",
         changeOrigin: true,
       },
-      // Service notes (AJOUTÉ : sans cette règle, /soap/notes partait vers le port 3002)
+      // Service notes
       "/soap/notes": {
         target: "http://localhost:3005",
+        changeOrigin: true,
+      },
+      // Service étudiants
+      "/soap/etudiants": {
+        target: "http://localhost:3001",
         changeOrigin: true,
       },
       // Service d'authentification

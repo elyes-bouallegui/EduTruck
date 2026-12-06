@@ -21,7 +21,10 @@
                     <xsd:element name="id" type="xsd:int"/>
                     <xsd:element name="matiereId" type="xsd:int"/>
                     <xsd:element name="enseignantId" type="xsd:int"/>
-                    <xsd:element name="classe" type="xsd:string"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
                     <xsd:element name="titre" type="xsd:string"/>
                     <xsd:element name="typeEvaluation" type="xsd:string"/>
                     <xsd:element name="bareme" type="xsd:string"/>
@@ -38,7 +41,10 @@
                     <xsd:element name="id" type="xsd:int"/>
                     <xsd:element name="titre" type="xsd:string"/>
                     <xsd:element name="matiereId" type="xsd:int"/>
-                    <xsd:element name="classe" type="xsd:string"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
                     <xsd:element name="bareme" type="xsd:string"/>
                     <xsd:element name="coefficient" type="xsd:string"/>
                 </xsd:sequence>
@@ -50,7 +56,10 @@
                     <xsd:element name="id" type="xsd:int"/>
                     <xsd:element name="titre" type="xsd:string"/>
                     <xsd:element name="typeEvaluation" type="xsd:string"/>
-                    <xsd:element name="classe" type="xsd:string"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
                     <xsd:element name="bareme" type="xsd:string"/>
                     <xsd:element name="coefficient" type="xsd:string"/>
                 </xsd:sequence>
@@ -62,7 +71,10 @@
                     <xsd:element name="evaluationId" type="xsd:int"/>
                     <xsd:element name="titre" type="xsd:string"/>
                     <xsd:element name="typeEvaluation" type="xsd:string"/>
-                    <xsd:element name="classe" type="xsd:string"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
                     <xsd:element name="dateEvaluation" type="xsd:string"/>
                     <xsd:element name="totalStudents" type="xsd:int"/>
                     <xsd:element name="gradedStudents" type="xsd:int"/>
@@ -143,7 +155,10 @@
                         <xsd:element name="typeEvaluation" type="xsd:string"/>
                         <xsd:element name="bareme" type="xsd:decimal"/>
                         <xsd:element name="coefficient" type="xsd:decimal"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="dateEvaluation" type="xsd:string"/>
                         <xsd:element name="semestre" type="xsd:int"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string"/>
@@ -168,7 +183,10 @@
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
                         <xsd:element name="matiereId" type="xsd:int" minOccurs="0"/>
-                        <xsd:element name="classe" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="typeEvaluation" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="semestre" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
@@ -222,7 +240,10 @@
                         <xsd:element name="typeEvaluation" type="xsd:string"/>
                         <xsd:element name="bareme" type="xsd:decimal"/>
                         <xsd:element name="coefficient" type="xsd:decimal"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="dateEvaluation" type="xsd:string"/>
                         <xsd:element name="semestre" type="xsd:int"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string"/>
@@ -440,7 +461,10 @@
                 <xsd:complexType>
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="matiereId" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="semestre" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
@@ -453,7 +477,10 @@
                     <xsd:sequence>
                         <xsd:element name="success" type="xsd:boolean"/>
                         <xsd:element name="message" type="xsd:string"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="moyenne" type="xsd:decimal" minOccurs="0"/>
                         <xsd:element name="totalStudents" type="xsd:int"/>
                         <xsd:element name="gradedStudents" type="xsd:int"/>
@@ -497,7 +524,10 @@
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
                         <xsd:element name="matiereId" type="xsd:int"/>
-                        <xsd:element name="classe" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="semestre" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
                     </xsd:sequence>
@@ -523,7 +553,10 @@
                 <xsd:complexType>
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="matiereId" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="semestre" type="xsd:int" minOccurs="0"/>
                         <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
@@ -536,7 +569,10 @@
                     <xsd:sequence>
                         <xsd:element name="success" type="xsd:boolean"/>
                         <xsd:element name="message" type="xsd:string"/>
-                        <xsd:element name="classe" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
                         <xsd:element name="totalStudents" type="xsd:int"/>
                         <xsd:element name="rankedStudents" type="xsd:int"/>
                         <xsd:element name="classement" type="tns:ClassementEntryType" minOccurs="0" maxOccurs="unbounded"/>

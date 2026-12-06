@@ -14,6 +14,7 @@
             targetNamespace="http://example.com/etudiants"
             elementFormDefault="qualified">
 
+            <!-- Les champs non renseignés sont renvoyés comme chaîne vide. -->
             <xsd:complexType name="EtudiantType">
                 <xsd:sequence>
                     <xsd:element name="idUtilisateur" type="xsd:int"/>
@@ -21,24 +22,57 @@
                     <xsd:element name="niveau" type="xsd:string"/>
                     <xsd:element name="filiere" type="xsd:string"/>
                     <xsd:element name="specialite" type="xsd:string"/>
-                    <xsd:element name="dateInscription" type="xsd:string"/>
+                    <xsd:element name="dateNaissance" type="xsd:string"/>
+                    <xsd:element name="cin" type="xsd:string"/>
+                    <xsd:element name="etablissement" type="xsd:string"/>
+                    <xsd:element name="anneeUniversitaire" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
+                    <xsd:element name="statutAcademique" type="xsd:string"/>
+                    <xsd:element name="motifRefus" type="xsd:string"/>
                     <xsd:element name="actif" type="xsd:boolean"/>
                     <xsd:element name="createdAt" type="xsd:dateTime"/>
                     <xsd:element name="updatedAt" type="xsd:dateTime"/>
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- creerEtudiant : Création d'un dossier étudiant (admin uniquement) -->
+            <!-- Résultat de vérification par étudiant (aucune donnée de profil : indicateurs uniquement).
+                 motif : OK | INTROUVABLE | INACTIF | NON_APPROUVE | NON_CORRESPONDANT -->
+            <xsd:complexType name="VerificationEtudiantType">
+                <xsd:sequence>
+                    <xsd:element name="idUtilisateur" type="xsd:int"/>
+                    <xsd:element name="eligible" type="xsd:boolean"/>
+                    <xsd:element name="motif" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- Données académiques minimales d'un étudiant d'un groupe (listerEtudiantsParGroupe).
+                 Aucune donnée d'identité (nom, e-mail...) : elle reste dans l'Authentication Service. -->
+            <xsd:complexType name="EtudiantGroupeType">
+                <xsd:sequence>
+                    <xsd:element name="idUtilisateur" type="xsd:int"/>
+                    <xsd:element name="numeroEtudiant" type="xsd:string"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- creerEtudiant : Création de son propre profil par l'étudiant authentifié (statut NON_RENSEIGNE).
+                 L'identifiant vient du jeton ; tous les champs du profil sont facultatifs (brouillon). -->
             <xsd:element name="creerEtudiantRequest">
                 <xsd:complexType>
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
-                        <xsd:element name="idUtilisateur" type="xsd:string"/>
-                        <xsd:element name="numeroEtudiant" type="xsd:string"/>
-                        <xsd:element name="niveau" type="xsd:string"/>
-                        <xsd:element name="filiere" type="xsd:string"/>
-                        <xsd:element name="specialite" type="xsd:string"/>
-                        <xsd:element name="dateInscription" type="xsd:string"/>
+                        <xsd:element name="numeroEtudiant" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="dateNaissance" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="cin" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="etablissement" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
                     </xsd:sequence>
                 </xsd:complexType>
             </xsd:element>
@@ -86,6 +120,7 @@
                         <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="statutAcademique" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="recherche" type="xsd:string" minOccurs="0"/>
                     </xsd:sequence>
                 </xsd:complexType>
@@ -105,12 +140,22 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- modifierEtudiant : Modification des champs académiques et réactivation (admin uniquement) -->
+            <!-- modifierEtudiant :
+                 - étudiant : modifie son propre profil (numeroEtudiant, dateNaissance, niveau, filiere, specialite,
+                   cin, etablissement, anneeUniversitaire, groupe) uniquement en NON_RENSEIGNE ou REFUSE ;
+                   idUtilisateur et reactiver lui sont interdits ;
+                 - admin : idUtilisateur obligatoire ; niveau, filiere, specialite et réactivation (reactiver). -->
             <xsd:element name="modifierEtudiantRequest">
                 <xsd:complexType>
                     <xsd:sequence>
                         <xsd:element name="jeton" type="xsd:string"/>
-                        <xsd:element name="idUtilisateur" type="xsd:string"/>
+                        <xsd:element name="idUtilisateur" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="numeroEtudiant" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="dateNaissance" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="cin" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="etablissement" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
                         <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
@@ -172,6 +217,129 @@
                 </xsd:complexType>
             </xsd:element>
 
+            <!-- soumettreProfil : Soumission de son propre profil complet pour validation
+                 (étudiant uniquement ; NON_RENSEIGNE ou REFUSE -> EN_ATTENTE) -->
+            <xsd:element name="soumettreProfilRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="soumettreProfilResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="etudiant" type="tns:EtudiantType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- traiterProfil : Approbation ou refus d'un profil EN_ATTENTE (admin uniquement).
+                 decision : APPROUVE ou REFUSE ; motifRefus obligatoire (non vide) si REFUSE. -->
+            <xsd:element name="traiterProfilRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="idUtilisateur" type="xsd:string"/>
+                        <xsd:element name="decision" type="xsd:string"/>
+                        <xsd:element name="motifRefus" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="traiterProfilResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="etudiant" type="tns:EtudiantType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- verifierGroupeAcademique : la combinaison niveau / filiere / specialite / groupe est-elle valide
+                 (config/classes.js) ? Réservé aux enseignants et aux admins ; aucune donnée étudiante renvoyée. -->
+            <xsd:element name="verifierGroupeAcademiqueRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="verifierGroupeAcademiqueResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- verifierAppartenanceEtudiants : pour chaque identifiant, l'étudiant existe, est actif
+                 (actif = true), a un profil APPROUVE et correspond aux 4 champs du groupe donné.
+                 Réservé aux enseignants et aux admins ; seuls des indicateurs sont renvoyés.
+                 success = true : la vérification a été effectuée (le résultat est dans resultats). -->
+            <xsd:element name="verifierAppartenanceEtudiantsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
+                        <xsd:element name="etudiantIds" type="xsd:int" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="verifierAppartenanceEtudiantsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="resultats" type="tns:VerificationEtudiantType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- listerEtudiantsParGroupe : étudiants d'un groupe académique (les 4 champs doivent correspondre),
+                 actifs (actif = true) et au profil APPROUVE. La combinaison est validée avec config/classes.js.
+                 Réservé aux enseignants et aux admins. -->
+            <xsd:element name="listerEtudiantsParGroupeRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                        <xsd:element name="groupe" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="listerEtudiantsParGroupeResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="etudiants" type="tns:EtudiantGroupeType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
         </xsd:schema>
     </types>
 
@@ -227,6 +395,46 @@
         <part name="parameters" element="tns:verifierExistenceEtudiantResponse"/>
     </message>
 
+    <message name="soumettreProfilInput">
+        <part name="parameters" element="tns:soumettreProfilRequest"/>
+    </message>
+
+    <message name="soumettreProfilOutput">
+        <part name="parameters" element="tns:soumettreProfilResponse"/>
+    </message>
+
+    <message name="traiterProfilInput">
+        <part name="parameters" element="tns:traiterProfilRequest"/>
+    </message>
+
+    <message name="traiterProfilOutput">
+        <part name="parameters" element="tns:traiterProfilResponse"/>
+    </message>
+
+    <message name="verifierGroupeAcademiqueInput">
+        <part name="parameters" element="tns:verifierGroupeAcademiqueRequest"/>
+    </message>
+
+    <message name="verifierGroupeAcademiqueOutput">
+        <part name="parameters" element="tns:verifierGroupeAcademiqueResponse"/>
+    </message>
+
+    <message name="verifierAppartenanceEtudiantsInput">
+        <part name="parameters" element="tns:verifierAppartenanceEtudiantsRequest"/>
+    </message>
+
+    <message name="verifierAppartenanceEtudiantsOutput">
+        <part name="parameters" element="tns:verifierAppartenanceEtudiantsResponse"/>
+    </message>
+
+    <message name="listerEtudiantsParGroupeInput">
+        <part name="parameters" element="tns:listerEtudiantsParGroupeRequest"/>
+    </message>
+
+    <message name="listerEtudiantsParGroupeOutput">
+        <part name="parameters" element="tns:listerEtudiantsParGroupeResponse"/>
+    </message>
+
     <!-- ======================== -->
     <!-- PORT TYPE -->
     <!-- ======================== -->
@@ -261,6 +469,31 @@
         <operation name="verifierExistenceEtudiant">
             <input message="tns:verifierExistenceEtudiantInput"/>
             <output message="tns:verifierExistenceEtudiantOutput"/>
+        </operation>
+
+        <operation name="soumettreProfil">
+            <input message="tns:soumettreProfilInput"/>
+            <output message="tns:soumettreProfilOutput"/>
+        </operation>
+
+        <operation name="traiterProfil">
+            <input message="tns:traiterProfilInput"/>
+            <output message="tns:traiterProfilOutput"/>
+        </operation>
+
+        <operation name="verifierGroupeAcademique">
+            <input message="tns:verifierGroupeAcademiqueInput"/>
+            <output message="tns:verifierGroupeAcademiqueOutput"/>
+        </operation>
+
+        <operation name="verifierAppartenanceEtudiants">
+            <input message="tns:verifierAppartenanceEtudiantsInput"/>
+            <output message="tns:verifierAppartenanceEtudiantsOutput"/>
+        </operation>
+
+        <operation name="listerEtudiantsParGroupe">
+            <input message="tns:listerEtudiantsParGroupeInput"/>
+            <output message="tns:listerEtudiantsParGroupeOutput"/>
         </operation>
 
     </portType>
@@ -308,6 +541,36 @@
             <output><soap:body use="literal"/></output>
         </operation>
 
+        <operation name="soumettreProfil">
+            <soap:operation soapAction="soumettreProfil"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="traiterProfil">
+            <soap:operation soapAction="traiterProfil"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="verifierGroupeAcademique">
+            <soap:operation soapAction="verifierGroupeAcademique"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="verifierAppartenanceEtudiants">
+            <soap:operation soapAction="verifierAppartenanceEtudiants"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="listerEtudiantsParGroupe">
+            <soap:operation soapAction="listerEtudiantsParGroupe"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
     </binding>
 
     <!-- ======================== -->
@@ -316,7 +579,7 @@
 
     <service name="EtudiantsService">
         <port name="EtudiantsServicePort" binding="tns:EtudiantsServiceBinding">
-            <soap:address location="http://localhost:3006/soap/etudiants"/>
+            <soap:address location="http://localhost:3001/soap/etudiants"/>
         </port>
     </service>
 

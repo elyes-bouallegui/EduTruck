@@ -4,6 +4,18 @@ const {
   requireEnseignantOrAdmin,
   requireAnyUser,
 } = require("../middleware/auth");
+const {
+  GROUP_FIELDS,
+  EMPTY_GROUP,
+  readGroup,
+  missingGroupFields,
+  groupFilter,
+  formatGroup,
+} = require("../utils/academicGroup");
+
+// Group-level statistics need the full academic group (all four fields).
+const GROUP_REQUIRED_MESSAGE =
+  "niveau, filiere, specialite and groupe are all required.";
 
 const mean = (arr) =>
   arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
@@ -118,9 +130,10 @@ const calculerMoyenneClasse = async (args) => {
   try {
     const caller = await requireEnseignantOrAdmin(args?.jeton);
     if (caller.success === false) return caller;
-    const classe = String(args?.classe ?? "").trim();
-    if (!classe) return { success: false, message: "classe is required." };
-    const evalWhere = { classe };
+    const group = readGroup(args);
+    if (missingGroupFields(group).length > 0)
+      return { success: false, message: GROUP_REQUIRED_MESSAGE };
+    const evalWhere = { ...group };
     if (caller.role === "enseignant")
       evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
     if (args?.matiereId) {
@@ -148,8 +161,9 @@ const calculerMoyenneClasse = async (args) => {
     if (!notes.length)
       return {
         success: true,
-        message: "No notes found for this class with the given filters.",
-        classe,
+        message:
+          "No notes found for this academic group with the given filters.",
+        ...group,
         moyenne: null,
         totalStudents: 0,
         gradedStudents: 0,
@@ -157,13 +171,11 @@ const calculerMoyenneClasse = async (args) => {
     const byStudent = new Map();
     for (const n of notes) {
       if (!byStudent.has(n.etudiantId)) byStudent.set(n.etudiantId, []);
-      byStudent
-        .get(n.etudiantId)
-        .push({
-          valeur: n.valeur,
-          coefficient: n.evaluation.coefficient,
-          bareme: n.evaluation.bareme,
-        });
+      byStudent.get(n.etudiantId).push({
+        valeur: n.valeur,
+        coefficient: n.evaluation.coefficient,
+        bareme: n.evaluation.bareme,
+      });
     }
     const studentMoyennes = [];
     for (const studentNotes of byStudent.values()) {
@@ -173,8 +185,8 @@ const calculerMoyenneClasse = async (args) => {
     if (!studentMoyennes.length)
       return {
         success: true,
-        message: "No graded students found for this class.",
-        classe,
+        message: "No graded students found for this academic group.",
+        ...group,
         moyenne: null,
         totalStudents: byStudent.size,
         gradedStudents: 0,
@@ -182,8 +194,8 @@ const calculerMoyenneClasse = async (args) => {
     const classMoyenne = mean(studentMoyennes);
     return {
       success: true,
-      message: "Class average calculated successfully.",
-      classe,
+      message: "Group average calculated successfully.",
+      ...group,
       moyenne: Number(classMoyenne.toFixed(2)),
       totalStudents: byStudent.size,
       gradedStudents: studentMoyennes.length,
@@ -192,8 +204,8 @@ const calculerMoyenneClasse = async (args) => {
     console.error("Calculer Moyenne Classe Error:", error);
     return {
       success: false,
-      message: "An error occurred while calculating the class average.",
-      classe: "",
+      message: "An error occurred while calculating the group average.",
+      ...EMPTY_GROUP,
       moyenne: null,
       totalStudents: 0,
       gradedStudents: 0,
@@ -252,7 +264,7 @@ const obtenirStatistiquesEvaluation = async (args) => {
         id: evaluation.id,
         titre: evaluation.titre,
         typeEvaluation: evaluation.typeEvaluation,
-        classe: evaluation.classe,
+        ...formatGroup(evaluation),
         bareme: String(evaluation.bareme),
         coefficient: String(evaluation.coefficient),
       },
@@ -293,7 +305,7 @@ const obtenirStatistiquesMatiere = async (args) => {
     const evalWhere = { matiereId };
     if (caller.role === "enseignant")
       evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
-    if (args?.classe) evalWhere.classe = String(args.classe).trim();
+    Object.assign(evalWhere, groupFilter(args));
     if (args?.semestre) {
       const s = Number(args.semestre);
       if (s === 1 || s === 2) evalWhere.semestre = s;
@@ -308,7 +320,7 @@ const obtenirStatistiquesMatiere = async (args) => {
         "typeEvaluation",
         "bareme",
         "coefficient",
-        "classe",
+        ...GROUP_FIELDS,
         "dateEvaluation",
       ],
       order: [["dateEvaluation", "ASC"]],
@@ -340,7 +352,7 @@ const obtenirStatistiquesMatiere = async (args) => {
         evaluationId: ev.id,
         titre: ev.titre,
         typeEvaluation: ev.typeEvaluation,
-        classe: ev.classe,
+        ...formatGroup(ev),
         dateEvaluation: ev.dateEvaluation,
         totalStudents: evNotes.length,
         gradedStudents: graded.length,
@@ -389,9 +401,10 @@ const obtenirClassementEtudiants = async (args) => {
   try {
     const caller = await requireEnseignantOrAdmin(args?.jeton);
     if (caller.success === false) return caller;
-    const classe = String(args?.classe ?? "").trim();
-    if (!classe) return { success: false, message: "classe is required." };
-    const evalWhere = { classe };
+    const group = readGroup(args);
+    if (missingGroupFields(group).length > 0)
+      return { success: false, message: GROUP_REQUIRED_MESSAGE };
+    const evalWhere = { ...group };
     if (caller.role === "enseignant")
       evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
     if (args?.matiereId) {
@@ -419,8 +432,9 @@ const obtenirClassementEtudiants = async (args) => {
     if (!notes.length)
       return {
         success: true,
-        message: "No notes found for this class with the given filters.",
-        classe,
+        message:
+          "No notes found for this academic group with the given filters.",
+        ...group,
         totalStudents: 0,
         rankedStudents: 0,
         classement: [],
@@ -428,13 +442,11 @@ const obtenirClassementEtudiants = async (args) => {
     const byStudent = new Map();
     for (const n of notes) {
       if (!byStudent.has(n.etudiantId)) byStudent.set(n.etudiantId, []);
-      byStudent
-        .get(n.etudiantId)
-        .push({
-          valeur: n.valeur,
-          coefficient: n.evaluation.coefficient,
-          bareme: n.evaluation.bareme,
-        });
+      byStudent.get(n.etudiantId).push({
+        valeur: n.valeur,
+        coefficient: n.evaluation.coefficient,
+        bareme: n.evaluation.bareme,
+      });
     }
     const ranking = [];
     for (const [etudiantId, studentNotes] of byStudent) {
@@ -462,7 +474,7 @@ const obtenirClassementEtudiants = async (args) => {
     return {
       success: true,
       message: "Student ranking retrieved successfully.",
-      classe,
+      ...group,
       totalStudents: byStudent.size,
       rankedStudents: classement.length,
       classement,
@@ -472,7 +484,7 @@ const obtenirClassementEtudiants = async (args) => {
     return {
       success: false,
       message: "An error occurred while retrieving the student ranking.",
-      classe: "",
+      ...EMPTY_GROUP,
       totalStudents: 0,
       rankedStudents: 0,
       classement: [],

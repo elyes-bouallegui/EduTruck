@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { EnseignantProvider, useEnseignant, BASE } from "./EnseignantData.jsx";
-import { EtatDonnees, Svg } from "./EnseignantParts.jsx";
+import { EtatDonnees, GroupeField, Svg } from "./EnseignantParts.jsx";
 import "./EnseignantLayout.css";
 
 function Shell({ onLogout }) {
@@ -16,6 +16,7 @@ function Shell({ onLogout }) {
     reload,
     chooseClass,
     chooseMat,
+    chooseGroupe,
     nonLusMsgs,
   } = useEnseignant();
 
@@ -108,7 +109,7 @@ function Shell({ onLogout }) {
                 >
                   {classes.map((c, i) => (
                     <option key={c.nom} value={i}>
-                      {c.nom} · {c.students.length} étudiants
+                      {c.nom}
                     </option>
                   ))}
                 </select>
@@ -123,6 +124,11 @@ function Shell({ onLogout }) {
                   ))}
                 </select>
               </label>
+              <GroupeField
+                key={cls.nom}
+                value={cls.groupe}
+                onCommit={chooseGroupe}
+              />
             </div>
           )}
 

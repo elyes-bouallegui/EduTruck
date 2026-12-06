@@ -3,8 +3,8 @@ import {
   consulterProfil,
   getIdUtilisateur,
   getNomAffiche,
-  listerEtudiantsClasse,
 } from "../../../esbClient";
+import { listerEtudiantsParGroupe } from "../../../etudiantsClient";
 import { matieresParEnseignant } from "../../../matiereClient";
 import {
   creerEvaluation,
@@ -68,12 +68,10 @@ const catOf = (v) => {
   return { label: "Faible", color: LOW };
 };
 export const plural = (k) => `${k} ${k > 1 ? "étudiants" : "étudiant"}`;
-const nomComplet = (e) =>
-  `${e.prenom} ${e.nom}`.trim() || e.nomUtilisateur || `Étudiant ${e.id}`;
-const initiales = (nom) => {
-  const [a = "", b = ""] = nom.split(" ");
-  return (a[0] || "") + (b[0] || "");
-};
+// Le service étudiants ne renvoie que des données académiques (l'identité reste dans
+// l'Authentication Service) : un étudiant est identifié par son numéro étudiant.
+const nomComplet = (e) => e.numeroEtudiant || `#${e.id}`;
+const initiales = (nom) => String(nom).slice(0, 2).toUpperCase();
 
 /* ---------- Import CSV (traitement local : remplit la grille, l'enregistrement passe par SOAP) ---------- */
 const norm = (s) =>
@@ -112,7 +110,14 @@ export function EnseignantProvider({ children }) {
   const reload = () => setReloadKey((k) => k + 1);
 
   const [boot, setBoot] = useState({ status: "loading", error: "" });
-  const [classes, setClasses] = useState([]); // [{ nom, mats:[{id,nom,coef,types}], etudiants:[…], students:[noms] }]
+  const [classes, setClasses] = useState([]); // [{ nom, niveau, filiere, specialite, mats:[{id,nom,coef,types}] }]
+  const [groupes, setGroupes] = useState({}); // { [nomClasse]: groupe saisi par l'enseignant }
+  const [students, setStudents] = useState({
+    key: "",
+    status: "idle",
+    list: [],
+    error: "",
+  }); // étudiants du groupe sélectionné (etudiants-service)
   const [ci, setCi] = useState(0);
   const [mi, setMi] = useState(0);
   const [focus, setFocus] = useState("Moyenne"); // Moyenne, TP, DS ou EXAMEN
@@ -127,7 +132,7 @@ export function EnseignantProvider({ children }) {
   // Messagerie : aucun service ni client SOAP n'existe pour l'instant, donc aucune donnée.
   const [messages, setMessages] = useState({});
 
-  /* ---- 1. Matières de l'enseignant (matiere-service) -> classes -> étudiants (auth-service) ---- */
+  /* ---- 1. Matières de l'enseignant (matiere-service) -> classes ---- */
   useEffect(() => {
     let off = false;
     setBoot({ status: "loading", error: "" });
@@ -144,7 +149,15 @@ export function EnseignantProvider({ children }) {
         const map = new Map();
         for (const m of matieres) {
           const nom = classeDeMatiere(m);
-          if (!map.has(nom)) map.set(nom, { nom, mats: [] });
+          if (!map.has(nom)) {
+            map.set(nom, {
+              nom,
+              niveau: m.niveau || "",
+              filiere: m.filiere || "",
+              specialite: m.specialite || "",
+              mats: [],
+            });
+          }
           map.get(nom).mats.push({
             id: m.id,
             nom: m.nom_matiere,
@@ -155,19 +168,9 @@ export function EnseignantProvider({ children }) {
         const base = [...map.values()].sort((a, b) =>
           a.nom.localeCompare(b.nom),
         );
-        const lists = await Promise.all(
-          base.map((c) => listerEtudiantsClasse(c.nom)),
-        );
         if (off) return;
 
-        setClasses(
-          base.map((c, i) => {
-            const etudiants = [...lists[i]].sort((a, b) =>
-              nomComplet(a).localeCompare(nomComplet(b)),
-            );
-            return { ...c, etudiants, students: etudiants.map(nomComplet) };
-          }),
-        );
+        setClasses(base);
         setBoot({ status: "ready", error: "" });
       } catch (e) {
         if (!off) setBoot({ status: "error", error: e.message });
@@ -179,16 +182,67 @@ export function EnseignantProvider({ children }) {
   }, [reloadKey]);
 
   const ciSafe = Math.min(ci, Math.max(0, classes.length - 1));
-  const cls = classes[ciSafe];
-  const miSafe = cls ? Math.min(mi, cls.mats.length - 1) : 0;
-  const mat = cls?.mats[miSafe];
-  const etudiants = cls?.etudiants ?? [];
+  const clsBase = classes[ciSafe];
+  const miSafe = clsBase ? Math.min(mi, clsBase.mats.length - 1) : 0;
+  const mat = clsBase?.mats[miSafe];
   const types = TYPES;
   const focusT =
     focus === "Moyenne" || types.includes(focus) ? focus : "Moyenne";
   const focusLabel = focusT === "Moyenne" ? "Moyenne" : TYPE_LABEL[focusT];
-  const classeNom = cls?.nom;
+  const classeNom = clsBase?.nom;
   const matId = mat?.id;
+  const niveau = clsBase?.niveau;
+  const filiere = clsBase?.filiere;
+  const specialite = clsBase?.specialite;
+  const groupe = (classeNom && groupes[classeNom]) || "";
+
+  /* ---- 1 bis. Étudiants du groupe (etudiants-service : actifs et APPROUVES) ---- */
+  const studentsKey = `${classeNom}|${groupe}`;
+  useEffect(() => {
+    if (boot.status !== "ready" || !classeNom || !groupe) return;
+    let off = false;
+    setStudents({ key: studentsKey, status: "loading", list: [], error: "" });
+    listerEtudiantsParGroupe({ niveau, filiere, specialite, groupe })
+      .then((list) => {
+        if (off) return;
+        list.sort((a, b) => nomComplet(a).localeCompare(nomComplet(b)));
+        setStudents({ key: studentsKey, status: "ready", list, error: "" });
+      })
+      .catch((e) => {
+        if (!off)
+          setStudents({
+            key: studentsKey,
+            status: "error",
+            list: [],
+            error: e.message,
+          });
+      });
+    return () => {
+      off = true;
+    };
+  }, [
+    boot.status,
+    classeNom,
+    niveau,
+    filiere,
+    specialite,
+    groupe,
+    studentsKey,
+    reloadKey,
+  ]);
+
+  // Résultat valable uniquement pour la classe + le groupe actuellement sélectionnés
+  const studentsCur =
+    students.key === studentsKey
+      ? students
+      : { status: groupe ? "loading" : "idle", list: [], error: "" };
+  const etudiants = studentsCur.list;
+  const cls = clsBase && {
+    ...clsBase,
+    groupe,
+    etudiants,
+    students: etudiants.map(nomComplet),
+  };
 
   /* ---- 2. Évaluations (une par type) et leurs notes (notes-service) ---- */
   useEffect(() => {
@@ -242,6 +296,13 @@ export function EnseignantProvider({ children }) {
   const chooseClass = (i) => {
     setCi(i);
     setMi(0);
+    setSaved(false);
+    setQ("");
+    setImportMsg(null);
+  };
+  const chooseGroupe = (g) => {
+    if (!classeNom) return;
+    setGroupes((prev) => ({ ...prev, [classeNom]: trim(g) }));
     setSaved(false);
     setQ("");
     setImportMsg(null);
@@ -321,7 +382,7 @@ export function EnseignantProvider({ children }) {
   const worst = n ? valid.reduce((a, x) => (x.v < a.v ? x : a)) : null;
 
   const total = etudiants.length * types.length;
-  const totalEtudiants = classes.reduce((s, c) => s + c.etudiants.length, 0);
+  const totalEtudiants = etudiants.length; // étudiants du groupe sélectionné
   const nonLusMsgs = Object.values(messages)
     .flat()
     .filter((m) => m.de === "etudiant" && !m.lu).length;
@@ -346,7 +407,14 @@ export function EnseignantProvider({ children }) {
 
   let etat = { kind: "ready", message: "" };
   if (sheet.status === "error") etat = { kind: "error", message: sheet.error };
-  else if (sheet.status !== "ready")
+  else if (studentsCur.status === "error")
+    etat = { kind: "error", message: studentsCur.error };
+  else if (!groupe)
+    etat = {
+      kind: "empty",
+      message: `Saisissez le groupe de la classe « ${classeNom} » pour afficher ses étudiants.`,
+    };
+  else if (sheet.status !== "ready" || studentsCur.status !== "ready")
     etat = {
       kind: "loading",
       message: "Chargement des étudiants et des notes…",
@@ -354,7 +422,7 @@ export function EnseignantProvider({ children }) {
   else if (!etudiants.length)
     etat = {
       kind: "empty",
-      message: `Aucun étudiant trouvé pour la classe « ${classeNom} ».`,
+      message: `Aucun étudiant actif et approuvé dans le groupe « ${groupe} » de la classe « ${classeNom} ».`,
     };
   const ready = etat.kind === "ready";
 
@@ -497,13 +565,8 @@ export function EnseignantProvider({ children }) {
     }
     const byName = new Map();
     for (const s of etudiants) {
-      for (const k of [
-        nomComplet(s),
-        `${s.nom} ${s.prenom}`.trim(),
-        s.nomUtilisateur,
-      ]) {
-        if (trim(k)) byName.set(norm(k), s);
-      }
+      const k = nomComplet(s); // numéro étudiant
+      if (trim(k)) byName.set(norm(k), s);
     }
     const patch = Object.fromEntries(types.map((t) => [t, {}]));
     let done = 0;
@@ -553,6 +616,8 @@ export function EnseignantProvider({ children }) {
     setFocus,
     chooseClass,
     chooseMat,
+    groupe,
+    chooseGroupe,
     // notes
     allRows,
     setGrade,

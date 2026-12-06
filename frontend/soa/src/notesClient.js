@@ -21,7 +21,12 @@ const esc = (s = "") =>
   );
 
 // Éléments répétés (maxOccurs="unbounded") : toujours renvoyés sous forme de tableau
-const ARRAY_KEYS = new Set(["evaluations", "notes", "distribution", "classement"]);
+const ARRAY_KEYS = new Set([
+  "evaluations",
+  "notes",
+  "distribution",
+  "classement",
+]);
 
 // Entiers du WSDL. valeur / bareme / coefficient restent des TEXTES (xsd:string dans le WSDL).
 const NUMBER_KEYS = new Set([
@@ -70,7 +75,8 @@ function convert(key, value) {
 // - objet    -> élément imbriqué (ex : <notes><etudiantId/><valeur/></notes>)
 function serialize(key, value, top = true) {
   if (value === undefined || value === null) return "";
-  if (Array.isArray(value)) return value.map((x) => serialize(key, x, top)).join("");
+  if (Array.isArray(value))
+    return value.map((x) => serialize(key, x, top)).join("");
   const attr = top ? ' xmlns=""' : "";
   if (typeof value === "object") {
     const inner = Object.entries(value)
@@ -100,7 +106,9 @@ async function call(op, fields = {}) {
       body: envelope,
     });
   } catch {
-    throw new Error("Service des notes injoignable. Vérifiez qu'il est démarré (port 3005).");
+    throw new Error(
+      "Service des notes injoignable. Vérifiez qu'il est démarré (port 3005).",
+    );
   }
 
   const text = await res.text();
@@ -118,7 +126,8 @@ async function call(op, fields = {}) {
   if (fault) throw new Error(fault.textContent);
 
   const resp = doc.getElementsByTagNameNS("*", op + "Response")[0];
-  if (!resp) throw new Error(`Réponse invalide du serveur (HTTP ${res.status}).`);
+  if (!resp)
+    throw new Error(`Réponse invalide du serveur (HTTP ${res.status}).`);
 
   const out = parseNode(resp);
   const result = typeof out === "object" ? out : {};
@@ -136,7 +145,10 @@ async function call(op, fields = {}) {
 // Triées de la plus récente à la plus ancienne.
 export async function listerEvaluations({
   matiereId,
-  classe,
+  niveau,
+  filiere,
+  specialite,
+  groupe,
   typeEvaluation,
   semestre,
   anneeUniversitaire,
@@ -146,14 +158,21 @@ export async function listerEvaluations({
   const r = await call("listerEvaluations", {
     jeton: getJeton(),
     matiereId,
-    classe,
+    niveau,
+    filiere,
+    specialite,
+    groupe,
     typeEvaluation,
     semestre,
     anneeUniversitaire,
     page,
     limit,
   });
-  return { evaluations: r.evaluations || [], totalItems: r.totalItems ?? 0 };
+
+  return {
+    evaluations: r.evaluations || [],
+    totalItems: r.totalItems ?? 0,
+  };
 }
 
 export const creerEvaluation = ({
@@ -162,7 +181,10 @@ export const creerEvaluation = ({
   typeEvaluation,
   bareme,
   coefficient,
-  classe,
+  niveau,
+  filiere,
+  specialite,
+  groupe,
   dateEvaluation,
   semestre,
   anneeUniversitaire,
@@ -174,10 +196,13 @@ export const creerEvaluation = ({
     typeEvaluation,
     bareme,
     coefficient,
-    classe,
-    dateEvaluation, // YYYY-MM-DD
-    semestre, // 1 ou 2
-    anneeUniversitaire, // YYYY-YYYY
+    niveau,
+    filiere,
+    specialite,
+    groupe,
+    dateEvaluation,
+    semestre,
+    anneeUniversitaire,
   });
 
 /* ---------------- Notes ---------------- */

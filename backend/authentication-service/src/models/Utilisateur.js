@@ -20,7 +20,6 @@ const Utilisateur = sequelize.define(
     // Obligatoires pour le rôle « etudiant » (règle vérifiée dans la couche métier)
     nom: { type: DataTypes.STRING(50), allowNull: true },
     prenom: { type: DataTypes.STRING(50), allowNull: true },
-    classe: { type: DataTypes.STRING(50), allowNull: true },
 
     // Rôle « enseignant » (optionnel)
     departement: { type: DataTypes.STRING(100), allowNull: true },

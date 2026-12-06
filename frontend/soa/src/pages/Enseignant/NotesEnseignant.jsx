@@ -53,7 +53,7 @@ export default function NotesEnseignant() {
         <p className="muted small types-note">
           Notes de cette matière : {labels.join(" · ")}
           <br />
-          Import CSV : colonnes etudiant, {labels.join(", ")}.
+          Import CSV : colonnes etudiant (numéro étudiant), {labels.join(", ")}.
         </p>
 
         <div className="search">
@@ -64,7 +64,7 @@ export default function NotesEnseignant() {
           <input
             type="search"
             aria-label="Trouver un étudiant"
-            placeholder="Trouver un étudiant par son nom"
+            placeholder="Trouver un étudiant par son numéro"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -96,9 +96,7 @@ export default function NotesEnseignant() {
                     <span className="avatar">{r.init}</span>
                     <div className="who">
                       <span className="name">{r.nom}</span>
-                      <span className="muted small">
-                        N° {String(r.i + 1).padStart(2, "0")}
-                      </span>
+                      <span className="muted small">Groupe {cls.groupe}</span>
                     </div>
                   </div>
                   {r.cells.map((c) => (

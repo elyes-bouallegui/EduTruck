@@ -6,6 +6,8 @@ const {
   requireAnyUser,
 } = require("../middleware/auth");
 const { ensureTeacherAssigned } = require("../services/matiereClient");
+const { ensureStudentsEligible } = require("../services/etudiantsClient");
+const { GROUP_FIELDS, formatGroup } = require("../utils/academicGroup");
 
 const formatNote = (n) => ({
   id: n.id,
@@ -95,6 +97,11 @@ const saisirNote = async (args) => {
       return { success: false, message: "A valid etudiantId is required." };
     const check = buildNoteUpdates(args, Number(evaluation.bareme));
     if (!check.ok) return { success: false, message: check.message };
+    // Student must exist, be active, APPROVED and match the evaluation's academic group.
+    const ineligible = await ensureStudentsEligible(args?.jeton, evaluation, [
+      etudiantId,
+    ]);
+    if (ineligible) return ineligible;
     const [note, created] = await Note.findOrCreate({
       where: { evaluationId: evaluation.id, etudiantId },
       defaults: check.updates,
@@ -155,6 +162,12 @@ const saisirNotesEnMasse = async (args) => {
         updates: check.updates,
       });
     }
+    const ineligible = await ensureStudentsEligible(
+      args?.jeton,
+      evaluation,
+      validated.map((v) => v.etudiantId),
+    );
+    if (ineligible) return ineligible;
     transaction = await Note.sequelize.transaction();
     const results = [];
     for (const v of validated) {
@@ -217,6 +230,10 @@ const modifierNote = async (args) => {
         success: false,
         message: "Note not found for this student and evaluation.",
       };
+    const ineligible = await ensureStudentsEligible(args?.jeton, evaluation, [
+      etudiantId,
+    ]);
+    if (ineligible) return ineligible;
     await note.update(check.updates);
     return {
       success: true,
@@ -252,7 +269,7 @@ const obtenirNotesParEvaluation = async (args) => {
         id: evaluation.id,
         titre: evaluation.titre,
         matiereId: evaluation.matiereId,
-        classe: evaluation.classe,
+        ...formatGroup(evaluation),
         bareme: String(evaluation.bareme),
         coefficient: String(evaluation.coefficient),
       },
@@ -310,7 +327,7 @@ const obtenirNotesParEtudiant = async (args) => {
             "enseignantId",
             "titre",
             "typeEvaluation",
-            "classe",
+            ...GROUP_FIELDS,
             "bareme",
             "coefficient",
             "dateEvaluation",
@@ -337,9 +354,9 @@ const obtenirNotesParEtudiant = async (args) => {
           id: n.evaluation.id,
           matiereId: n.evaluation.matiereId,
           enseignantId: n.evaluation.enseignantId,
+          ...formatGroup(n.evaluation),
           titre: n.evaluation.titre,
           typeEvaluation: n.evaluation.typeEvaluation,
-          classe: n.evaluation.classe,
           bareme: String(n.evaluation.bareme),
           coefficient: String(n.evaluation.coefficient),
           dateEvaluation: n.evaluation.dateEvaluation,

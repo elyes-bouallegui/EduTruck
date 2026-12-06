@@ -271,24 +271,3 @@ export const reinitialiserMotDePasseUtilisateur = (
 // Désactiver ou réactiver (cahier : desactiverUtilisateur)
 export const modifierActivation = (idUtilisateur, actif) =>
   call("modifierActivation", { jeton: getJeton(), idUtilisateur, actif });
-
-/* ---------------- Étudiants d'une classe (admin ou enseignant) ---------------- */
-
-export async function listerEtudiantsClasse(classe) {
-  const r = await call("GetStudentsByClass", { jeton: getJeton(), classe });
-  let list;
-  try {
-    list = JSON.parse(r.etudiantsJson || "[]");
-  } catch {
-    throw new Error("Liste d'étudiants illisible (JSON invalide).");
-  }
-  return (Array.isArray(list) ? list : [])
-    .map((e) => ({
-      id: Number(e.idUtilisateur ?? e.id),
-      nom: e.nom || "",
-      prenom: e.prenom || "",
-      nomUtilisateur: e.nomUtilisateur || "",
-      classe: e.classe || classe,
-    }))
-    .filter((e) => Number.isInteger(e.id) && e.id > 0);
-}

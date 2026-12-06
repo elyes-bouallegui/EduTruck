@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   useEnseignant,
@@ -53,6 +53,37 @@ export function EtatDonnees({ etat, onRetry }) {
         </button>
       )}
     </div>
+  );
+}
+
+/* ---------- Groupe de la classe (saisi par l'enseignant, appliqué à la validation) ---------- */
+// À monter avec key={nom de la classe} pour réinitialiser la saisie au changement de classe.
+export function GroupeField({ value, onCommit }) {
+  const [draft, setDraft] = useState(value);
+  const commit = () => {
+    const v = draft.trim();
+    setDraft(v);
+    if (v !== value) onCommit(v);
+  };
+  return (
+    <label className="field narrow">
+      Groupe
+      <input
+        type="text"
+        value={draft}
+        maxLength={10}
+        autoComplete="off"
+        placeholder="Groupe"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+        }}
+      />
+    </label>
   );
 }
 
