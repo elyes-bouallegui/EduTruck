@@ -5,6 +5,7 @@ const soap = require("soap");
 const authController = require("../controllers/authController");
 const profileController = require("../controllers/profileController");
 const userController = require("../controllers/userController");
+const passwordResetController = require("../controllers/passwordResetController");
 
 // ========================
 // CHARGEMENT DU WSDL
@@ -28,6 +29,8 @@ const REQUIRED_OPERATIONS = [
   "consulterPhotoProfil",
   "consulterProfil",
   "changerMotDePasse",
+  "motDePasseOublie",
+  "reinitialiserMotDePasse",
   "creerUtilisateur",
   "listerUtilisateurs",
   "reinitialiserMotDePasseUtilisateur",
@@ -84,6 +87,28 @@ const services = {
           succes: false,
           message: "Échec du changement de mot de passe.",
           jeton: "",
+        },
+      ),
+
+      // MOT DE PASSE OUBLIÉ (public — ne nécessite pas de jeton)
+      // Réponse générique identique que l'email existe ou non (anti-énumération).
+      motDePasseOublie: handle(
+        "motDePasseOublie",
+        (args) => passwordResetController.motDePasseOublie(args),
+        {
+          succes: true,
+          message:
+            "Si un compte existe avec cette adresse, un email de réinitialisation vient d'être envoyé.",
+        },
+      ),
+
+      // RÉINITIALISER MOT DE PASSE (public — utilise le token reçu par email)
+      reinitialiserMotDePasse: handle(
+        "reinitialiserMotDePasse",
+        (args) => passwordResetController.reinitialiserMotDePasse(args),
+        {
+          succes: false,
+          message: "Échec de la réinitialisation.",
         },
       ),
 

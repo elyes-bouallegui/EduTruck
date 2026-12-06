@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
-const Utilisateur = require("models/Utilisateur");
+const Utilisateur = require("../models/Utilisateur");
 const PasswordReset = require("../models/PasswordReset");
 const { envoyerEmailReinitialisation } = require("../utils/mailer");
 const { isAllowed } = require("../utils/rateLimiter");

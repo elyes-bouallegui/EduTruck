@@ -3,7 +3,11 @@ const express = require("express");
 const { sequelize, connectDB } = require("./src/config/config");
 const attachSoapServer = require("./src/soap/soapServer");
 
+// Modèles — require() pour que sequelize.sync() crée les tables correspondantes.
+// Aucune donnée existante n'est touchée : sync() sans { force } / { alter }
+// crée uniquement les tables MANQUANTES.
 require("./src/models/Utilisateur");
+require("./src/models/PasswordReset");
 
 const app = express();
 

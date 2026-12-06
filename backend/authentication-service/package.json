@@ -13,7 +13,9 @@
     "db:migrate": "sequelize-cli db:migrate --config db/config.js --migrations-path db/migrations",
     "db:migrate:undo": "sequelize-cli db:migrate:undo --config db/config.js --migrations-path db/migrations",
     "db:migration:create": "sequelize-cli migration:generate --migrations-path db/migrations --name",
-    "db:seed": "node seeders/seedUsers.js"
+    "db:seed": "node seeders/seedUsers.js",
+    "db:seed:test-reset": "node seeders/seedTestResetUser.js",
+    "test:reset": "node testPasswordReset.js"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +27,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+    "nodemailer": "^6.9.16",
     "pg": "^8.23.1",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",
