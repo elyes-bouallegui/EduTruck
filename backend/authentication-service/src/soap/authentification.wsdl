@@ -193,6 +193,50 @@
             </xsd:element>
 
             <!-- ======================== -->
+            <!-- MOT DE PASSE OUBLIÉ (public — ne nécessite pas de jeton) -->
+            <!-- Réponse générique identique que l'email existe ou non. -->
+            <!-- ======================== -->
+
+            <xsd:element name="motDePasseOublie">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="email" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="motDePasseOublieReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- ======================== -->
+            <!-- RÉINITIALISER MOT DE PASSE (public — utilise le token reçu par email) -->
+            <!-- ======================== -->
+
+            <xsd:element name="reinitialiserMotDePasse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="nouveauMdp" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="reinitialiserMotDePasseReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- ======================== -->
             <!-- CRÉER UTILISATEUR -->
             <!-- ======================== -->
 
@@ -469,6 +513,20 @@
         <part name="parameters" element="tns:changerMotDePasseReponse"/>
     </message>
 
+    <message name="motDePasseOublieEntree">
+        <part name="parameters" element="tns:motDePasseOublie"/>
+    </message>
+    <message name="motDePasseOublieSortie">
+        <part name="parameters" element="tns:motDePasseOublieReponse"/>
+    </message>
+
+    <message name="reinitialiserMotDePasseEntree">
+        <part name="parameters" element="tns:reinitialiserMotDePasse"/>
+    </message>
+    <message name="reinitialiserMotDePasseSortie">
+        <part name="parameters" element="tns:reinitialiserMotDePasseReponse"/>
+    </message>
+
     <message name="creerUtilisateurEntree">
         <part name="parameters" element="tns:creerUtilisateur"/>
     </message>
@@ -573,6 +631,16 @@
             <output message="tns:changerMotDePasseSortie"/>
         </operation>
 
+        <operation name="motDePasseOublie">
+            <input message="tns:motDePasseOublieEntree"/>
+            <output message="tns:motDePasseOublieSortie"/>
+        </operation>
+
+        <operation name="reinitialiserMotDePasse">
+            <input message="tns:reinitialiserMotDePasseEntree"/>
+            <output message="tns:reinitialiserMotDePasseSortie"/>
+        </operation>
+
         <operation name="creerUtilisateur">
             <input message="tns:creerUtilisateurEntree"/>
             <output message="tns:creerUtilisateurSortie"/>
@@ -665,6 +733,18 @@
 
         <operation name="changerMotDePasse">
             <soap:operation soapAction="changerMotDePasse"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="motDePasseOublie">
+            <soap:operation soapAction="motDePasseOublie"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="reinitialiserMotDePasse">
+            <soap:operation soapAction="reinitialiserMotDePasse"/>
             <input><soap:body use="literal"/></input>
             <output><soap:body use="literal"/></output>
         </operation>
