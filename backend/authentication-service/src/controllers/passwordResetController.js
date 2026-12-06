@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const Utilisateur = require("../models/Utilisateur");
 const PasswordReset = require("../models/PasswordReset");
+const { sequelize } = require("../config/config");
 const { envoyerEmailReinitialisation } = require("../utils/mailer");
 const { isAllowed } = require("../utils/rateLimiter");
 
@@ -92,7 +93,9 @@ const motDePasseOublie = async (args) => {
     if (!isAllowed("ip:soap-shared", MAX_PER_IP, IP_WINDOW_MS)) {
       return GENERIC_OK;
     }
-    if (!isAllowed("email:" + normalizedEmail, MAX_PER_EMAIL, EMAIL_WINDOW_MS)) {
+    if (
+      !isAllowed("email:" + normalizedEmail, MAX_PER_EMAIL, EMAIL_WINDOW_MS)
+    ) {
       return GENERIC_OK;
     }
 
@@ -120,7 +123,7 @@ const motDePasseOublie = async (args) => {
       const dateExpiration = new Date(Date.now() + TOKEN_TTL_MS);
 
       // 4c. Stocker UNIQUEMENT le hash (jamais le token brut)
-      await PasswordReset.create({
+      const resetRow = await PasswordReset.create({
         idUtilisateur: user.idUtilisateur,
         jetonHash: tokenHash,
         dateExpiration,
@@ -128,9 +131,10 @@ const motDePasseOublie = async (args) => {
       });
 
       // 4d. Construire le lien de réinitialisation
-      const appUrl = (
-        process.env.APP_URL || "http://localhost:5173"
-      ).replace(/\/+$/, "");
+      const appUrl = (process.env.APP_URL || "http://localhost:5173").replace(
+        /\/+$/,
+        "",
+      );
       const resetUrl = `${appUrl}/reset-password?jeton=${rawToken}`;
 
       const nomAffiche =
@@ -138,18 +142,17 @@ const motDePasseOublie = async (args) => {
         user.nomUtilisateur;
 
       // Envoi email — ne pas lever d'erreur si l'envoi échoue
-      // (la ligne existe déjà en base et expirera naturellement).
-      // Aucune donnée sensible dans les logs.
+
       try {
-        await envoyerEmailReinitialisation(
-          user.email,
-          resetUrl,
-          nomAffiche,
-        );
+        await envoyerEmailReinitialisation(user.email, resetUrl, nomAffiche);
       } catch (mailErr) {
         console.error(
           "motDePasseOublie: échec envoi email (code ERR_MAIL_SEND).",
         );
+
+        // Invalider le token si l'envoi de l'email échoue
+        resetRow.utilise = true;
+        await resetRow.save();
       }
     }
 
@@ -221,27 +224,32 @@ const reinitialiserMotDePasse = async (args) => {
       return GENERIC_RESET_FAIL;
     }
 
-    // 5. Hasher le nouveau mot de passe — bcrypt(10), mécanisme existant du projet
-    user.motDePasse = await bcrypt.hash(nouveauMdp, 10);
-    user.doitChangerMotDePasse = false;
-    await user.save();
+    // 5. Hasher le nouveau mot de passe
+    const nouveauMdpHash = await bcrypt.hash(nouveauMdp, 10);
 
-    // 6. Invalider ce token ET tous les autres tokens de cet utilisateur
-    await PasswordReset.update(
-      { utilise: true },
-      { where: { idUtilisateur: user.idUtilisateur } },
-    );
+    // 6. Mettre à jour le mot de passe et invalider les tokens
+    // dans une seule transaction (tout ou rien).
+    await sequelize.transaction(async (transaction) => {
+      user.motDePasse = nouveauMdpHash;
+      user.doitChangerMotDePasse = false;
+
+      await user.save({ transaction });
+
+      await PasswordReset.update(
+        { utilise: true },
+        {
+          where: { idUtilisateur: user.idUtilisateur },
+          transaction,
+        },
+      );
+    });
 
     return {
       succes: true,
-      message:
-        "Mot de passe modifié. Tu peux te connecter avec le nouveau.",
+      message: "Mot de passe modifié. Tu peux te connecter avec le nouveau.",
     };
   } catch (error) {
-    console.error(
-      "reinitialiserMotDePasse error:",
-      error.name || "Unknown",
-    );
+    console.error("reinitialiserMotDePasse error:", error.name || "Unknown");
     return {
       succes: false,
       message:

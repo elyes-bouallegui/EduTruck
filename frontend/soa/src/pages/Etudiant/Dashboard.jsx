@@ -1,6 +1,8 @@
 import React from "react";
 import Icon from "../../composants/icons";
 import Sidebar from "../../composants/Sidebar";
+import InfosUniversiteBanner from "./InfosUniversiteBanner";
+import ClocheEtudiant from "./notif/ClocheEtudiant";
 import "./Dashboard.css";
 
 /*
@@ -409,6 +411,7 @@ export default function Dashboard({ displayName = "Étudiant", onLogout }) {
   const firstName = displayName.trim().split(/\s+/)[0] || "Étudiant";
   const initials = displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "ET";
 
+
   return (
     <div className="student-dashboard">
       <Sidebar active="dashboard" onLogout={onLogout} />
@@ -420,10 +423,7 @@ export default function Dashboard({ displayName = "Étudiant", onLogout }) {
             <input type="search" placeholder="Rechercher..." aria-label="Rechercher" />
           </label>
           <div className="topbar-actions">
-            <button className="notification-button" type="button" aria-label="Notifications">
-              <Icon name="bell" size={22} />
-              <span>2</span>
-            </button>
+            <ClocheEtudiant displayName={displayName} />
             <button className="profile-menu" type="button">
               <span className="profile-avatar">{initials}</span>
               <strong>{displayName}</strong>
@@ -431,6 +431,9 @@ export default function Dashboard({ displayName = "Étudiant", onLogout }) {
             </button>
           </div>
         </header>
+
+        {/* État de la demande « Informations université » */}
+        <InfosUniversiteBanner displayName={displayName} />
 
         <section className="welcome-banner">
           <div className="welcome-copy">

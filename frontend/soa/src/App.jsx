@@ -18,6 +18,7 @@ import ProfilePage from "./pages/Etudiant/ProfilePage";
 import ProfileDemo from "./pages/Etudiant/ProfileDemo";
 import MatieresDesign from "./pages/Administrateur/MatieresDesign";
 import ValidationsNotes from "./pages/Administrateur/ValidationsNotes";
+import StudentRequests from "./pages/Administrateur/StudentRequests";
 import AdminHeader from "./pages/Administrateur/AdminHeader";
 import { AdminProvider } from "./pages/Administrateur/AdminContext";
 
@@ -25,6 +26,11 @@ import Dashboard from "./pages/Etudiant/Dashboard";
 import MesNotes from "./pages/Etudiant/MesNotes";
 import Bulletins from "./pages/Etudiant/Bulletins";
 import Messagerie from "./pages/Etudiant/Messagerie";
+import UniversityInfo from "./pages/Etudiant/UniversityInfo";
+import Parametres from "./pages/Etudiant/Parametres";
+import { saveProfile } from "./pages/Etudiant/utils/profileStore";
+import { demandeDe, STATUT } from "./pages/Etudiant/utils/demandesUniversite";
+import "./pages/Etudiant/utils/themeStore"; // applique le thème choisi (clair / sombre) dès le démarrage
 import Home from "./Home";
 
 /* Espace enseignant */
@@ -72,7 +78,18 @@ function StudentLoginPage() {
           "etudiant",
         );
 
-        setTimeout(() => navigate("/etudiant/dashboard"), 2000);
+        // Identifie l'étudiant pour le suivi de sa demande « Informations université »
+        saveProfile({ email });
+
+        // Pas de demande, ou demande refusée : la page « Informations » s'ouvre à chaque connexion.
+        // L'étudiant peut cliquer sur « Plus tard » ; la page reviendra à sa prochaine connexion.
+        const demande = demandeDe(email);
+        const aCompleter = !demande || demande.statut === STATUT.REFUSE;
+
+        setTimeout(
+          () => navigate(aCompleter ? "/etudiant/informations" : "/etudiant/dashboard"),
+          2000,
+        );
         return result;
       }}
     />
@@ -161,6 +178,20 @@ function ValidationsPage() {
 
   return (
     <ValidationsNotes
+      onLogout={() => {
+        seDeconnecter();
+        navigate("/admin/login");
+      }}
+    />
+  );
+}
+
+/* Validation des demandes « Informations université » des étudiants */
+function DemandesPage() {
+  const navigate = useNavigate();
+
+  return (
+    <StudentRequests
       onLogout={() => {
         seDeconnecter();
         navigate("/admin/login");
@@ -272,6 +303,15 @@ function App() {
         />
 
         <Route
+          path="/etudiant/informations"
+          element={
+            <RequireRole role="etudiant" redirect="/login">
+              <PageEtudiant Page={UniversityInfo} />
+            </RequireRole>
+          }
+        />
+
+        <Route
           path="/etudiant/notes"
           element={
             <RequireRole role="etudiant" redirect="/login">
@@ -294,6 +334,15 @@ function App() {
           element={
             <RequireRole role="etudiant" redirect="/login">
               <PageEtudiant Page={Messagerie} />
+            </RequireRole>
+          }
+        />
+
+        <Route
+          path="/etudiant/parametres"
+          element={
+            <RequireRole role="etudiant" redirect="/login">
+              <PageEtudiant Page={Parametres} />
             </RequireRole>
           }
         />
@@ -337,6 +386,7 @@ function App() {
           <Route path="enseignants" element={<AdminPage />} />
           <Route path="matieres" element={<MatieresPage />} />
           <Route path="validations" element={<ValidationsPage />} />
+          <Route path="demandes" element={<DemandesPage />} />
           <Route path="profil" element={<AdminProfilePage />} />
         </Route>
       </Routes>

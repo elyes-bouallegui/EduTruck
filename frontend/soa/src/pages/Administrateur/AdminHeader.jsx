@@ -4,12 +4,13 @@ import NotificationBell from "../../composants/NotificationBell";
 import ProfileMenu from "../Etudiant/ProfileMenu";
 import { useAdminNotifications } from "./adminNotifications";
 import { useSoumissions, STATUT } from "../Enseignant/utils/soumissions";
+import { useDemandes, STATUT as STATUT_DEMANDE } from "../Etudiant/utils/demandesUniversite";
 import "./AdminHeader.css";
 
 const ADMIN_NAV = [
   { key: "dashboard", label: "Tableau de bord" },
   { key: "matieres", to: "/admin/matieres", label: "Matières" },
-  { key: "etudiants", label: "Étudiants" },
+  { key: "etudiants", to: "/admin/demandes", label: "Étudiants" },
   { key: "enseignants", to: "/admin/enseignants", label: "Enseignants" },
   { key: "notes", to: "/admin/validations", label: "Notes" },
   { key: "parametres", label: "Paramètres" },
@@ -18,6 +19,7 @@ const ADMIN_NAV = [
 const PAGE_TITLES = {
   "/admin/enseignants": "Enseignants | EduTruck",
   "/admin/matieres": "Matières | EduTruck",
+  "/admin/demandes": "Étudiants | EduTruck",
   "/admin/validations": "Validation des notes | EduTruck",
   "/admin/profil": "Mon profil | EduTruck",
 };
@@ -61,9 +63,20 @@ export default function AdminHeader({ onLogout }) {
   const { pathname } = useLocation();
   const { notifications, markRead, markAllRead } = useAdminNotifications();
   const soumissions = useSoumissions();
+  const demandes = useDemandes();
   const pendingValidations = soumissions.filter(
     (s) => s.statut === STATUT.ATTENTE,
   ).length;
+  const pendingDemandes = demandes.filter(
+    (d) => d.statut === STATUT_DEMANDE.ATTENTE,
+  ).length;
+
+  // Pastille « en attente » affichée à côté de certains liens
+  const pendingPour = (to) => {
+    if (to === "/admin/validations") return pendingValidations;
+    if (to === "/admin/demandes") return pendingDemandes;
+    return 0;
+  };
 
   const headerRef = useRef(null);
   const innerRef = useRef(null);
@@ -129,7 +142,7 @@ export default function AdminHeader({ onLogout }) {
 
   useLayoutEffect(() => {
     measure(true);
-  }, [measure, pendingValidations]);
+  }, [measure, pendingValidations, pendingDemandes]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -216,8 +229,7 @@ export default function AdminHeader({ onLogout }) {
 
           <ul ref={menuRef} id={menuId} className="adm-hdr-menu">
             {ADMIN_NAV.map((item) => {
-              const showPending =
-                item.to === "/admin/validations" && pendingValidations > 0;
+              const pending = item.to ? pendingPour(item.to) : 0;
               if (!item.to) {
                 return (
                   <li key={item.key}>
@@ -244,12 +256,12 @@ export default function AdminHeader({ onLogout }) {
                     onClick={handleNavClick}
                   >
                     <span>{item.label}</span>
-                    {showPending && (
+                    {pending > 0 && (
                       <span
                         className="adm-hdr-count"
-                        aria-label={`${pendingValidations} en attente`}
+                        aria-label={`${pending} en attente`}
                       >
-                        {pendingValidations}
+                        {pending}
                       </span>
                     )}
                   </NavLink>

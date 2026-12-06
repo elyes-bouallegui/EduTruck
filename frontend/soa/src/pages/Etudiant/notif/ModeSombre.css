@@ -1,0 +1,120 @@
+/* Mode sombre de l'espace étudiant.
+   Actif quand <html> porte data-theme="dark" (voir themeStore.js).
+   Tout est limité aux classes de l'espace étudiant : l'admin et l'enseignant ne changent pas.
+   La sidebar est déjà sombre : elle n'a pas besoin d'être modifiée. */
+
+html[data-theme="dark"] {
+  color-scheme: dark; /* champs date, listes déroulantes et barres de défilement natifs */
+  --ed-text: #f1f0f3;
+}
+
+/* ---------- Fond et texte ---------- */
+html[data-theme="dark"] .student-dashboard,
+html[data-theme="dark"] .student-main {
+  background: #0f0f12;
+  color: #f1f0f3;
+}
+html[data-theme="dark"] .student-main h1,
+html[data-theme="dark"] .student-main h2,
+html[data-theme="dark"] .student-main h3,
+html[data-theme="dark"] .student-main strong,
+html[data-theme="dark"] .student-main b { color: #f1f0f3; }
+
+html[data-theme="dark"] .pg-title p,
+html[data-theme="dark"] .prm-sub,
+html[data-theme="dark"] .prm-desc,
+html[data-theme="dark"] .uni-muted,
+html[data-theme="dark"] .student-footer { color: #a3a2ad; }
+
+/* ---------- Barre du haut ---------- */
+html[data-theme="dark"] .student-topbar .top-search,
+html[data-theme="dark"] .student-topbar .profile-menu {
+  background: #18181c;
+  border-color: #2d2d35;
+  color: #f1f0f3;
+}
+html[data-theme="dark"] .student-topbar .top-search input { background: transparent; color: #f1f0f3; }
+html[data-theme="dark"] .student-topbar .top-search input::placeholder { color: #8a8994; }
+
+/* ---------- Cartes et panneaux ---------- */
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .uni-card,
+html[data-theme="dark"] .prm-card {
+  background: #18181c;
+  border-color: #2d2d35;
+  color: #f1f0f3;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+html[data-theme="dark"] .summary-content span,
+html[data-theme="dark"] .summary-content small { color: #a3a2ad; }
+html[data-theme="dark"] .period-select,
+html[data-theme="dark"] .heading-icon { background: #212127; border-color: #34343d; color: #f1f0f3; }
+
+/* ---------- Tableau des matières, actualités ---------- */
+html[data-theme="dark"] .subjects-table th { background: #212127; color: #a3a2ad; border-color: #2d2d35; }
+html[data-theme="dark"] .subjects-table td { border-color: #2d2d35; color: #f1f0f3; }
+html[data-theme="dark"] .news-item { border-color: #2d2d35; }
+html[data-theme="dark"] .news-item time { color: #a3a2ad; }
+
+/* ---------- Graphiques ---------- */
+html[data-theme="dark"] .perf-grid { stroke: #2d2d35; }
+html[data-theme="dark"] .perf-gauge-track { stroke: #2d2d35; }
+html[data-theme="dark"] .perf-ylabel,
+html[data-theme="dark"] .perf-months span,
+html[data-theme="dark"] .perf-gauge-center span { color: #a3a2ad; }
+html[data-theme="dark"] .perf-gauge-center strong { color: #f1f0f3; }
+html[data-theme="dark"] .perf-dot { border-color: #18181c; }
+
+/* ---------- Informations universitaires ---------- */
+html[data-theme="dark"] .uni-f > span { color: #c9c8d0; }
+html[data-theme="dark"] .uni-f input,
+html[data-theme="dark"] .uni-f select {
+  background: #212127;
+  border-color: #34343d;
+  color: #f1f0f3;
+}
+html[data-theme="dark"] .uni-f input[readonly] { color: #a3a2ad; }
+html[data-theme="dark"] .uni-f input:focus,
+html[data-theme="dark"] .uni-f select:focus { box-shadow: 0 0 0 4px rgba(203, 16, 46, .25); }
+html[data-theme="dark"] .uni-err { color: #ff8a9b; }
+
+html[data-theme="dark"] .uni-recap > div { background: #212127; border-color: #2d2d35; }
+html[data-theme="dark"] .uni-recap dt { color: #a3a2ad; }
+
+html[data-theme="dark"] .uni-refus { background: #3a1119; border-color: #6b1d2b; color: #ffb3bf; }
+html[data-theme="dark"] .uni-btn.ghost { background: #18181c; color: #ff6a80; }
+html[data-theme="dark"] .uni-btn.ghost:hover { background: #2a1519; }
+
+html[data-theme="dark"] .uni-chip.wait { background: #4a3a0a; color: #ffd966; }
+html[data-theme="dark"] .uni-chip.ok { background: #123d27; color: #7be0aa; }
+
+html[data-theme="dark"] .uni-banner.none { background: #3a1119; border-color: #6b1d2b; color: #ffb3bf; }
+html[data-theme="dark"] .uni-banner.wait { background: #3a2f0a; border-color: #6b5a14; color: #ffd966; }
+html[data-theme="dark"] .uni-banner.ko   { background: #3a1119; border-color: #6b1d2b; color: #ffb3bf; }
+html[data-theme="dark"] .uni-banner.ok   { background: #0f3322; border-color: #1f6b46; color: #7be0aa; }
+html[data-theme="dark"] .uni-banner strong { color: inherit; }
+
+/* ---------- Paramètres ---------- */
+html[data-theme="dark"] .prm-option { background: #212127; border-color: #34343d; }
+html[data-theme="dark"] .prm-option:hover { border-color: #4a4a55; }
+html[data-theme="dark"] .prm-option.on { border-color: #ff3552; box-shadow: 0 0 0 4px rgba(255, 53, 82, .2); }
+html[data-theme="dark"] .prm-preview { border-color: #34343d; }
+
+/* ---------- Cloche de notifications ---------- */
+html[data-theme="dark"] .student-topbar .nb-bell { background: #18181c; color: #f1f0f3; box-shadow: none; }
+html[data-theme="dark"] .student-topbar .nb-panel { background: #18181c; border-color: #2d2d35; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .student-topbar .nb-head { border-bottom-color: #2d2d35; }
+html[data-theme="dark"] .student-topbar .nb-head b,
+html[data-theme="dark"] .student-topbar .nb-item b { color: #f1f0f3; }
+html[data-theme="dark"] .student-topbar .nb-head span { background: #3a1119; color: #ff8a9b; }
+html[data-theme="dark"] .student-topbar .nb-item { background: #18181c; border-bottom-color: #2d2d35; }
+html[data-theme="dark"] .student-topbar .nb-item:hover { background: #212127; }
+html[data-theme="dark"] .student-topbar .nb-item.unread { background: #2a1519; }
+html[data-theme="dark"] .student-topbar .nb-item.unread:hover { background: #351a1f; }
+html[data-theme="dark"] .student-topbar .nb-dot { background: #4a4a55; }
+html[data-theme="dark"] .student-topbar .nb-item small { color: #c9c8d0; }
+html[data-theme="dark"] .student-topbar .nb-item em,
+html[data-theme="dark"] .student-topbar .nb-none { color: #a3a2ad; }
+html[data-theme="dark"] .student-topbar .nb-clear { background: #212127; border-top-color: #2d2d35; color: #ff6a80; }
+html[data-theme="dark"] .student-topbar .nb-clear:hover { background: #2a2a31; }
