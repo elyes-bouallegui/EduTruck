@@ -107,3 +107,34 @@ export async function listerEtudiantsParGroupe({
     }))
     .filter((e) => Number.isInteger(e.id) && e.id > 0);
 }
+
+/**
+ * Groupes d'un profil académique (niveau, filière, spécialité), enseignant ou admin.
+ * Seuls les groupes comptant au moins un étudiant actif et APPROUVE sont renvoyés,
+ * triés par nom. Renvoie [{ groupe, nombreEtudiants }].
+ */
+export async function listerGroupesAcademiques({
+  niveau,
+  filiere,
+  specialite,
+}) {
+  const resp = await call("listerGroupesAcademiques", {
+    jeton: getJeton(),
+    niveau,
+    filiere,
+    specialite,
+  });
+
+  // Ce backend répond success=false + message au lieu d'une erreur SOAP
+  if (texte(resp, "success") === "false") {
+    throw new Error(texte(resp, "message") || "Opération refusée.");
+  }
+
+  return [...resp.children]
+    .filter((n) => n.localName === "groupes")
+    .map((n) => ({
+      groupe: texte(n, "groupe"),
+      nombreEtudiants: Number(texte(n, "nombreEtudiants")),
+    }))
+    .filter((g) => g.groupe !== "");
+}

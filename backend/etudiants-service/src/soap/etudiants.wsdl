@@ -58,6 +58,15 @@
                 </xsd:sequence>
             </xsd:complexType>
 
+            <!-- Groupe académique avec son effectif éligible (listerGroupesAcademiques).
+                 nombreEtudiants : étudiants actifs (actif = true) au profil APPROUVE, toujours >= 1. -->
+            <xsd:complexType name="GroupeAcademiqueType">
+                <xsd:sequence>
+                    <xsd:element name="groupe" type="xsd:string"/>
+                    <xsd:element name="nombreEtudiants" type="xsd:int"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
             <!-- creerEtudiant : Création de son propre profil par l'étudiant authentifié (statut NON_RENSEIGNE).
                  L'identifiant vient du jeton ; tous les champs du profil sont facultatifs (brouillon). -->
             <xsd:element name="creerEtudiantRequest">
@@ -340,6 +349,32 @@
                 </xsd:complexType>
             </xsd:element>
 
+            <!-- listerGroupesAcademiques : groupes distincts d'un profil académique (niveau, filière, spécialité),
+                 comptant uniquement les étudiants actifs (actif = true) au profil APPROUVE ; les groupes sans
+                 étudiant éligible sont omis ; tri par nom de groupe. La combinaison est validée avec config/classes.js.
+                 Réservé aux enseignants et aux admins. -->
+            <xsd:element name="listerGroupesAcademiquesRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string"/>
+                        <xsd:element name="filiere" type="xsd:string"/>
+                        <xsd:element name="specialite" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="listerGroupesAcademiquesResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="groupes" type="tns:GroupeAcademiqueType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
         </xsd:schema>
     </types>
 
@@ -435,6 +470,14 @@
         <part name="parameters" element="tns:listerEtudiantsParGroupeResponse"/>
     </message>
 
+    <message name="listerGroupesAcademiquesInput">
+        <part name="parameters" element="tns:listerGroupesAcademiquesRequest"/>
+    </message>
+
+    <message name="listerGroupesAcademiquesOutput">
+        <part name="parameters" element="tns:listerGroupesAcademiquesResponse"/>
+    </message>
+
     <!-- ======================== -->
     <!-- PORT TYPE -->
     <!-- ======================== -->
@@ -494,6 +537,11 @@
         <operation name="listerEtudiantsParGroupe">
             <input message="tns:listerEtudiantsParGroupeInput"/>
             <output message="tns:listerEtudiantsParGroupeOutput"/>
+        </operation>
+
+        <operation name="listerGroupesAcademiques">
+            <input message="tns:listerGroupesAcademiquesInput"/>
+            <output message="tns:listerGroupesAcademiquesOutput"/>
         </operation>
 
     </portType>
@@ -567,6 +615,12 @@
 
         <operation name="listerEtudiantsParGroupe">
             <soap:operation soapAction="listerEtudiantsParGroupe"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="listerGroupesAcademiques">
+            <soap:operation soapAction="listerGroupesAcademiques"/>
             <input><soap:body use="literal"/></input>
             <output><soap:body use="literal"/></output>
         </operation>

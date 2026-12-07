@@ -4,7 +4,10 @@ import {
   getIdUtilisateur,
   getNomAffiche,
 } from "../../../esbClient";
-import { listerEtudiantsParGroupe } from "../../../etudiantsClient";
+import {
+  listerEtudiantsParGroupe,
+  listerGroupesAcademiques,
+} from "../../../etudiantsClient";
 import { matieresParEnseignant } from "../../../matiereClient";
 import {
   creerEvaluation,
@@ -111,7 +114,13 @@ export function EnseignantProvider({ children }) {
 
   const [boot, setBoot] = useState({ status: "loading", error: "" });
   const [classes, setClasses] = useState([]); // [{ nom, niveau, filiere, specialite, mats:[{id,nom,coef,types}] }]
-  const [groupes, setGroupes] = useState({}); // { [nomClasse]: groupe saisi par l'enseignant }
+  const [groupes, setGroupes] = useState({}); // { [nomClasse]: groupe choisi par l'enseignant dans la liste }
+  const [groupesDispo, setGroupesDispo] = useState({
+    key: "",
+    status: "idle",
+    list: [],
+    error: "",
+  }); // groupes du niveau/filière/spécialité sélectionné (etudiants-service)
   const [students, setStudents] = useState({
     key: "",
     status: "idle",
@@ -196,6 +205,62 @@ export function EnseignantProvider({ children }) {
   const specialite = clsBase?.specialite;
   const groupe = (classeNom && groupes[classeNom]) || "";
 
+  /* ---- 1 bis-a. Groupes disponibles pour le niveau / la filière / la spécialité ---- */
+  const groupesKey = `${niveau}|${filiere}|${specialite}`;
+  useEffect(() => {
+    if (boot.status !== "ready" || !classeNom) return;
+    let off = false;
+    setGroupesDispo({
+      key: groupesKey,
+      status: "loading",
+      list: [],
+      error: "",
+    });
+    listerGroupesAcademiques({ niveau, filiere, specialite })
+      .then((list) => {
+        if (off) return;
+        setGroupesDispo({ key: groupesKey, status: "ready", list, error: "" });
+        // Un groupe sélectionné qui n'existe plus dans la liste est désélectionné
+        setGroupes((prev) => {
+          const choisi = prev[classeNom];
+          if (!choisi || list.some((g) => g.groupe === choisi)) return prev;
+          const { [classeNom]: _retire, ...reste } = prev;
+          return reste;
+        });
+      })
+      .catch((e) => {
+        if (!off)
+          setGroupesDispo({
+            key: groupesKey,
+            status: "error",
+            list: [],
+            error: e.message,
+          });
+      });
+    return () => {
+      off = true;
+    };
+  }, [
+    boot.status,
+    classeNom,
+    niveau,
+    filiere,
+    specialite,
+    groupesKey,
+    reloadKey,
+  ]);
+
+  // Les champs académiques changent : le groupe sélectionné n'est plus valable
+  useEffect(() => {
+    setGroupes((prev) => (Object.keys(prev).length ? {} : prev));
+  }, [niveau, filiere, specialite]);
+
+  // Résultat valable uniquement pour le profil académique actuellement sélectionné
+  const groupesCur =
+    groupesDispo.key === groupesKey
+      ? groupesDispo
+      : { status: classeNom ? "loading" : "idle", list: [], error: "" };
+
   /* ---- 1 bis. Étudiants du groupe (etudiants-service : actifs et APPROUVES) ---- */
   const studentsKey = `${classeNom}|${groupe}`;
   useEffect(() => {
@@ -259,7 +324,10 @@ export function EnseignantProvider({ children }) {
           TYPES.map(async (t) => {
             const l = await listerEvaluations({
               matiereId: matId,
-              classe: classeNom,
+              niveau,
+              filiere,
+              specialite,
+              groupe,
               typeEvaluation: t,
             });
             const evaluation = l.evaluations[0] || null; // la plus récente
@@ -291,9 +359,19 @@ export function EnseignantProvider({ children }) {
     return () => {
       off = true;
     };
-  }, [boot.status, classeNom, matId, reloadKey]);
+  }, [
+    boot.status,
+    classeNom,
+    matId,
+    niveau,
+    filiere,
+    specialite,
+    groupe,
+    reloadKey,
+  ]);
 
   const chooseClass = (i) => {
+    setGroupes({}); // le groupe est effacé quand niveau / filière / spécialité changent
     setCi(i);
     setMi(0);
     setSaved(false);
@@ -409,10 +487,19 @@ export function EnseignantProvider({ children }) {
   if (sheet.status === "error") etat = { kind: "error", message: sheet.error };
   else if (studentsCur.status === "error")
     etat = { kind: "error", message: studentsCur.error };
+  else if (groupesCur.status === "error")
+    etat = { kind: "error", message: groupesCur.error };
+  else if (!groupe && groupesCur.status === "loading")
+    etat = { kind: "loading", message: "Chargement des groupes…" };
+  else if (!groupe && groupesCur.list.length === 0)
+    etat = {
+      kind: "empty",
+      message: `Aucun groupe avec des étudiants actifs et approuvés pour la classe « ${classeNom} ».`,
+    };
   else if (!groupe)
     etat = {
       kind: "empty",
-      message: `Saisissez le groupe de la classe « ${classeNom} » pour afficher ses étudiants.`,
+      message: `Sélectionnez le groupe de la classe « ${classeNom} » pour afficher ses étudiants.`,
     };
   else if (sheet.status !== "ready" || studentsCur.status !== "ready")
     etat = {
@@ -460,7 +547,10 @@ export function EnseignantProvider({ children }) {
             typeEvaluation: t,
             bareme: DEFAULT_BAREME,
             coefficient: mat.coef > 0 ? mat.coef : 1,
-            classe: cls.nom,
+            niveau,
+            filiere,
+            specialite,
+            groupe,
             dateEvaluation: isoDate(now),
             semestre: semestreDe(now),
             anneeUniversitaire: anneeUniversitaire(now),
@@ -618,6 +708,8 @@ export function EnseignantProvider({ children }) {
     chooseMat,
     groupe,
     chooseGroupe,
+    groupesDisponibles: groupesCur.list, // [{ groupe, nombreEtudiants }]
+    groupesEtat: { status: groupesCur.status, error: groupesCur.error },
     // notes
     allRows,
     setGrade,

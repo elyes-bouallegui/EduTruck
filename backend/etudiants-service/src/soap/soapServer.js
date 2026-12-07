@@ -24,6 +24,7 @@ const OPERATIONS = [
   "verifierGroupeAcademique",
   "verifierAppartenanceEtudiants",
   "listerEtudiantsParGroupe",
+  "listerGroupesAcademiques",
 ];
 
 // Chaque opération configurée doit exister dans le contrôleur (échec au démarrage sinon).

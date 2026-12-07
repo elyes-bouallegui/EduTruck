@@ -17,6 +17,8 @@ function Shell({ onLogout }) {
     chooseClass,
     chooseMat,
     chooseGroupe,
+    groupesDisponibles,
+    groupesEtat,
     nonLusMsgs,
   } = useEnseignant();
 
@@ -125,8 +127,9 @@ function Shell({ onLogout }) {
                 </select>
               </label>
               <GroupeField
-                key={cls.nom}
                 value={cls.groupe}
+                groupes={groupesDisponibles}
+                etat={groupesEtat}
                 onCommit={chooseGroupe}
               />
             </div>

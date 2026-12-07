@@ -999,9 +999,86 @@ const listerEtudiantsParGroupe = async (args) => {
   }
 };
 
+// ========================
+// 12. listerGroupesAcademiques (enseignant, admin)
+// ========================
+// Retourne les groupes ayant au moins un étudiant actif et APPROUVE.
+// Le nombre correspond uniquement aux étudiants éligibles.
+const listerGroupesAcademiques = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(
+      input.jeton,
+      ROLES_VERIFICATION_ACADEMIQUE,
+    );
+    if (!auth.ok) return failFromAuth(auth);
+
+    const niveau = trimIfString(input.niveau);
+    const filiere = trimIfString(input.filiere);
+    const specialite = trimIfString(input.specialite);
+
+    if (
+      typeof niveau !== "string" ||
+      typeof filiere !== "string" ||
+      typeof specialite !== "string"
+    ) {
+      return fail(
+        CODES.DONNEES_INVALIDES,
+        "Les champs niveau, filiere et specialite sont obligatoires.",
+      );
+    }
+
+    // Valider le profil académique sans imposer un groupe particulier.
+    const erreur = erreurProfilAcademique({
+      niveau,
+      filiere,
+      specialite,
+    });
+
+    if (erreur) {
+      return fail(CODES.DONNEES_INVALIDES, erreur);
+    }
+
+    const groupes = await Etudiant.findAll({
+      attributes: [
+        "groupe",
+        [
+          Etudiant.sequelize.fn(
+            "COUNT",
+            Etudiant.sequelize.col("idUtilisateur"),
+          ),
+          "nombreEtudiants",
+        ],
+      ],
+      where: {
+        niveau,
+        filiere,
+        specialite,
+        actif: true,
+        statutAcademique: STATUTS.APPROUVE,
+        [Op.and]: [{ groupe: { [Op.ne]: null } }, { groupe: { [Op.ne]: "" } }],
+      },
+      group: ["groupe"],
+      order: [["groupe", "ASC"]],
+      raw: true,
+    });
+
+    return ok("Liste des groupes académiques.", {
+      groupes: groupes.map((item) => ({
+        groupe: item.groupe,
+        nombreEtudiants: Number(item.nombreEtudiants),
+      })),
+    });
+  } catch (error) {
+    return failFromDbError(error, "listerGroupesAcademiques");
+  }
+};
+
 module.exports = {
   verifierGroupeAcademique,
   listerEtudiantsParGroupe,
+  listerGroupesAcademiques,
   verifierAppartenanceEtudiants,
   creerEtudiant,
   obtenirEtudiant,

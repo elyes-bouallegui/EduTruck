@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   useEnseignant,
@@ -56,33 +56,55 @@ export function EtatDonnees({ etat, onRetry }) {
   );
 }
 
-/* ---------- Groupe de la classe (saisi par l'enseignant, appliqué à la validation) ---------- */
-// À monter avec key={nom de la classe} pour réinitialiser la saisie au changement de classe.
-export function GroupeField({ value, onCommit }) {
-  const [draft, setDraft] = useState(value);
-  const commit = () => {
-    const v = draft.trim();
-    setDraft(v);
-    if (v !== value) onCommit(v);
-  };
+/* ---------- Groupe de la classe (choisi dans la liste fournie par etudiants-service) ---------- */
+// value    : groupe sélectionné ("" si aucun)
+// groupes  : [{ groupe, nombreEtudiants }] (groupesDisponibles du contexte)
+// etat     : { status: "idle" | "loading" | "ready" | "error", error } (groupesEtat du contexte)
+// onCommit : appelé avec le nom du groupe choisi ("" pour revenir à « Choisir un groupe »)
+export function GroupeField({ value, groupes = [], etat, onCommit }) {
+  const status = etat?.status ?? "idle";
+  const loading = status === "loading" || status === "idle";
+  const error = status === "error";
+  const empty = status === "ready" && groupes.length === 0;
+  const disabled = loading || error || empty;
+
+  let placeholder = "Choisir un groupe";
+  if (loading) placeholder = "Chargement des groupes…";
+  else if (error) placeholder = "Groupes indisponibles";
+  else if (empty) placeholder = "Aucun groupe disponible";
+
   return (
     <label className="field narrow">
       Groupe
-      <input
-        type="text"
-        value={draft}
-        maxLength={10}
-        autoComplete="off"
-        placeholder="Groupe"
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            commit();
-          }
-        }}
-      />
+      <select
+        value={value ?? ""}
+        disabled={disabled}
+        aria-busy={loading}
+        onChange={(e) => onCommit(e.target.value)}
+      >
+        <option value="">{placeholder}</option>
+        {groupes.map((g) => {
+          const nomGroupe = /^groupe\s+/i.test(g.groupe)
+            ? g.groupe
+            : `Groupe ${g.groupe}`;
+
+          return (
+            <option key={g.groupe} value={g.groupe}>
+              {nomGroupe} ({plural(g.nombreEtudiants)})
+            </option>
+          );
+        })}
+      </select>
+      {error && (
+        <span role="alert" className="small">
+          {etat.error || "Impossible de charger les groupes."}
+        </span>
+      )}
+      {empty && (
+        <span className="muted small">
+          Aucun étudiant actif et approuvé pour cette classe.
+        </span>
+      )}
     </label>
   );
 }
