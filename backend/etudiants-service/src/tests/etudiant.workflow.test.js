@@ -17,7 +17,7 @@ const { erreurProfilAcademique } = require("../utils/validators");
 
 // ---------- Faux modules ----------
 
-const Op = { ne: Symbol("ne"), iLike: Symbol("iLike") };
+const { Op } = require("sequelize");
 const BDD = new Map(); // idUtilisateur -> données
 
 // Reproduit le hook profilAcademiqueValide du modèle Etudiant.
@@ -103,7 +103,10 @@ const fauxAuthClient = {
 
 const chargerOriginal = Module._load;
 Module._load = function (request, parent, isMain) {
-  if (request === "sequelize") return { Op };
+  if (request === "sequelize") {
+    const sequelizeModule = chargerOriginal.call(this, request, parent, isMain);
+    return { ...sequelizeModule, Op };
+  }
   if (request === "../models") return { Etudiant: FauxEtudiant };
   if (request === "./authClient") return fauxAuthClient;
   return chargerOriginal.call(this, request, parent, isMain);
