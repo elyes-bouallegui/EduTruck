@@ -1148,6 +1148,28 @@ const reponseClasse = (succes, code, message, liste = []) => ({
   etudiantsJson: JSON.stringify(liste),
 });
 
+// Le statut du compte appartient à l'Authentication Service (verifierEtudiant), appelé par
+// lots pour limiter les appels simultanés. Les comptes désactivés ou introuvables sont écartés.
+// Fail closed : si un statut ne peut pas être vérifié, aucune liste n'est renvoyée.
+const TAILLE_LOT_VERIFICATION = 10;
+
+const filtrerComptesActifs = async (jeton, etudiants) => {
+  const actifs = [];
+  for (let i = 0; i < etudiants.length; i += TAILLE_LOT_VERIFICATION) {
+    const lot = etudiants.slice(i, i + TAILLE_LOT_VERIFICATION);
+    const verifications = await Promise.all(
+      lot.map((e) => verifierCompteEtudiant(jeton, e.idUtilisateur)),
+    );
+    for (const [j, v] of verifications.entries()) {
+      if (v.ok) actifs.push(lot[j]);
+      else if (v.code !== CODES.INACTIF && v.code !== CODES.INTROUVABLE) {
+        return { echec: v.code };
+      }
+    }
+  }
+  return { actifs };
+};
+
 const GetStudentsByClass = async (args) => {
   try {
     const input = args || {};
@@ -1168,7 +1190,8 @@ const GetStudentsByClass = async (args) => {
           `Le champ ${nom} doit être une chaîne de caractères.`,
         );
       }
-      criteres[nom] = input[nom].trim();
+      // Égalité insensible à la casse : jokers échappés, données stockées inchangées.
+      criteres[nom] = { [Op.iLike]: escapeLike(input[nom].trim()) };
     }
 
     if (Object.keys(criteres).length === 0) {
@@ -1192,11 +1215,20 @@ const GetStudentsByClass = async (args) => {
       ],
     });
 
+    const { actifs, echec } = await filtrerComptesActifs(input.jeton, etudiants);
+    if (echec) {
+      return reponseClasse(
+        false,
+        echec,
+        "Impossible de vérifier le statut des comptes étudiants.",
+      );
+    }
+
     return reponseClasse(
       true,
       CODES.OK,
-      etudiants.length === 0 ? "Aucun étudiant trouvé." : "OK",
-      etudiants.map(toSoapEtudiantGroupe),
+      actifs.length === 0 ? "Aucun étudiant trouvé." : "OK",
+      actifs.map(toSoapEtudiantGroupe),
     );
   } catch (error) {
     console.error("GetStudentsByClass error:", error.message);

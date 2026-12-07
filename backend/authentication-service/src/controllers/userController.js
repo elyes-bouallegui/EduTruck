@@ -333,17 +333,20 @@ const identifierUtilisateur = async (args) => {
   }
 };
 
-// Réservé à un administrateur actif. Les codes INTROUVABLE / INACTIF concernent
+// Réservé à un administrateur ou un enseignant actif. Les codes INTROUVABLE / INACTIF concernent
 // toujours le compte CIBLE ; tout problème sur l'appelant donne NON_AUTORISE.
 const verifierEtudiant = async (args) => {
   try {
     const { jeton, idUtilisateur } = args || {};
 
     const appelant = await identifyCurrentUser(jeton);
-    if (appelant.code !== CODES.OK || appelant.user.role !== "admin") {
+    if (
+      appelant.code !== CODES.OK ||
+      !["admin", "enseignant"].includes(appelant.user.role)
+    ) {
       return {
         succes: false,
-        message: "Non autorisé : accès administrateur requis.",
+        message: "Non autorisé : accès administrateur ou enseignant requis.",
         code: CODES.NON_AUTORISE,
       };
     }

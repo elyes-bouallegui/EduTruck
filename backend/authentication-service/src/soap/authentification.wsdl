@@ -411,7 +411,7 @@
             </xsd:element>
 
             <!-- ======================== -->
-            <!-- VÉRIFIER ÉTUDIANT (admin uniquement, appelé par etudiants-service) -->
+            <!-- VÉRIFIER ÉTUDIANT (admin ou enseignant, appelé par etudiants-service) -->
             <!-- ======================== -->
 
             <xsd:element name="verifierEtudiant">
