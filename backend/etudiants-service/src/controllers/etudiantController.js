@@ -18,6 +18,8 @@ const {
   parseBooleen,
 } = require("../utils/validators");
 const { erreurGroupeAcademique } = require("../utils/groupeAcademique");
+const sequelize = require("../config/config");
+const { assignerGroupe } = require("../services/assignationGroupe");
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
@@ -46,6 +48,8 @@ const STATUTS_MODIFIABLES = [STATUTS.NON_RENSEIGNE, STATUTS.REFUSE];
 const DECISIONS = [STATUTS.APPROUVE, STATUTS.REFUSE];
 
 // Champs qu'un étudiant peut renseigner lui-même.
+// NOTE: "groupe" est absent — il est affecté automatiquement par assignationGroupe.js
+// (creerEtudiant / soumettreProfil) et jamais défini par l'étudiant.
 const CHAMPS_PROFIL = [
   "numeroEtudiant",
   "dateNaissance",
@@ -55,7 +59,6 @@ const CHAMPS_PROFIL = [
   "cin",
   "etablissement",
   "anneeUniversitaire",
-  "groupe",
 ];
 
 // Longueurs maximales des colonnes facultatives (le CIN est validé par le modèle).
@@ -65,12 +68,15 @@ const LONGUEURS_MAX = { etablissement: 100, anneeUniversitaire: 9, groupe: 10 };
 const CHAMPS_ACADEMIQUES = ["niveau", "filiere", "specialite"];
 
 // Jamais acceptés dans la saisie d'un étudiant : définis uniquement par le service.
+// "groupe" est interdit : il est affecté automatiquement par le service
+// (assignationGroupe.js) et conservé lors des re-soumissions (Rule 7/8).
 const CHAMPS_INTERDITS_ETUDIANT = [
   "idUtilisateur",
   "statutAcademique",
   "motifRefus",
   "actif",
   "reactiver",
+  "groupe",
 ];
 
 // ========================
@@ -301,12 +307,34 @@ const creerEtudiant = async (args) => {
       );
     }
 
-    const etudiant = await Etudiant.create({
-      ...champs,
-      idUtilisateur,
-      statutAcademique: STATUTS.NON_RENSEIGNE,
-      motifRefus: null,
-      actif: true,
+    // Affectation automatique de groupe si le profil académique est renseigné
+    // à la création (niveau + filiere + specialite valides). Sinon, le groupe
+    // sera assigné à la soumission (soumettreProfil).
+    const profilAcademiqueComplet =
+      champs.niveau && champs.filiere && champs.specialite;
+
+    const etudiant = await sequelize.transaction(async (t) => {
+      let groupe = null;
+      if (profilAcademiqueComplet) {
+        groupe = await assignerGroupe(
+          champs.niveau,
+          champs.filiere,
+          champs.specialite,
+          t,
+        );
+      }
+
+      return Etudiant.create(
+        {
+          ...champs,
+          idUtilisateur,
+          groupe,
+          statutAcademique: STATUTS.NON_RENSEIGNE,
+          motifRefus: null,
+          actif: true,
+        },
+        { transaction: t },
+      );
     });
 
     return ok("Étudiant créé.", { etudiant: toSoapEtudiant(etudiant) });
@@ -707,33 +735,62 @@ const soumettreProfil = async (args) => {
     const auth = await authenticateWithRole(input.jeton, [ROLES.ETUDIANT]);
     if (!auth.ok) return failFromAuth(auth);
 
-    // Seul le jeton compte : le dossier soumis est toujours celui de l'appelant.
-    const { etudiant, echec } = await chargerProfilPropre(auth);
-    if (echec) return echec;
+    // Tout le reste se fait dans une transaction : rechargement du profil
+    // (avec verrou de ligne FOR UPDATE), validation, affectation de groupe et
+    // sauvegarde sont atomiques. Évite qu'une seconde soumission simultanée du
+    // même étudiant ne voie un groupe périmé (Rule 7).
+    return await sequelize.transaction(async (t) => {
+      const etudiant = await Etudiant.findByPk(auth.user.idUtilisateur, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
 
-    if (!STATUTS_MODIFIABLES.includes(etudiant.statutAcademique)) {
-      return fail(
-        CODES.NON_AUTORISE,
-        `Soumission impossible : le profil est au statut ${etudiant.statutAcademique} (soumission possible uniquement depuis ${STATUTS_MODIFIABLES.join(" ou ")}).`,
-      );
-    }
+      if (!etudiant) {
+        return fail(
+          CODES.INTROUVABLE,
+          "Profil introuvable : créez d'abord votre profil.",
+        );
+      }
+      if (etudiant.actif !== true) {
+        return fail(CODES.INACTIF, "Votre dossier étudiant est inactif.");
+      }
 
-    // Le profil complet est validé avant tout changement de statut.
-    const erreurs = erreursProfilComplet(etudiant);
-    if (erreurs.length > 0) {
-      return fail(
-        CODES.DONNEES_INVALIDES,
-        `Profil incomplet ou invalide. ${erreurs.join(" ")}`,
-      );
-    }
+      if (!STATUTS_MODIFIABLES.includes(etudiant.statutAcademique)) {
+        return fail(
+          CODES.NON_AUTORISE,
+          `Soumission impossible : le profil est au statut ${etudiant.statutAcademique} (soumission possible uniquement depuis ${STATUTS_MODIFIABLES.join(" ou ")}).`,
+        );
+      }
 
-    // Une nouvelle soumission (y compris après un refus) efface l'ancien motif de refus.
-    etudiant.statutAcademique = STATUTS.EN_ATTENTE;
-    etudiant.motifRefus = null;
-    await etudiant.save();
+      // Le profil complet est validé avant tout changement de statut.
+      const erreurs = erreursProfilComplet(etudiant);
+      if (erreurs.length > 0) {
+        return fail(
+          CODES.DONNEES_INVALIDES,
+          `Profil incomplet ou invalide. ${erreurs.join(" ")}`,
+        );
+      }
 
-    return ok("Profil soumis pour validation.", {
-      etudiant: toSoapEtudiant(etudiant),
+      // Affectation automatique du groupe si l'étudiant n'en a pas encore.
+      // Rule 7 : un étudiant ayant déjà un groupe le conserve (pas de réaffectation).
+      // Rule 8 : un étudiant refusé qui corrige son profil garde son groupe.
+      if (!etudiant.groupe) {
+        etudiant.groupe = await assignerGroupe(
+          etudiant.niveau,
+          etudiant.filiere,
+          etudiant.specialite,
+          t,
+        );
+      }
+
+      // Une nouvelle soumission (y compris après un refus) efface l'ancien motif de refus.
+      etudiant.statutAcademique = STATUTS.EN_ATTENTE;
+      etudiant.motifRefus = null;
+      await etudiant.save({ transaction: t });
+
+      return ok("Profil soumis pour validation.", {
+        etudiant: toSoapEtudiant(etudiant),
+      });
     });
   } catch (error) {
     return failFromDbError(error, "soumettreProfil");
