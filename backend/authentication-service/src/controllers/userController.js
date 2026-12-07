@@ -1,9 +1,6 @@
-const { Op, Sequelize } = require("sequelize");
 const Utilisateur = require("../models/Utilisateur");
 const {
   verifyAdminToken,
-  authenticateCurrentUser,
-  requireRole,
   CODES,
   parseUserId,
   identifyCurrentUser,
@@ -389,81 +386,6 @@ const verifierEtudiant = async (args) => {
   }
 };
 
-// Étudiants ACTIFS d'une classe (ex : « GL2-A »). Réservé aux administrateurs et aux enseignants
-// (ils en ont besoin pour la saisie des notes). Le rôle est relu en base, pas dans le jeton.
-const getStudentsByClass = async (args) => {
-  try {
-    const { jeton, classe } = args || {};
-
-    const user = await authenticateCurrentUser(jeton);
-    requireRole(user, ["admin", "enseignant"]);
-
-    if (typeof classe !== "string" || !classe.trim()) {
-      return {
-        succes: false,
-        message: "La classe est obligatoire.",
-        totalEtudiants: 0,
-        etudiantsJson: "[]",
-      };
-    }
-
-    // Comparaison insensible à la casse et aux espaces autour (« gl2-a » = « GL2-A »)
-    const valeur = classe.trim().toLowerCase();
-
-    const etudiants = await Utilisateur.findAll({
-      where: {
-        role: "etudiant",
-        actif: true,
-        [Op.and]: [
-          Sequelize.where(
-            Sequelize.fn("LOWER", Sequelize.fn("TRIM", Sequelize.col("classe"))),
-            valeur,
-          ),
-        ],
-      },
-      order: [
-        ["nom", "ASC"],
-        ["prenom", "ASC"],
-        ["idUtilisateur", "ASC"],
-      ],
-    });
-
-    const liste = etudiants.map((u) => ({
-      idUtilisateur: u.idUtilisateur,
-      nomAffiche: nomAffiche(u),
-      nom: u.nom || "",
-      prenom: u.prenom || "",
-      email: u.email,
-      classe: u.classe || "",
-      actif: u.actif,
-    }));
-
-    return {
-      succes: true,
-      message: liste.length ? "OK" : "Aucun étudiant dans cette classe.",
-      totalEtudiants: liste.length,
-      etudiantsJson: JSON.stringify(liste),
-    };
-  } catch (error) {
-    console.error("getStudentsByClass error:", error);
-
-    const nonAutorise =
-      ["JsonWebTokenError", "TokenExpiredError"].includes(error.name) ||
-      error.message === "Accès refusé." ||
-      error.message === "Jeton d'authentification requis." ||
-      error.message === "Utilisateur introuvable.";
-
-    return {
-      succes: false,
-      message: nonAutorise
-        ? "Non autorisé : accès enseignant ou administrateur requis."
-        : "Échec de la récupération des étudiants.",
-      totalEtudiants: 0,
-      etudiantsJson: "[]",
-    };
-  }
-};
-
 module.exports = {
   modifierRole,
   creerUtilisateur,
@@ -474,5 +396,4 @@ module.exports = {
   verifierAdmin,
   identifierUtilisateur,
   verifierEtudiant,
-  getStudentsByClass,
 };

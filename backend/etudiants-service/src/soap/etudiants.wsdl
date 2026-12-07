@@ -375,6 +375,33 @@
                 </xsd:complexType>
             </xsd:element>
 
+            <!-- GetStudentsByClass : étudiants actifs et APPROUVE (admin ou enseignant).
+                 Critères facultatifs, au moins un obligatoire.
+                 etudiantsJson : tableau JSON {idUtilisateur, numeroEtudiant, niveau, filiere, specialite, groupe}. -->
+            <xsd:element name="GetStudentsByClassRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetStudentsByClassResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="code" type="xsd:string"/>
+                        <xsd:element name="totalEtudiants" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="etudiantsJson" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
         </xsd:schema>
     </types>
 
@@ -478,6 +505,13 @@
         <part name="parameters" element="tns:listerGroupesAcademiquesResponse"/>
     </message>
 
+    <message name="GetStudentsByClassInput">
+        <part name="parameters" element="tns:GetStudentsByClassRequest"/>
+    </message>
+    <message name="GetStudentsByClassOutput">
+        <part name="parameters" element="tns:GetStudentsByClassResponse"/>
+    </message>
+
     <!-- ======================== -->
     <!-- PORT TYPE -->
     <!-- ======================== -->
@@ -542,6 +576,11 @@
         <operation name="listerGroupesAcademiques">
             <input message="tns:listerGroupesAcademiquesInput"/>
             <output message="tns:listerGroupesAcademiquesOutput"/>
+        </operation>
+
+        <operation name="GetStudentsByClass">
+            <input message="tns:GetStudentsByClassInput"/>
+            <output message="tns:GetStudentsByClassOutput"/>
         </operation>
 
     </portType>
@@ -621,6 +660,12 @@
 
         <operation name="listerGroupesAcademiques">
             <soap:operation soapAction="listerGroupesAcademiques"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="GetStudentsByClass">
+            <soap:operation soapAction="GetStudentsByClass"/>
             <input><soap:body use="literal"/></input>
             <output><soap:body use="literal"/></output>
         </operation>

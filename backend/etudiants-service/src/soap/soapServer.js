@@ -25,6 +25,7 @@ const OPERATIONS = [
   "verifierAppartenanceEtudiants",
   "listerEtudiantsParGroupe",
   "listerGroupesAcademiques",
+  "GetStudentsByClass",
 ];
 
 // Chaque opération configurée doit exister dans le contrôleur (échec au démarrage sinon).
@@ -46,7 +47,8 @@ const handle = (operation) => (args, callback) => {
     .catch((error) => {
       console.error(`SOAP ${operation} error:`, error.message);
       callback(null, {
-        success: false,
+        // GetStudentsByClass conserve le nom "succes" de son contrat d'origine.
+        [operation === "GetStudentsByClass" ? "succes" : "success"]: false,
         message: "Erreur interne du service étudiants.",
         code: "ERREUR",
       });

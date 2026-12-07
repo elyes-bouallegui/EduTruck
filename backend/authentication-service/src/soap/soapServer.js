@@ -39,7 +39,6 @@ const REQUIRED_OPERATIONS = [
   "verifierAdmin",
   "identifierUtilisateur",
   "verifierEtudiant",
-  "GetStudentsByClass",
 ];
 
 // OUTIL DE GESTION DES ERREURS
@@ -120,17 +119,6 @@ const services = {
         {
           succes: false,
           message: "Échec de la création.",
-        },
-      ),
-
-      GetStudentsByClass: handle(
-        "GetStudentsByClass",
-        (args) => userController.getStudentsByClass(args),
-        {
-          succes: false,
-          message: "Échec de la récupération des étudiants.",
-          totalEtudiants: 0,
-          etudiantsJson: "[]",
         },
       ),
 

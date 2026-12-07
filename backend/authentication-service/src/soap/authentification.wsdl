@@ -341,30 +341,6 @@
             </xsd:element>
 
             <!-- ======================== -->
-            <!-- ÉTUDIANTS D'UNE CLASSE (admin ou enseignant) -->
-            <!-- ======================== -->
-
-            <xsd:element name="GetStudentsByClass">
-                <xsd:complexType>
-                    <xsd:sequence>
-                        <xsd:element name="jeton" type="xsd:string"/>
-                        <xsd:element name="classe" type="xsd:string"/>
-                    </xsd:sequence>
-                </xsd:complexType>
-            </xsd:element>
-
-            <xsd:element name="GetStudentsByClassReponse">
-                <xsd:complexType>
-                    <xsd:sequence>
-                        <xsd:element name="succes" type="xsd:boolean"/>
-                        <xsd:element name="message" type="xsd:string" minOccurs="0"/>
-                        <xsd:element name="totalEtudiants" type="xsd:int" minOccurs="0"/>
-                        <xsd:element name="etudiantsJson" type="xsd:string" minOccurs="0"/>
-                    </xsd:sequence>
-                </xsd:complexType>
-            </xsd:element>
-
-            <!-- ======================== -->
             <!-- VÉRIFIER ENSEIGNANT (appelé par matiere-service) -->
             <!-- ======================== -->
 
@@ -555,13 +531,6 @@
         <part name="parameters" element="tns:modifierActivationReponse"/>
     </message>
 
-    <message name="GetStudentsByClassEntree">
-        <part name="parameters" element="tns:GetStudentsByClass"/>
-    </message>
-    <message name="GetStudentsByClassSortie">
-        <part name="parameters" element="tns:GetStudentsByClassReponse"/>
-    </message>
-
     <!-- ======================== -->
     <!-- TYPE DE PORT -->
     <!-- ======================== -->
@@ -681,11 +650,6 @@
             <output message="tns:verifierEtudiantSortie"/>
         </operation>
 
-        <operation name="GetStudentsByClass">
-            <input message="tns:GetStudentsByClassEntree"/>
-            <output message="tns:GetStudentsByClassSortie"/>
-        </operation>
-
     </portType>
 
     <!-- ======================== -->
@@ -793,12 +757,6 @@
 
         <operation name="verifierEtudiant">
             <soap:operation soapAction="verifierEtudiant"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="GetStudentsByClass">
-            <soap:operation soapAction="GetStudentsByClass"/>
             <input><soap:body use="literal"/></input>
             <output><soap:body use="literal"/></output>
         </operation>

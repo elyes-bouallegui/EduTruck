@@ -1132,7 +1132,84 @@ const listerGroupesAcademiques = async (args) => {
   }
 };
 
+// ========================
+// 13. GetStudentsByClass (enseignant, admin)
+// ========================
+// Recherche d'étudiants actifs et APPROUVE selon un ou plusieurs critères parmi
+// niveau, filiere, specialite et groupe (au moins un). Une valeur inconnue donne une liste vide.
+// Les noms de la réponse (succes, totalEtudiants, etudiantsJson) sont ceux de l'opération
+// d'origine. Seules les données de ce service sont renvoyées : l'identité (nom, e-mail...)
+// reste dans l'Authentication Service, rattachée par idUtilisateur.
+const reponseClasse = (succes, code, message, liste = []) => ({
+  succes,
+  message,
+  code,
+  totalEtudiants: liste.length,
+  etudiantsJson: JSON.stringify(liste),
+});
+
+const GetStudentsByClass = async (args) => {
+  try {
+    const input = args || {};
+
+    const auth = await authenticateWithRole(
+      input.jeton,
+      ROLES_VERIFICATION_ACADEMIQUE,
+    );
+    if (!auth.ok) return reponseClasse(false, auth.code, auth.message);
+
+    const criteres = {};
+    for (const nom of CHAMPS_GROUPE) {
+      if (estAbsent(input[nom])) continue;
+      if (typeof input[nom] !== "string") {
+        return reponseClasse(
+          false,
+          CODES.DONNEES_INVALIDES,
+          `Le champ ${nom} doit être une chaîne de caractères.`,
+        );
+      }
+      criteres[nom] = input[nom].trim();
+    }
+
+    if (Object.keys(criteres).length === 0) {
+      return reponseClasse(
+        false,
+        CODES.DONNEES_INVALIDES,
+        `Au moins un critère est obligatoire : ${CHAMPS_GROUPE.join(", ")}.`,
+      );
+    }
+
+    const etudiants = await Etudiant.findAll({
+      where: {
+        ...criteres,
+        actif: true,
+        statutAcademique: STATUTS.APPROUVE,
+      },
+      attributes: ["idUtilisateur", "numeroEtudiant", ...CHAMPS_GROUPE],
+      order: [
+        ["numeroEtudiant", "ASC"],
+        ["idUtilisateur", "ASC"],
+      ],
+    });
+
+    return reponseClasse(
+      true,
+      CODES.OK,
+      etudiants.length === 0 ? "Aucun étudiant trouvé." : "OK",
+      etudiants.map(toSoapEtudiantGroupe),
+    );
+  } catch (error) {
+    console.error("GetStudentsByClass error:", error.message);
+    return reponseClasse(
+      false,
+      CODES.ERREUR,
+      "Échec de la récupération des étudiants.",
+    );
+  }
+};
+
 module.exports = {
+  GetStudentsByClass,
   verifierGroupeAcademique,
   listerEtudiantsParGroupe,
   listerGroupesAcademiques,
