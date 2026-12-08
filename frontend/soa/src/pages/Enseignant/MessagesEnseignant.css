@@ -58,10 +58,12 @@
 .mt-send { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--indigo); color: #fff; display: flex; align-items: center; justify-content: center; }
 .mt-send:disabled { background: #8a87ae; opacity: 0.7; }
 
-.mt-modal-bg { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(42, 45, 94, 0.35); }
-.mt-modal { max-width: 420px; padding: 26px; border-radius: 28px; display: flex; flex-direction: column; gap: 12px; }
-.mt-modal h3 { margin: 0; font-size: 20px; }
-.mt-modal p { margin: 0; line-height: 1.5; }
+dialog.mt-modal { margin: auto; border: 1px solid rgba(255, 255, 255, 0.9); width: min(420px, calc(100dvw - 32px)); padding: 26px; border-radius: 28px; color: var(--ink); }
+dialog.mt-modal[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog.mt-modal:modal { overscroll-behavior: contain; }
+dialog.mt-modal::backdrop { background: rgba(42, 45, 94, 0.42); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+dialog.mt-modal h3 { margin: 0; font-size: 20px; }
+dialog.mt-modal p { margin: 0; line-height: 1.5; }
 .mt-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .mt-modal-actions button { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--indigo); background: transparent; color: var(--indigo); font-weight: 700; }
 .mt-modal-actions .danger { background: var(--low); border-color: var(--low); color: #fff; }

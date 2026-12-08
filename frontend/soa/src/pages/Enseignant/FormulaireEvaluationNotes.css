@@ -1,0 +1,44 @@
+/* Formulaire « Nouvelle évaluation » : mêmes teintes que Notes.css (#2A2D5E, #4B3F8F). */
+.evf-wrap {
+  margin-bottom: 20px;
+}
+.evf {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.evf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+.evf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #2a2d5e;
+}
+.evf-field input,
+.evf-field select {
+  font: inherit;
+  color: #2a2d5e;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(42, 45, 94, 0.2);
+  background: rgba(255, 255, 255, 0.7);
+}
+.evf-field input:focus,
+.evf-field select:focus {
+  outline: 2px solid #4b3f8f;
+  outline-offset: 1px;
+}
+.evf-err {
+  color: #b5401f;
+  font-size: 12px;
+}
+.evf-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

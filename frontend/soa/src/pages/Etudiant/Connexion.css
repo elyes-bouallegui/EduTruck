@@ -1,0 +1,36 @@
+/* Connexion : seulement ce qui s'ajoute à Register.css */
+
+.log-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.log-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mute);
+  cursor: pointer;
+  user-select: none;
+}
+
+.log-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.log-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.log-link:hover {
+  text-decoration: underline;
+}

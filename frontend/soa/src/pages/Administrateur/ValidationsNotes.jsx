@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSoumissions, validerSoumission, refuserSoumission, STATUT } from "../Enseignant/utils/soumissions";
-import AdminHeader from "./AdminHeader";
-import { useAdminNotifications } from "./adminNotifications";
+import AdminHeader from "./EnTeteAdmin";
+import { useAdminNotifications } from "./notificationsAdmin";
+import { useAdminPrefs } from "./stockagePrefsAdmin";
 import "./ValidationsNotes.css";
 
 const TABS = [
@@ -21,6 +22,7 @@ async function ouvrirPdf(dataUri) {
 export default function ValidationsNotes({ onLogout }) {
   const liste = useSoumissions();
   const { pushNotification } = useAdminNotifications();
+  const prefs = useAdminPrefs();
   const [tab, setTab] = useState(STATUT.ATTENTE);
   const [ouvert, setOuvert] = useState(null);
   const [refus, setRefus] = useState(null); // soumission en cours de refus
@@ -35,7 +37,14 @@ export default function ValidationsNotes({ onLogout }) {
   );
 
   const valider = (s) => {
-    if (!window.confirm(`Valider le relevé ${s.classe} · ${s.matiere} ?\nLes bulletins seront publiés pour chaque étudiant.`)) return;
+    if (
+      prefs.confirmBeforeAction &&
+      !window.confirm(
+        `Valider le relevé ${s.classe} · ${s.matiere} ?\nLes bulletins seront publiés pour chaque étudiant.`,
+      )
+    ) {
+      return;
+    }
     validerSoumission(s.id);
     pushNotification("Relevé validé", `${s.classe} · ${s.matiere} validé et publié.`);
     setInfo(`Relevé ${s.classe} · ${s.matiere} validé : bulletins publiés.`);

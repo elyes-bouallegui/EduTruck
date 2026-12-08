@@ -1,10 +1,10 @@
-import { useEnseignant, TYPE_LABEL } from "./dash/EnseignantData.jsx";
+import { useEnseignant, TYPE_LABEL } from "./dash/DonneesEnseignant.jsx";
 import {
   AnalyseCard,
   EtatDonnees,
   RecapCard,
   Svg,
-} from "./dash/EnseignantParts.jsx";
+} from "./dash/ComposantsEnseignant.jsx";
 import "./NotesEnseignant.css";
 
 const fmt = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",");

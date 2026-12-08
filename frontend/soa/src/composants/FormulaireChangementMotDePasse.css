@@ -1,0 +1,102 @@
+.cpw-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cpw-form h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.cpw-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpw-field label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cpw-field label span[aria-hidden="true"] {
+  color: #b91c1c;
+}
+
+.cpw-hint {
+  font-size: 12.5px;
+  color: var(--muted, #6b6b7b);
+}
+
+.cpw-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cpw-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 92px 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #d7d5e2;
+  background: #ffffff;
+  color: var(--ink, #171719);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+.cpw-pwd-toggle {
+  position: absolute;
+  inset-inline-end: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #d7d5e2;
+  background: #f5f4f8;
+  color: var(--ink, #171719);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cpw-err-inline {
+  display: none;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cpw-field input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.cpw-field:has(input:is(:user-invalid, .user-invalid-fallback)) .cpw-err-inline {
+  display: block;
+}
+
+.cpw-field input:user-valid {
+  border-color: #16a34a;
+}
+
+.cpw-banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.cpw-banner.ok {
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #15803d;
+}
+
+.cpw-banner.err {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}

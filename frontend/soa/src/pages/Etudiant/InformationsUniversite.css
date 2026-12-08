@@ -1,0 +1,118 @@
+/* Informations universitaires (étudiant) : formulaire, suivi, bandeau du dashboard.
+   S'appuie sur Dashboard.css (variables --ed-*, .panel) et EtudiantPages.css (.pg-head). */
+
+.uni-card { padding: 22px 24px; }
+
+/* ---------- Formulaire ---------- */
+.uni-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.uni-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.uni-f.full { grid-column: 1 / -1; }
+.uni-f > span { color: #55535b; font-size: 12px; font-weight: 700; }
+
+.uni-f input,
+.uni-f select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid #e4e2ea;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ed-text, #171719);
+  font: 500 14px 'DM Sans', system-ui, sans-serif;
+  outline: none;
+  transition: .2s;
+}
+.uni-f input:focus,
+.uni-f select:focus {
+  border-color: var(--ed-red, #cb102e);
+  box-shadow: 0 0 0 4px rgba(203, 16, 46, .1);
+}
+.uni-err { color: #b0102a; font-size: 12px; font-weight: 600; }
+
+.uni-refus {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #f3b8c1;
+  border-radius: 12px;
+  background: #fde8eb;
+  color: #8f1226;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.uni-muted { margin: 12px 0 0; color: #777781; font-size: 12.5px; }
+
+/* ---------- Boutons ---------- */
+.uni-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+.uni-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid var(--ed-red, #cb102e);
+  border-radius: 25px;
+  background: var(--ed-red, #cb102e);
+  color: #fff;
+  font: 700 13px 'DM Sans', system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(203, 16, 46, .22);
+  transition: .2s;
+}
+.uni-btn:hover { background: #ed2444; transform: translateY(-1px); }
+.uni-btn.ghost { background: #fff; color: var(--ed-red, #cb102e); box-shadow: none; }
+.uni-btn.ghost:hover { background: #fff0f2; }
+.uni-btn.small { min-height: 38px; padding: 0 16px; font-size: 12px; white-space: nowrap; }
+
+/* ---------- Suivi de la demande ---------- */
+.uni-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+
+.uni-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.uni-chip.wait { background: #fff0b3; color: #7a5a00; }
+.uni-chip.ok { background: #d9f5e5; color: #167344; }
+
+.uni-lead { margin: 0 0 18px; font-size: 15px; line-height: 1.55; }
+
+.uni-recap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.uni-recap > div { padding: 12px 14px; border: 1px solid #ececf0; border-radius: 12px; background: #fbfbfd; }
+.uni-recap dt { color: #777781; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.uni-recap dd { margin: 4px 0 0; font-size: 15px; font-weight: 700; word-break: break-word; }
+
+/* ---------- Bandeau du dashboard ---------- */
+.uni-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+}
+.uni-banner strong { display: block; font-size: 14px; font-weight: 800; }
+.uni-banner p { margin: 3px 0 0; font-size: 12.5px; }
+
+.uni-banner.none { background: #fff0f2; border-color: #f7c5ce; color: #7d0f22; }
+.uni-banner.wait { background: #fff8dc; border-color: #f0dc8c; color: #6b5100; }
+.uni-banner.ko   { background: #fde8eb; border-color: #f3b8c1; color: #8f1226; }
+.uni-banner.ok   { background: #e4f7ec; border-color: #b9e6cb; color: #14653d; }
+
+@media (max-width: 650px) {
+  .uni-grid { grid-template-columns: 1fr; }
+  .uni-card { padding: 16px; }
+  .uni-banner { flex-direction: column; align-items: flex-start; }
+}

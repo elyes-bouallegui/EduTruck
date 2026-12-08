@@ -1,0 +1,125 @@
+/* Sidebar.css - menu latéral EduTruck (fidèle à la maquette) */
+
+.student-sidebar {
+  --sb-red: #e5173a;
+  --sb-red-deep: #b50e28;
+
+  width: 248px;
+  min-width: 248px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 14px 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(180deg, #050506 0%, #0a0809 60%, #120709 100%);
+}
+
+/* ---------- décorations (SVG) ---------- */
+.sidebar-swoosh {
+  position: absolute;
+  left: 0;
+  top: 128px;
+  width: 100%;
+  height: 70px;
+  z-index: -1;
+  pointer-events: none;
+}
+.sidebar-waves {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 240px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ---------- logo ---------- */
+.student-brand {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0 0 54px;
+  color: #fff;
+  text-decoration: none;
+}
+.brand-mark { width: 64px; height: 56px; filter: drop-shadow(0 6px 10px rgba(229, 23, 58, .35)); }
+.brand-name {
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  color: #fff;
+}
+.brand-name span { color: var(--sb-red); }
+.student-brand small {
+  margin-top: 6px;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 11.5px;
+  color: #d6d0d3;
+  white-space: nowrap;
+}
+
+/* ---------- navigation ---------- */
+.student-nav { display: flex; flex-direction: column; gap: 12px; }
+
+.student-nav-link,
+.student-logout {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 18px;
+  border-radius: 12px;
+  color: #f1eef0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.student-nav-link svg,
+.student-logout svg { flex: 0 0 auto; }
+
+.student-nav-link:hover { background: rgba(255, 255, 255, .07); }
+
+.student-nav-link.active {
+  color: #fff;
+  background: linear-gradient(100deg, #f01d42 0%, var(--sb-red-deep) 100%);
+  box-shadow: 0 8px 22px rgba(229, 23, 58, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.student-nav-link:focus-visible,
+.student-logout:focus-visible { outline: 2px solid #ff7186; outline-offset: 2px; }
+
+/* ---------- déconnexion (séparée par un trait, juste sous le menu) ---------- */
+.student-logout {
+  margin: 42px 4px 0;
+  padding: 22px 14px 0;
+  min-height: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.student-logout:hover { color: #ff536d; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1250px) {
+  .student-sidebar { width: 220px; min-width: 220px; }
+}
+@media (max-width: 950px) {
+  .student-sidebar { width: 76px; min-width: 76px; padding: 22px 9px 0; }
+  .student-brand { margin-bottom: 42px; }
+  .brand-mark { width: 46px; height: 40px; }
+  .brand-name, .student-brand small,
+  .student-nav-link span, .student-logout span { display: none; }
+  .student-nav-link, .student-logout { justify-content: center; padding: 0; }
+  .student-logout { margin: 34px 0 0; padding-top: 18px; }
+}

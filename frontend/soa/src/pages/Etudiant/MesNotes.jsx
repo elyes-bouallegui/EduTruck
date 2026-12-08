@@ -1,9 +1,9 @@
 // src/pages/Etudiant/MesNotes.jsx : page « Mes notes » (route /etudiant/notes)
 import { useEffect, useMemo, useState } from "react";
-import Icon from "../../composants/icons";
-import EtudiantLayout from "./EtudiantLayout";
+import Icon from "../../composants/icones";
+import EtudiantLayout from "./MiseEnPageEtudiant";
 import "./MesNotes.css";
-import { getReleve, moyenneMatiere, moyenneGenerale, mention, mentionClass, fmt } from "./etudiantData";
+import { getReleve, moyenneMatiere, moyenneGenerale, mention, mentionClass, fmt } from "./donneesEtudiant";
 
 const TRIS = {
   matiere: (a, b) => a.nom.localeCompare(b.nom, "fr"),

@@ -1,0 +1,181 @@
+.ens-set {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ens-set-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.ens-set-head h1 {
+  margin: 0 0 4px;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.03em;
+}
+
+.ens-set-head p {
+  margin: 0;
+}
+
+.ens-set-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ens-set-links a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.ens-set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.ens-set-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.ens-set-wide {
+  grid-column: 1 / -1;
+}
+
+.ens-set-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.ens-set-dl > div {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.ens-set-dl dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ens-set-dl dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ens-set-classes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ens-set-classes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.ens-set-classes span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Theme overrides for ChangePasswordForm inside Enseignant */
+.ens-set .cpw-hint {
+  color: var(--muted);
+}
+
+.ens-set .cpw-field input {
+  border-color: rgba(42, 45, 94, 0.22);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+}
+
+.ens-set .cpw-pwd-toggle {
+  border-color: rgba(42, 45, 94, 0.16);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+}
+
+.ens-set .cpw-submit {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--indigo);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ens-set .cpw-submit:disabled {
+  opacity: 0.65;
+}
+
+.ens-set-diag-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ens-set-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.ens-set-diag-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.ens-set-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ens-set-pill.ok {
+  background: #d9f6e5;
+  color: #156e3e;
+}
+
+.ens-set-pill.ko {
+  background: #fde4e8;
+  color: #b91c1c;
+}
+
+@media (max-width: 900px) {
+  .ens-set-grid {
+    grid-template-columns: 1fr;
+  }
+}

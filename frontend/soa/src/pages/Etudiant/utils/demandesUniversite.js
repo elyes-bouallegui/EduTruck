@@ -66,13 +66,18 @@ const abonner = (f) => {
 const meme = (a, b) =>
   String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 
+const memeDossier = (d, email, idUtilisateur) =>
+  (idUtilisateur && Number(d.idUtilisateur) === Number(idUtilisateur)) ||
+  (email && meme(d.email, email));
+
 export const useDemandes = () => useSyncExternalStore(abonner, () => cache);
 
-export const demandeDe = (email) => cache.find((d) => meme(d.email, email)) || null;
+export const demandeDe = (email, idUtilisateur = 0) =>
+  cache.find((d) => memeDossier(d, email, idUtilisateur)) || null;
 
-export function useDemandeDe(email) {
+export function useDemandeDe(email, idUtilisateur = 0) {
   const liste = useDemandes();
-  return liste.find((d) => meme(d.email, email)) || null;
+  return liste.find((d) => memeDossier(d, email, idUtilisateur)) || null;
 }
 
 /** Niveau et section d'un étudiant, une fois sa demande validée (sinon null). */
@@ -85,7 +90,7 @@ export function classeDe(email) {
 
 /** Envoie (ou renvoie après un refus) la demande d'un étudiant : statut « en cours ». */
 export function envoyerDemande(infos) {
-  const existante = demandeDe(infos.email);
+  const existante = demandeDe(infos.email, infos.idUtilisateur);
   if (existante && existante.statut !== STATUT.REFUSE) {
     throw new Error(
       existante.statut === STATUT.VALIDE
@@ -103,8 +108,28 @@ export function envoyerDemande(infos) {
     traiteLe: null,
   };
 
-  ecrire([demande, ...cache.filter((d) => !meme(d.email, infos.email))]);
+  ecrire([
+    demande,
+    ...cache.filter((d) => !memeDossier(d, infos.email, infos.idUtilisateur)),
+  ]);
   return demande;
+}
+
+/** Synchronise une demande locale avec l'état officiel retourné par etudiants-service. */
+export function synchroniserDemandeServeur(infos) {
+  if (!infos?.statut) return null;
+  const existante = demandeDe(infos.email, infos.idUtilisateur);
+  const fused = {
+    id: existante?.id || `dem-srv-${infos.idUtilisateur || Date.now()}`,
+    ...existante,
+    ...infos,
+    envoyeLe: existante?.envoyeLe || infos.envoyeLe || new Date().toISOString(),
+  };
+  ecrire([
+    fused,
+    ...cache.filter((d) => !memeDossier(d, infos.email, infos.idUtilisateur)),
+  ]);
+  return fused;
 }
 
 const maj = (id, patch) =>

@@ -100,6 +100,27 @@ html[data-theme="dark"] .prm-option { background: #212127; border-color: #34343d
 html[data-theme="dark"] .prm-option:hover { border-color: #4a4a55; }
 html[data-theme="dark"] .prm-option.on { border-color: #ff3552; box-shadow: 0 0 0 4px rgba(255, 53, 82, .2); }
 html[data-theme="dark"] .prm-preview { border-color: #34343d; }
+html[data-theme="dark"] .prm-account-grid > div { background: #212127; border-color: #2d2d35; }
+html[data-theme="dark"] .prm-account-grid dt { color: #a3a2ad; }
+html[data-theme="dark"] .prm-link-btn.ghost { background: #212127; border-color: #34343d; color: #f1f0f3; }
+html[data-theme="dark"] .student-main .cpw-field input { background: #212127; border-color: #34343d; color: #f1f0f3; }
+html[data-theme="dark"] .student-main .cpw-pwd-toggle { background: #18181c; border-color: #34343d; color: #f1f0f3; }
+html[data-theme="dark"] .student-main .cpw-err-inline { color: #ff8a9b; }
+html[data-theme="dark"] .student-main .cpw-field input:is(:user-invalid, .user-invalid-fallback) { background: #3a1119; border-color: #ff6a80; }
+html[data-theme="dark"] .student-main .cpw-banner.ok { background: #0f3322; border-color: #1f6b46; color: #7be0aa; }
+html[data-theme="dark"] .student-main .cpw-banner.err { background: #3a1119; border-color: #6b1d2b; color: #ffb3bf; }
+html[data-theme="dark"] .student-main .top-search-results { background: #18181c; border-color: #2d2d35; color: #f1f0f3; }
+html[data-theme="dark"] .student-main .top-search-results button:hover { background: #212127; }
+html[data-theme="dark"] .student-topbar .prf-menu .prf-pop { background: #18181c; border-color: #2d2d35; box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .student-topbar .prf-pop-head { border-bottom-color: #2d2d35; }
+html[data-theme="dark"] .student-topbar .prf-pop-info b { color: #f1f0f3; }
+html[data-theme="dark"] .student-topbar .prf-pop-info span { color: #a3a2ad; }
+html[data-theme="dark"] .student-topbar .prf-pop-link { color: #f1f0f3; }
+html[data-theme="dark"] .student-topbar .prf-pop-link:hover,
+html[data-theme="dark"] .student-topbar .prf-pop-link:focus-visible { background: #212127; }
+html[data-theme="dark"] .student-topbar .prf-pop-link.danger { color: #ff8a9b; }
+html[data-theme="dark"] .student-topbar .prf-pop-link.danger:hover,
+html[data-theme="dark"] .student-topbar .prf-pop-link.danger:focus-visible { background: #3a1119; }
 
 /* ---------- Cloche de notifications ---------- */
 html[data-theme="dark"] .student-topbar .nb-bell { background: #18181c; color: #f1f0f3; box-shadow: none; }

@@ -1,0 +1,547 @@
+.etu-card {
+  margin-top: 24px;
+}
+
+.etu-privacy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.etu-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.etu-lock-pill.locked {
+  border: 1px solid #d9ddf5;
+  background: #f4f5ff;
+  color: #454b7e;
+}
+
+.etu-lock-pill.unlocked {
+  border: 1px solid #86efac;
+  background: #dff6e8;
+  color: #17874c;
+}
+
+.etu-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid #d97706;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffc04d, #ff981d);
+  color: #392000;
+  font: 800 13px 'Mulish', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(242, 140, 28, 0.22);
+}
+
+.etu-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.98);
+}
+
+.etu-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.etu-notice {
+  margin-top: 14px;
+}
+
+.etu-locked-box {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 34px 20px;
+  border: 1px dashed #c7cef5;
+  border-radius: 20px;
+  background: #f7f8ff;
+  text-align: center;
+}
+
+.etu-locked-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.etu-locked-sub {
+  margin: 0 0 6px;
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.etu-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0 14px;
+}
+
+.etu-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.etu-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 380px;
+}
+
+.etu-search-field svg {
+  position: absolute;
+  inset-inline-start: 14px;
+  width: 16px;
+  height: 16px;
+  color: #7c82b0;
+  pointer-events: none;
+}
+
+.etu-search-input {
+  width: 100%;
+  padding-inline-start: 38px;
+}
+
+.dem-tabs.etu-filter-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 2px;
+  scrollbar-width: thin;
+}
+
+.dem-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 34px;
+  padding: 0 14px;
+  border: 1px solid #dfe2f7;
+  border-radius: 999px;
+  background: #f3f4ff;
+  color: var(--ink);
+  font: 700 13px 'Mulish', system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dem-tab:not(.on):hover {
+  background: #e7eaff;
+}
+
+.dem-tab.on {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #ffc04d, #ff981d);
+  color: #392000;
+  font-weight: 800;
+}
+
+.dem-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.dem-tab.on .dem-tab-count {
+  background: #392000;
+  color: #fff6e6;
+}
+
+@media (forced-colors: active) {
+  .dem-tab[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+.etu-banner-err {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #ffe2ec;
+  color: #8f1f3e;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.etu-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(600px, 75vh);
+  border: 1px solid #e7e9fb;
+  border-radius: 18px;
+  container-type: inline-size;
+}
+
+.etu-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.etu-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f5f6ff;
+}
+
+.etu-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #ffffff;
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 14.5px;
+  border-top: 1px solid #eef0fb;
+  vertical-align: top;
+}
+
+.etu-table tbody th strong {
+  display: block;
+  font-size: 15px;
+}
+
+.etu-table tbody th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.etu-table td {
+  vertical-align: middle;
+}
+
+.etu-col-actions {
+  text-align: right;
+}
+
+.etu-filiere-cell,
+.etu-niveau-cell {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.etu-section-cell {
+  display: inline-block;
+  max-width: 240px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.etu-groupe-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--adm-badge-indigo-bg, #eceeff);
+  color: var(--adm-badge-indigo-ink, #343c91);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.etu-muted-dash {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.etu-statut-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.etu-status-date {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.etu-inactive-note {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dem-chip.neutral {
+  background: #f1f3fd;
+  color: #4b528a;
+}
+
+.etu-refus-note {
+  display: block;
+  margin-top: 2px;
+  color: #8f1f3e;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.etu-actions-td {
+  white-space: nowrap;
+}
+
+.etu-row-actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.etu-row-actions .dem-btn {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.etu-row-actions .dem-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .dem-tab,
+  .etu-row-actions .dem-btn {
+    min-block-size: 44px;
+  }
+}
+
+.etu-table tbody tr.dem-detail-row td {
+  border-top: 1px solid var(--adm-border-subtle, #eef0fb);
+  padding: 14px 16px;
+  vertical-align: top;
+}
+
+@container (width < 600px) {
+  .etu-table,
+  .etu-table thead,
+  .etu-table tbody,
+  .etu-table tr,
+  .etu-table th,
+  .etu-table td {
+    display: block;
+  }
+
+  .etu-table thead {
+    display: none;
+  }
+
+  .etu-table tbody tr {
+    margin-block-end: 12px;
+    border: 1px solid #e0e4f9;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .etu-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f5f6ff;
+    border-top: 0;
+    border-bottom: 1px solid #e0e4f9;
+  }
+
+  .etu-table {
+    --label-2: "Filière";
+    --label-3: "Niveau";
+    --label-4: "Section";
+    --label-5: "Groupe";
+    --label-6: "Statut";
+    --label-7: "Actions";
+  }
+
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(5)::before {
+    content: var(--label-5) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(6)::before {
+    content: var(--label-6) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .etu-table tbody tr:not(.dem-detail-row) td:nth-child(7)::before {
+    display: block;
+    margin-bottom: 6px;
+    content: var(--label-7) ": ";
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .etu-section-cell {
+    max-width: none;
+  }
+
+  .etu-statut-cell {
+    display: inline-flex;
+  }
+
+  .etu-row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Native modal <dialog> ---------- */
+.etu-dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 26px;
+  border: 1px solid #e4e7fa;
+  border-radius: 24px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(24, 24, 72, 0.28);
+}
+
+.etu-dialog[open] {
+  display: block;
+}
+
+.etu-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.etu-dialog::backdrop {
+  background: rgba(16, 16, 68, 0.45);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.etu-dialog h1 {
+  margin: 0 0 8px;
+  font: 800 21px/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.etu-dialog-lead {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.etu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.etu-field label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.etu-pwd-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.etu-pwd-wrap input {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #cfd5f2;
+  border-radius: 12px;
+  font: 600 15px 'Mulish', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.etu-pwd-toggle {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #cfd5f2;
+  border-radius: 12px;
+  background: #f5f6ff;
+  color: var(--indigo);
+  font: 700 13px 'Mulish', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.etu-field-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.etu-refus-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.etu-refus-dialog[open] {
+  display: block;
+}
+
+.etu-refus-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 2px solid var(--adm-input-border, #dfe2f7);
+  border-radius: 16px;
+  background: var(--adm-input-bg, #ffffff);
+  color: var(--adm-ink, var(--ink));
+  font: 600 14px 'Mulish', system-ui, sans-serif;
+  resize: vertical;
+}
+
+.etu-refus-textarea:focus {
+  border-color: var(--adm-orange, #5158c5);
+  box-shadow: 0 0 0 3px rgba(255, 171, 74, 0.22);
+}

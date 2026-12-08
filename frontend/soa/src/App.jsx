@@ -7,39 +7,44 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import Register from "./pages/Etudiant/Register";
-import Login from "./pages/Etudiant/Login";
-import ForgotPassword from "./pages/Etudiant/ForgotPassword";
-import ResetPassword from "./pages/Etudiant/ResetPassword";
-import PortalLogin from "./pages/Enseignant/PortalLogin";
+import Register from "./pages/Etudiant/Inscription";
+import Login from "./pages/Etudiant/Connexion";
+import ForgotPassword from "./pages/Etudiant/MotDePasseOublie";
+import ResetPassword from "./pages/Etudiant/ReinitialiserMotDePasse";
+import PortalLogin from "./pages/Enseignant/ConnexionPortail";
 
-import AdminTeachers from "./pages/Administrateur/AdminTeachers";
-import ProfilePage from "./pages/Etudiant/ProfilePage";
-import ProfileDemo from "./pages/Etudiant/ProfileDemo";
-import MatieresDesign from "./pages/Administrateur/MatieresDesign";
+import AdminTeachers from "./pages/Administrateur/EnseignantsAdmin";
+import AdminDashboard from "./pages/Administrateur/TableauDeBordAdmin";
+import AdminParametres from "./pages/Administrateur/ParametresAdmin";
+import ProfilePage from "./pages/Etudiant/PageProfil";
+import ProfileDemo from "./pages/Etudiant/DemoProfil";
+import MatieresDesign from "./pages/Administrateur/GestionMatieres";
 import ValidationsNotes from "./pages/Administrateur/ValidationsNotes";
-import StudentRequests from "./pages/Administrateur/StudentRequests";
-import AdminHeader from "./pages/Administrateur/AdminHeader";
-import { AdminProvider } from "./pages/Administrateur/AdminContext";
+import StudentRequests from "./pages/Administrateur/DemandesEtudiants";
+import AdminHeader from "./pages/Administrateur/EnTeteAdmin";
+import { AdminProvider } from "./pages/Administrateur/ContexteAdmin";
+import { useAdminPrefs } from "./pages/Administrateur/stockagePrefsAdmin";
+import "./pages/Administrateur/ThemeAdmin.css";
 
-import Dashboard from "./pages/Etudiant/Dashboard";
+import Dashboard from "./pages/Etudiant/TableauDeBord";
 import MesNotes from "./pages/Etudiant/MesNotes";
 import Bulletins from "./pages/Etudiant/Bulletins";
 import Messagerie from "./pages/Etudiant/Messagerie";
-import UniversityInfo from "./pages/Etudiant/UniversityInfo";
+import UniversityInfo from "./pages/Etudiant/InformationsUniversite";
 import Parametres from "./pages/Etudiant/Parametres";
-import { saveProfile } from "./pages/Etudiant/utils/profileStore";
+import { saveProfile } from "./pages/Etudiant/utils/stockageProfil";
 import { demandeDe, STATUT } from "./pages/Etudiant/utils/demandesUniversite";
-import "./pages/Etudiant/utils/themeStore"; // applique le thème choisi (clair / sombre) dès le démarrage
-import Home from "./Home";
+import "./pages/Etudiant/utils/stockageTheme"; // applique le thème choisi (clair / sombre) dès le démarrage
+import Home from "./Accueil";
 
 /* Espace enseignant */
-import EnseignantLayout from "./pages/Enseignant/dash/EnseignantLayout";
-import DashboardEnseignant from "./pages/Enseignant/DashboardEnseignant";
+import EnseignantLayout from "./pages/Enseignant/dash/MiseEnPageEnseignant";
+import DashboardEnseignant from "./pages/Enseignant/TableauDeBordEnseignant";
 import NotesEnseignant from "./pages/Enseignant/NotesEnseignant";
 import MessagesEnseignant from "./pages/Enseignant/MessagesEnseignant";
+import ParametresEnseignant from "./pages/Enseignant/ParametresEnseignant";
 
-import { definirSpecialites } from "./matiereClient";
+import { definirSpecialites } from "./clientMatiere";
 
 import {
   creerCompte,
@@ -55,7 +60,7 @@ import {
   getRole,
   getNomAffiche,
   seDeconnecter,
-} from "./esbClient";
+} from "./clientEsb";
 
 const adminApi = {
   listerUtilisateurs,
@@ -120,15 +125,24 @@ function RequireRole({ role, redirect, children }) {
 
 /* Layout administratif */
 function AdminShell() {
+  const prefs = useAdminPrefs();
   return (
     <AdminProvider>
-      <Outlet />
+      <div className="adm-shell-wrap" data-adm-density={prefs.density}>
+        <Outlet />
+      </div>
     </AdminProvider>
   );
 }
 
+function AdminDefaultRedirect() {
+  const prefs = useAdminPrefs();
+  return <Navigate to={prefs.defaultLanding} replace />;
+}
+
 function AdminProfilePage() {
   const navigate = useNavigate();
+  const prefs = useAdminPrefs();
 
   const handleLogout = () => {
     seDeconnecter();
@@ -137,9 +151,35 @@ function AdminProfilePage() {
 
   return (
     <ProfilePage
-      backHref="/admin/enseignants"
+      backHref={prefs.defaultLanding}
       header={<AdminHeader onLogout={handleLogout} />}
       onLogout={handleLogout}
+    />
+  );
+}
+
+function DashboardAdminPage() {
+  const navigate = useNavigate();
+
+  return (
+    <AdminDashboard
+      onLogout={() => {
+        seDeconnecter();
+        navigate("/admin/login");
+      }}
+    />
+  );
+}
+
+function ParametresAdminPage() {
+  const navigate = useNavigate();
+
+  return (
+    <AdminParametres
+      onLogout={() => {
+        seDeconnecter();
+        navigate("/admin/login");
+      }}
     />
   );
 }
@@ -263,6 +303,11 @@ function PageEtudiant({ Page }) {
   );
 }
 
+function AdminLoginRoute() {
+  const prefs = useAdminPrefs();
+  return <PortalPage portal="admin" to={prefs.defaultLanding} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -366,13 +411,11 @@ function App() {
           <Route index element={<DashboardEnseignant />} />
           <Route path="notes" element={<NotesEnseignant />} />
           <Route path="messages" element={<MessagesEnseignant />} />
+          <Route path="parametres" element={<ParametresEnseignant />} />
         </Route>
 
         {/* Administration */}
-        <Route
-          path="/admin/login"
-          element={<PortalPage portal="admin" to="/admin/enseignants" />}
-        />
+        <Route path="/admin/login" element={<AdminLoginRoute />} />
 
         <Route
           path="/admin"
@@ -382,11 +425,13 @@ function App() {
             </RequireRole>
           }
         >
-          <Route index element={<Navigate to="enseignants" replace />} />
+          <Route index element={<AdminDefaultRedirect />} />
+          <Route path="dashboard" element={<DashboardAdminPage />} />
           <Route path="enseignants" element={<AdminPage />} />
           <Route path="matieres" element={<MatieresPage />} />
           <Route path="validations" element={<ValidationsPage />} />
           <Route path="demandes" element={<DemandesPage />} />
+          <Route path="parametres" element={<ParametresAdminPage />} />
           <Route path="profil" element={<AdminProfilePage />} />
         </Route>
       </Routes>

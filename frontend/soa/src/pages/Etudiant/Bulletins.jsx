@@ -1,13 +1,13 @@
 // src/pages/Etudiant/Bulletins.jsx : page « Mes bulletins » (route /etudiant/bulletins)
 // Seules les matières VALIDÉES par l'administration sont publiées, et uniquement les notes de l'étudiant connecté.
 import { useCallback, useEffect, useRef, useState } from "react";
-import Icon from "../../composants/icons";
-import EtudiantLayout from "./EtudiantLayout";
+import Icon from "../../composants/icones";
+import EtudiantLayout from "./MiseEnPageEtudiant";
 import "./Bulletins.css";
 import {
   getReleve, moyenneMatiere, mention, mentionClass,
   fmt, decision, appreciation,
-} from "./utils/etudiantData";
+} from "./utils/donneesEtudiant";
 import { useSoumissions, bulletinsDe, normTexte } from "../Enseignant/utils/soumissions";
 
 const PRINT_MS = 3200;   // durée de l'impression
@@ -119,11 +119,14 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
 
   /* ---------- Matières validées par l'administration, pour CET étudiant ---------- */
   // bulletinsDe ne renvoie que les relevés « validé » et uniquement la ligne de l'étudiant connecté.
+  const { etudiant, semestres } = releve;
   const pubMap = new Map(
-    bulletinsDe(soumissions, displayName).map((b) => [normTexte(b.matiere), b]),
+    [
+      ...bulletinsDe(soumissions, displayName),
+      ...(etudiant?.numero ? bulletinsDe(soumissions, etudiant.numero) : []),
+    ].map((b) => [normTexte(b.matiere), b]),
   );
 
-  const { etudiant, semestres } = releve;
   const sem = semestres.find((s) => s.id === selId);
 
   const lignes = calcLignes(appliquerValidations(sem.matieres, pubMap));

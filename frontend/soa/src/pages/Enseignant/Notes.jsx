@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Notes.css";
 // Chemins relatifs à src/pages/Enseignant/ : à ajuster si Notes.jsx est ailleurs.
-import { consulterProfil, getIdUtilisateur, getRole } from "../../esbClient";
-import { listerEtudiantsParGroupe } from "../../etudiantsClient";
-import { matieresParEnseignant } from "../../matiereClient";
+import { consulterProfil, getIdUtilisateur, getRole } from "../../clientEsb";
+import { listerEtudiantsParGroupe } from "../../clientEtudiants";
+import { matieresParEnseignant } from "../../clientMatiere";
 import {
   creerEvaluation,
   listerEvaluations,
   obtenirNotesParEvaluation,
   saisirNotesEnMasse,
-} from "../../notesClient";
+} from "../../clientNotes";
 
 // label = texte affiché ; value = typeEvaluation du WSDL notes (DS | EXAMEN | TP | ORAL)
 const TYPES = [
