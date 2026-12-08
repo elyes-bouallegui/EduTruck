@@ -1,15 +1,15 @@
 // src/pages/Etudiant/Messagerie.jsx : messagerie étudiant ⇄ enseignants (route /etudiant/messages)
 import { useEffect, useMemo, useRef, useState } from "react";
-import Icon from "../../composants/icons";
-import EtudiantLayout from "./EtudiantLayout";
+import Icon from "../../composants/icones";
+import EtudiantLayout from "./MiseEnPageEtudiant";
 import "./Messagerie.css";
 import {
   chargerConversations, envoyerMessage, marquerLu, recevoirReponseAuto, DEMO_REPONSE_AUTO,
   formatHeure, libelleJour, nonLus, SUGGESTIONS,
-} from "./utils/messagerieData";
+} from "./utils/donneesMessagerie";
 import {
   lireEdits, viderConversation, retirerMessage, modifierMessage, appliquerEdits,
-} from "./utils/messagerieEdits";
+} from "./utils/modificationsMessagerie";
 
 const MAX = 1000;
 const ecranLarge = () => typeof window !== "undefined" && window.matchMedia("(min-width: 901px)").matches;

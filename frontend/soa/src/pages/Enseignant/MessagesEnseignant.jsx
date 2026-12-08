@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useEnseignant } from "./dash/EnseignantData.jsx";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEnseignant } from "./dash/DonneesEnseignant.jsx";
 import "./MessagesEnseignant.css";
 
 const REPONSES_RAPIDES = [
@@ -34,8 +34,15 @@ const EDIT = "M4 20h4l10-10-4-4L4 16v4zM13 7l4 4";
 const SEND = "M4 12l16-8-6 16-3-7-7-1z";
 
 export default function MessagesEnseignant() {
+  const uid = useId().replace(/:/g, "");
+  const confirmTitleId = `mt-confirm-${uid}`;
   const { cls, messages, setMessages } = useEnseignant();
-  const matieres = cls.mats.map((m) => m.nom);
+  const matieres = useMemo(
+    () => (cls?.mats || []).map((m) => m.nom),
+    [cls],
+  );
+  const classStudents = useMemo(() => cls?.students || [], [cls]);
+  const className = cls?.nom || "Classe";
 
   const [selected, setSelected] = useState(null); // nom de l'étudiant
   const [search, setSearch] = useState("");
@@ -43,26 +50,51 @@ export default function MessagesEnseignant() {
   const [matiere, setMatiere] = useState("");
   const [editId, setEditId] = useState(null);
   const [editText, setEditText] = useState("");
-  const [confirmDel, setConfirmDel] = useState(false);
   const threadRef = useRef(null);
+  const confirmDialogRef = useRef(null);
 
-  const keyOf = (nom) => `${cls.nom}|${nom}`;
+  const keyOf = (nom) => `${className}|${nom}`;
 
-  // Changement de classe : on repart de zéro
+  // Light-dismiss fallback for Safari without closedBy
   useEffect(() => {
-    setSelected(null);
-    setSearch("");
-    setDraft("");
-    setEditId(null);
-    setConfirmDel(false);
-  }, [cls.nom]);
+    const dialog = confirmDialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) return undefined;
+
+    const outside = (e) => {
+      const r = dialog.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onDown = (e) => {
+      pressedOutside = outside(e);
+    };
+    const onUp = (e) => {
+      if (pressedOutside && outside(e) && dialog.open) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", onDown);
+    dialog.addEventListener("pointerup", onUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onDown);
+      dialog.removeEventListener("pointerup", onUp);
+    };
+  }, []);
 
   /* ---------- Liste des conversations ---------- */
   const convs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return cls.students
+    return classStudents
       .map((nom) => {
-        const list = messages[`${cls.nom}|${nom}`] || [];
+        const list = messages[`${className}|${nom}`] || [];
         return {
           nom,
           list,
@@ -78,20 +110,20 @@ export default function MessagesEnseignant() {
         if (b.last) return 1;
         return a.nom.localeCompare(b.nom);
       });
-  }, [cls, messages, search]);
+  }, [classStudents, className, messages, search]);
 
+  const activeSelected =
+    selected && classStudents.includes(selected) ? selected : null;
   const totalUnread = convs.reduce((s, c) => s + c.unread, 0);
-  const thread = selected ? messages[keyOf(selected)] || [] : [];
+  const thread = activeSelected ? messages[keyOf(activeSelected)] || [] : [];
 
   // Ouvrir une conversation : marque les messages de l'étudiant comme lus
   const open = (nom) => {
     setSelected(nom);
     setEditId(null);
-    setConfirmDel(false);
     setDraft("");
     const k = keyOf(nom);
     if ((messages[k] || []).some((m) => m.de === "etudiant" && !m.lu)) {
-      // TODO : PATCH /messages/lu
       setMessages((all) => ({
         ...all,
         [k]: all[k].map((m) => (m.de === "etudiant" ? { ...m, lu: true } : m)),
@@ -107,9 +139,8 @@ export default function MessagesEnseignant() {
   /* ---------- Actions ---------- */
   const send = (texte) => {
     const t = (texte ?? draft).trim();
-    if (!t || !selected) return;
-    const k = keyOf(selected);
-    // TODO : POST /messages
+    if (!t || !activeSelected) return;
+    const k = keyOf(activeSelected);
     const msg = {
       id: `m${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
       de: "enseignant",
@@ -124,40 +155,53 @@ export default function MessagesEnseignant() {
 
   const saveEdit = () => {
     const t = editText.trim();
-    if (!t) return;
-    const k = keyOf(selected);
-    // TODO : PUT /messages/:id
+    if (!t || !activeSelected) return;
+    const k = keyOf(activeSelected);
     setMessages((all) => ({
       ...all,
-      [k]: all[k].map((m) => (m.id === editId ? { ...m, texte: t } : m)),
+      [k]: (all[k] || []).map((m) => (m.id === editId ? { ...m, texte: t } : m)),
     }));
     setEditId(null);
   };
 
   const removeMessage = (id) => {
-    const k = keyOf(selected);
-    // TODO : DELETE /messages/:id
-    setMessages((all) => ({ ...all, [k]: all[k].filter((m) => m.id !== id) }));
+    if (!activeSelected) return;
+    const k = keyOf(activeSelected);
+    setMessages((all) => ({
+      ...all,
+      [k]: (all[k] || []).filter((m) => m.id !== id),
+    }));
   };
 
   const removeConversation = () => {
-    const k = keyOf(selected);
-    // TODO : DELETE /messages?conversation=...
+    if (!activeSelected) return;
+    const k = keyOf(activeSelected);
     setMessages((all) => {
       const next = { ...all };
       delete next[k];
       return next;
     });
-    setConfirmDel(false);
+    confirmDialogRef.current?.close();
   };
 
   /* ---------- Rendu ---------- */
+  if (!cls) {
+    return (
+      <section className="work view-enter">
+        <article className="card glass">
+          <h2>Messagerie</h2>
+          <p className="muted">Aucune classe n&apos;est disponible pour le moment.</p>
+        </article>
+      </section>
+    );
+  }
+
   return (
     <section className="mt-layout view-enter">
       {/* ===== Liste des conversations ===== */}
       <aside className="mt-list glass">
         <div className="mt-list-head">
-          <h2>Messagerie · {cls.nom}</h2>
+          <h2>Messagerie · {className}</h2>
           {totalUnread > 0 && <span className="mt-badge">{totalUnread} non lu{totalUnread > 1 ? "s" : ""}</span>}
         </div>
 
@@ -167,10 +211,15 @@ export default function MessagesEnseignant() {
         </label>
 
         <div className="mt-convs">
-          {convs.length === 0 && <p className="mt-none muted">Aucun étudiant ne correspond.</p>}
+          {!cls.groupe && (
+            <p className="mt-none muted">Sélectionnez un groupe en haut pour afficher les étudiants.</p>
+          )}
+          {cls.groupe && convs.length === 0 && (
+            <p className="mt-none muted">Aucun étudiant ne correspond.</p>
+          )}
           {convs.map((c) => (
             <button key={c.nom} type="button"
-                    className={`mt-conv ${selected === c.nom ? "on" : ""} ${c.unread ? "unread" : ""}`}
+                    className={`mt-conv ${activeSelected === c.nom ? "on" : ""} ${c.unread ? "unread" : ""}`}
                     onClick={() => open(c.nom)}>
               <span className="mt-avatar">{initiales(c.nom)}</span>
               <span className="mt-conv-body">
@@ -190,7 +239,7 @@ export default function MessagesEnseignant() {
 
       {/* ===== Fil de discussion ===== */}
       <div className="mt-main glass-strong">
-        {!selected ? (
+        {!activeSelected ? (
           <div className="mt-empty">
             <h2>Vos messages</h2>
             <p className="muted">Choisissez un étudiant dans la liste pour lire ou écrire un message.</p>
@@ -198,13 +247,13 @@ export default function MessagesEnseignant() {
         ) : (
           <>
             <header className="mt-main-head">
-              <span className="mt-avatar">{initiales(selected)}</span>
+              <span className="mt-avatar">{initiales(activeSelected)}</span>
               <div className="mt-main-id">
-                <strong>{selected}</strong>
-                <span className="muted small">{cls.nom}</span>
+                <strong>{activeSelected}</strong>
+                <span className="muted small">{className}</span>
               </div>
               <button type="button" className="mt-trash" aria-label="Supprimer la conversation"
-                      disabled={thread.length === 0} onClick={() => setConfirmDel(true)}>
+                      disabled={thread.length === 0} onClick={() => confirmDialogRef.current?.showModal()}>
                 <Ico d={TRASH} />
               </button>
             </header>
@@ -287,19 +336,29 @@ export default function MessagesEnseignant() {
       </div>
 
       {/* ===== Confirmation de suppression ===== */}
-      {confirmDel && (
-        <div className="mt-modal-bg" role="dialog" aria-modal="true" aria-label="Supprimer la conversation"
-             onMouseDown={(e) => e.target === e.currentTarget && setConfirmDel(false)}>
-          <div className="mt-modal glass-strong">
-            <h3>Supprimer la conversation ?</h3>
-            <p className="muted">Tous les messages échangés avec {selected} seront supprimés.</p>
-            <div className="mt-modal-actions">
-              <button type="button" onClick={() => setConfirmDel(false)}>Annuler</button>
-              <button type="button" className="danger" onClick={removeConversation}>Supprimer</button>
-            </div>
-          </div>
+      <dialog
+        ref={confirmDialogRef}
+        closedby="any"
+        aria-labelledby={confirmTitleId}
+        className="mt-modal glass-strong"
+      >
+        <h3 id={confirmTitleId}>Supprimer la conversation ?</h3>
+        <p className="muted">
+          Tous les messages échangés avec {activeSelected} seront supprimés.
+        </p>
+        <div className="mt-modal-actions">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => confirmDialogRef.current?.close()}
+          >
+            Annuler
+          </button>
+          <button type="button" className="danger" onClick={removeConversation}>
+            Supprimer
+          </button>
         </div>
-      )}
+      </dialog>
     </section>
   );
 }

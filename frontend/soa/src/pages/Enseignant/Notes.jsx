@@ -1,19 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Notes.css";
 // Chemins relatifs à src/pages/Enseignant/ : à ajuster si Notes.jsx est ailleurs.
-import {
-  consulterProfil,
-  getIdUtilisateur,
-  getRole,
-  listerEtudiantsClasse,
-} from "../../esbClient";
-import { matieresParEnseignant } from "../../matiereClient";
+import { consulterProfil, getIdUtilisateur, getRole } from "../../clientEsb";
+import { listerEtudiantsParGroupe } from "../../clientEtudiants";
+import { matieresParEnseignant } from "../../clientMatiere";
 import {
   creerEvaluation,
   listerEvaluations,
   obtenirNotesParEvaluation,
   saisirNotesEnMasse,
-} from "../../notesClient";
+} from "../../clientNotes";
 
 // label = texte affiché ; value = typeEvaluation du WSDL notes (DS | EXAMEN | TP | ORAL)
 const TYPES = [
@@ -52,12 +48,10 @@ const MID = "#8DB9F0"; // moyen  : 10 à 14,9
 const LOW = "#F08F6B"; // faible : moins de 10
 
 /* ---------- Utilitaires ---------- */
-const nomComplet = (e) =>
-  `${e.prenom} ${e.nom}`.trim() || e.nomUtilisateur || `Étudiant ${e.id}`;
-const initiales = (nom) => {
-  const [a = "", b = ""] = nom.split(" ");
-  return (a[0] || "") + (b[0] || "");
-};
+// Le service étudiants ne renvoie que des données académiques (l'identité reste dans
+// l'Authentication Service) : un étudiant est identifié par son numéro étudiant.
+const nomComplet = (e) => e.numeroEtudiant || `#${e.id}`;
+const initiales = (nom) => String(nom).slice(0, 2).toUpperCase();
 const fmt = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",");
 const catOf = (v) => {
   if (v >= 15) return { label: "Élevé", color: HIGH };
@@ -89,6 +83,37 @@ const Svg = ({
   </svg>
 );
 
+/* ---------- Groupe de la classe (saisi par l'enseignant, appliqué à la validation) ---------- */
+// À monter avec key={nom de la classe} pour réinitialiser la saisie au changement de classe.
+function GroupeField({ value, onCommit }) {
+  const [draft, setDraft] = useState(value);
+  const commit = () => {
+    const v = draft.trim();
+    setDraft(v);
+    if (v !== value) onCommit(v);
+  };
+  return (
+    <label className="field narrow">
+      Groupe
+      <input
+        type="text"
+        value={draft}
+        maxLength={10}
+        autoComplete="off"
+        placeholder="Groupe"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+          }
+        }}
+      />
+    </label>
+  );
+}
+
 /* ---------- Application ---------- */
 export default function Notes({ onLogout }) {
   const [boot, setBoot] = useState({ status: "loading", error: "" });
@@ -96,7 +121,9 @@ export default function Notes({ onLogout }) {
   const [ci, setCi] = useState(0);
   const [mi, setMi] = useState(0);
   const [type, setType] = useState(TYPES[0].value);
-  const [students, setStudents] = useState({
+  const [groupes, setGroupes] = useState({}); // { [nomClasse]: groupe saisi par l'enseignant }
+  const [studentsState, setStudents] = useState({
+    key: "",
     status: "idle",
     list: [],
     error: "",
@@ -148,7 +175,15 @@ export default function Notes({ onLogout }) {
     const map = new Map();
     for (const m of matieres) {
       const nom = classeDeMatiere(m);
-      if (!map.has(nom)) map.set(nom, { nom, mats: [] });
+      if (!map.has(nom)) {
+        map.set(nom, {
+          nom,
+          niveau: m.niveau || "",
+          filiere: m.filiere || "",
+          specialite: m.specialite || "",
+          mats: [],
+        });
+      }
       map
         .get(nom)
         .mats.push({ id: m.id, nom: m.nom_matiere, coef: m.coefficient });
@@ -162,27 +197,51 @@ export default function Notes({ onLogout }) {
   const mat = cls?.mats[miSafe];
   const classeNom = cls?.nom;
   const matId = mat?.id;
+  const niveau = cls?.niveau;
+  const filiere = cls?.filiere;
+  const specialite = cls?.specialite;
+  const groupe = (classeNom && groupes[classeNom]) || "";
   const typeLabel = TYPES.find((t) => t.value === type)?.label ?? type;
 
-  /* ---- 2. Étudiants de la classe (authentication-service) ---- */
+  /* ---- 2. Étudiants du groupe (etudiants-service : actifs et APPROUVES) ---- */
+  const studentsKey = `${classeNom}|${groupe}`;
   useEffect(() => {
-    if (!classeNom) return;
+    if (!classeNom || !groupe) return;
     let off = false;
-    setStudents({ status: "loading", list: [], error: "" });
-    listerEtudiantsClasse(classeNom)
+    setStudents({ key: studentsKey, status: "loading", list: [], error: "" });
+    listerEtudiantsParGroupe({ niveau, filiere, specialite, groupe })
       .then((list) => {
         if (off) return;
         list.sort((a, b) => nomComplet(a).localeCompare(nomComplet(b)));
-        setStudents({ status: "ready", list, error: "" });
+        setStudents({ key: studentsKey, status: "ready", list, error: "" });
       })
       .catch(
         (e) =>
-          !off && setStudents({ status: "error", list: [], error: e.message }),
+          !off &&
+          setStudents({
+            key: studentsKey,
+            status: "error",
+            list: [],
+            error: e.message,
+          }),
       );
     return () => {
       off = true;
     };
-  }, [classeNom, reloadKey]);
+  }, [classeNom, niveau, filiere, specialite, groupe, studentsKey, reloadKey]);
+
+  // Résultat valable uniquement pour la classe + le groupe actuellement sélectionnés
+  const students =
+    studentsState.key === studentsKey
+      ? studentsState
+      : { status: groupe ? "loading" : "idle", list: [], error: "" };
+
+  const chooseGroupe = (g) => {
+    if (!classeNom) return;
+    setGroupes((prev) => ({ ...prev, [classeNom]: g.trim() }));
+    setSaved(false);
+    setQ("");
+  };
 
   /* ---- 3. Évaluation (classe + matière + type) et ses notes (notes-service) ---- */
   useEffect(() => {
@@ -196,7 +255,10 @@ export default function Notes({ onLogout }) {
       try {
         const l = await listerEvaluations({
           matiereId: matId,
-          classe: classeNom,
+          niveau,
+          filiere,
+          specialite,
+          groupe,
           typeEvaluation: type,
         });
         const evaluation = l.evaluations[0] || null; // la plus récente
@@ -224,7 +286,7 @@ export default function Notes({ onLogout }) {
     return () => {
       off = true;
     };
-  }, [classeNom, matId, type, reloadKey]);
+  }, [classeNom, matId, niveau, filiere, specialite, groupe, type, reloadKey]);
 
   const bareme = Number(sheet.evaluation?.bareme) || DEFAULT_BAREME;
 
@@ -285,6 +347,7 @@ export default function Notes({ onLogout }) {
   const loadError = students.error || sheet.error;
   let status = "ready";
   if (students.status === "error" || sheet.status === "error") status = "error";
+  else if (!groupe) status = "no-groupe";
   else if (students.status !== "ready" || sheet.status !== "ready")
     status = "loading";
   else if (total === 0) status = "no-students";
@@ -312,7 +375,11 @@ export default function Notes({ onLogout }) {
           typeEvaluation: type,
           bareme: DEFAULT_BAREME,
           coefficient: mat.coef > 0 ? mat.coef : 1,
-          classe: cls.nom,
+          niveau,
+          filiere,
+          specialite,
+          groupe,
+          dateEvaluation: isoDate(now),
           dateEvaluation: isoDate(now),
           semestre: semestreDe(now),
           anneeUniversitaire: anneeUniversitaire(now),
@@ -502,6 +569,7 @@ export default function Notes({ onLogout }) {
                 ))}
               </select>
             </label>
+            <GroupeField key={cls.nom} value={groupe} onCommit={chooseGroupe} />
             <label className="field narrow">
               Type de note
               <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -552,7 +620,7 @@ export default function Notes({ onLogout }) {
               </span>
               <span className="stat">
                 <b>{students.status === "ready" ? total : "—"}</b>
-                <small>étudiants de la classe</small>
+                <small>étudiants du groupe</small>
               </span>
               <span className="stat">
                 <b>
@@ -616,7 +684,7 @@ export default function Notes({ onLogout }) {
               <input
                 type="search"
                 aria-label="Trouver un étudiant"
-                placeholder="Trouver un étudiant par son nom"
+                placeholder="Trouver un étudiant par son numéro"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -635,9 +703,16 @@ export default function Notes({ onLogout }) {
                 </button>
               </div>
             )}
+            {status === "no-groupe" && (
+              <p className="muted empty">
+                Saisissez le groupe de la classe « {cls.nom} » pour afficher ses
+                étudiants.
+              </p>
+            )}
             {status === "no-students" && (
               <p className="muted empty">
-                Aucun étudiant trouvé pour la classe « {cls.nom} ».
+                Aucun étudiant actif et approuvé dans le groupe « {groupe} » de
+                la classe « {cls.nom} ».
               </p>
             )}
 
@@ -647,9 +722,7 @@ export default function Notes({ onLogout }) {
                   <span className="avatar">{r.init}</span>
                   <div className="who">
                     <span className="name">{r.nom}</span>
-                    <span className="muted small">
-                      N° {String(r.i + 1).padStart(2, "0")}
-                    </span>
+                    <span className="muted small">Groupe {groupe}</span>
                   </div>
                   <div className="grade">
                     <div className="grade-line">

@@ -1,0 +1,1010 @@
+/* Admin workspace semantic color tokens, dark-mode adaptation, and density support. */
+
+.adm-shell-wrap {
+  --adm-ink-light: #101044;
+  --adm-ink-dark: #eef1ff;
+  --adm-label-light: #505582;
+  --adm-label-dark: #c7cdf2;
+  --adm-mute-light: #5c6392;
+  --adm-mute-dark: #a6add8;
+  --adm-card-light: rgba(255, 255, 255, 0.94);
+  --adm-card-dark: rgba(23, 26, 54, 0.94);
+  --adm-card-solid-light: #ffffff;
+  --adm-card-solid-dark: #171a36;
+  --adm-card-border-light: rgba(255, 255, 255, 0.85);
+  --adm-card-border-dark: #2e3462;
+  --adm-card-shadow-light: 0 12px 28px rgba(56, 54, 130, 0.12);
+  --adm-card-shadow-dark: 0 18px 42px rgba(0, 0, 0, 0.42);
+  --adm-popover-shadow-light: 0 20px 45px rgba(30, 30, 80, 0.2);
+  --adm-popover-shadow-dark: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --adm-surface-soft-light: #f4f5ff;
+  --adm-surface-soft-dark: #1e2245;
+  --adm-surface-hover-light: #e4e7ff;
+  --adm-surface-hover-dark: #292f5e;
+  --adm-row-hover-light: #f8f8ff;
+  --adm-row-hover-dark: #1e2248;
+  --adm-input-bg-light: #f9faff;
+  --adm-input-bg-dark: #10132a;
+  --adm-input-border-light: #c4cafa;
+  --adm-input-border-dark: #4a5394;
+  --adm-input-icon-light: #7379a6;
+  --adm-input-icon-dark: #9ea6dc;
+  --adm-placeholder-light: #9aa0c7;
+  --adm-placeholder-dark: #858dc2;
+  --adm-border-light: #dfe2f7;
+  --adm-border-dark: #2e3462;
+  --adm-border-subtle-light: #eceeff;
+  --adm-border-subtle-dark: #282e58;
+  --adm-thead-bg-light: #f5f6ff;
+  --adm-thead-bg-dark: #1d2144;
+  --adm-thead-ink-light: #505582;
+  --adm-thead-ink-dark: #c7cdf2;
+  --adm-accent-light: #343c91;
+  --adm-accent-dark: #9ba4ff;
+  --adm-btn-ghost-bg-light: #eef0ff;
+  --adm-btn-ghost-bg-dark: #232852;
+  --adm-btn-ghost-hover-light: #e0e4ff;
+  --adm-btn-ghost-hover-dark: #2f356a;
+  --adm-badge-indigo-bg-light: #e9eaff;
+  --adm-badge-indigo-bg-dark: #262d5e;
+  --adm-badge-indigo-ink-light: #5158c5;
+  --adm-badge-indigo-ink-dark: #c2c8ff;
+  --adm-orange: #ff941b;
+  --adm-orange-soft: #ffab4a;
+  --adm-orange-soft-bg-light: #fff0dc;
+  --adm-orange-soft-bg-dark: rgba(255, 148, 27, 0.16);
+  --adm-orange-card-bg-light: #fff9ef;
+  --adm-orange-card-bg-dark: rgba(255, 148, 27, 0.1);
+  --adm-orange-text-light: #a84f00;
+  --adm-orange-text-dark: #ffd399;
+  --adm-ok-bg-light: #e2f8e8;
+  --adm-ok-bg-dark: rgba(34, 197, 94, 0.18);
+  --adm-ok-ink-light: #1e9e4a;
+  --adm-ok-ink-dark: #86efac;
+  --adm-warn-bg-light: #fff0b3;
+  --adm-warn-bg-dark: rgba(250, 204, 21, 0.18);
+  --adm-warn-ink-light: #7a5a00;
+  --adm-warn-ink-dark: #fde68a;
+  --adm-danger-bg-light: #ffe2ec;
+  --adm-danger-bg-dark: rgba(236, 71, 96, 0.22);
+  --adm-danger-ink-light: #d1345b;
+  --adm-danger-ink-dark: #ffb3c4;
+  --adm-hdr-glass-light: rgba(255, 255, 255, 0.85);
+  --adm-hdr-glass-dark: rgba(24, 27, 56, 0.92);
+  --adm-hdr-border-light: rgba(255, 255, 255, 0.95);
+  --adm-hdr-border-dark: #2f3564;
+  --adm-hdr-shadow-light: 0 8px 24px rgba(56, 54, 130, 0.08);
+  --adm-hdr-shadow-dark: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --adm-hdr-hover-light: rgba(238, 240, 255, 0.85);
+  --adm-hdr-hover-dark: rgba(58, 65, 118, 0.65);
+  --adm-modal-backdrop-light: rgba(16, 16, 68, 0.45);
+  --adm-modal-backdrop-dark: rgba(6, 8, 22, 0.72);
+
+  --adm-ink: var(--adm-ink-light);
+  --adm-label: var(--adm-label-light);
+  --adm-mute: var(--adm-mute-light);
+  --adm-card: var(--adm-card-light);
+  --adm-card-solid: var(--adm-card-solid-light);
+  --adm-card-border: var(--adm-card-border-light);
+  --adm-card-shadow: var(--adm-card-shadow-light);
+  --adm-popover-shadow: var(--adm-popover-shadow-light);
+  --adm-surface-soft: var(--adm-surface-soft-light);
+  --adm-surface-hover: var(--adm-surface-hover-light);
+  --adm-row-hover: var(--adm-row-hover-light);
+  --adm-input-bg: var(--adm-input-bg-light);
+  --adm-input-border: var(--adm-input-border-light);
+  --adm-input-icon: var(--adm-input-icon-light);
+  --adm-placeholder: var(--adm-placeholder-light);
+  --adm-border: var(--adm-border-light);
+  --adm-border-subtle: var(--adm-border-subtle-light);
+  --adm-thead-bg: var(--adm-thead-bg-light);
+  --adm-thead-ink: var(--adm-thead-ink-light);
+  --adm-accent: var(--adm-accent-light);
+  --adm-btn-ghost-bg: var(--adm-btn-ghost-bg-light);
+  --adm-btn-ghost-hover: var(--adm-btn-ghost-hover-light);
+  --adm-badge-indigo-bg: var(--adm-badge-indigo-bg-light);
+  --adm-badge-indigo-ink: var(--adm-badge-indigo-ink-light);
+  --adm-orange-soft-bg: var(--adm-orange-soft-bg-light);
+  --adm-orange-card-bg: var(--adm-orange-card-bg-light);
+  --adm-orange-text: var(--adm-orange-text-light);
+  --adm-ok-bg: var(--adm-ok-bg-light);
+  --adm-ok-ink: var(--adm-ok-ink-light);
+  --adm-warn-bg: var(--adm-warn-bg-light);
+  --adm-warn-ink: var(--adm-warn-ink-light);
+  --adm-danger-bg: var(--adm-danger-bg-light);
+  --adm-danger-ink: var(--adm-danger-ink-light);
+  --adm-hdr-glass: var(--adm-hdr-glass-light);
+  --adm-hdr-border: var(--adm-hdr-border-light);
+  --adm-hdr-shadow: var(--adm-hdr-shadow-light);
+  --adm-hdr-hover: var(--adm-hdr-hover-light);
+  --adm-modal-backdrop: var(--adm-modal-backdrop-light);
+
+  accent-color: var(--adm-accent);
+  color-scheme: light dark;
+  min-height: 100vh;
+}
+
+@media (prefers-color-scheme: dark) {
+  .adm-shell-wrap {
+    --adm-ink: var(--adm-ink-dark);
+    --adm-label: var(--adm-label-dark);
+    --adm-mute: var(--adm-mute-dark);
+    --adm-card: var(--adm-card-dark);
+    --adm-card-solid: var(--adm-card-solid-dark);
+    --adm-card-border: var(--adm-card-border-dark);
+    --adm-card-shadow: var(--adm-card-shadow-dark);
+    --adm-popover-shadow: var(--adm-popover-shadow-dark);
+    --adm-surface-soft: var(--adm-surface-soft-dark);
+    --adm-surface-hover: var(--adm-surface-hover-dark);
+    --adm-row-hover: var(--adm-row-hover-dark);
+    --adm-input-bg: var(--adm-input-bg-dark);
+    --adm-input-border: var(--adm-input-border-dark);
+    --adm-input-icon: var(--adm-input-icon-dark);
+    --adm-placeholder: var(--adm-placeholder-dark);
+    --adm-border: var(--adm-border-dark);
+    --adm-border-subtle: var(--adm-border-subtle-dark);
+    --adm-thead-bg: var(--adm-thead-bg-dark);
+    --adm-thead-ink: var(--adm-thead-ink-dark);
+    --adm-accent: var(--adm-accent-dark);
+    --adm-btn-ghost-bg: var(--adm-btn-ghost-bg-dark);
+    --adm-btn-ghost-hover: var(--adm-btn-ghost-hover-dark);
+    --adm-badge-indigo-bg: var(--adm-badge-indigo-bg-dark);
+    --adm-badge-indigo-ink: var(--adm-badge-indigo-ink-dark);
+    --adm-orange-soft-bg: var(--adm-orange-soft-bg-dark);
+    --adm-orange-card-bg: var(--adm-orange-card-bg-dark);
+    --adm-orange-text: var(--adm-orange-text-dark);
+    --adm-ok-bg: var(--adm-ok-bg-dark);
+    --adm-ok-ink: var(--adm-ok-ink-dark);
+    --adm-warn-bg: var(--adm-warn-bg-dark);
+    --adm-warn-ink: var(--adm-warn-ink-dark);
+    --adm-danger-bg: var(--adm-danger-bg-dark);
+    --adm-danger-ink: var(--adm-danger-ink-dark);
+    --adm-hdr-glass: var(--adm-hdr-glass-dark);
+    --adm-hdr-border: var(--adm-hdr-border-dark);
+    --adm-hdr-shadow: var(--adm-hdr-shadow-dark);
+    --adm-hdr-hover: var(--adm-hdr-hover-dark);
+    --adm-modal-backdrop: var(--adm-modal-backdrop-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  .adm-shell-wrap {
+    --adm-ink: light-dark(var(--adm-ink-light), var(--adm-ink-dark));
+    --adm-label: light-dark(var(--adm-label-light), var(--adm-label-dark));
+    --adm-mute: light-dark(var(--adm-mute-light), var(--adm-mute-dark));
+    --adm-card: light-dark(var(--adm-card-light), var(--adm-card-dark));
+    --adm-card-solid: light-dark(
+      var(--adm-card-solid-light),
+      var(--adm-card-solid-dark)
+    );
+    --adm-card-border: light-dark(
+      var(--adm-card-border-light),
+      var(--adm-card-border-dark)
+    );
+    --adm-surface-soft: light-dark(
+      var(--adm-surface-soft-light),
+      var(--adm-surface-soft-dark)
+    );
+    --adm-surface-hover: light-dark(
+      var(--adm-surface-hover-light),
+      var(--adm-surface-hover-dark)
+    );
+    --adm-row-hover: light-dark(
+      var(--adm-row-hover-light),
+      var(--adm-row-hover-dark)
+    );
+    --adm-input-bg: light-dark(
+      var(--adm-input-bg-light),
+      var(--adm-input-bg-dark)
+    );
+    --adm-input-border: light-dark(
+      var(--adm-input-border-light),
+      var(--adm-input-border-dark)
+    );
+    --adm-input-icon: light-dark(
+      var(--adm-input-icon-light),
+      var(--adm-input-icon-dark)
+    );
+    --adm-placeholder: light-dark(
+      var(--adm-placeholder-light),
+      var(--adm-placeholder-dark)
+    );
+    --adm-border: light-dark(var(--adm-border-light), var(--adm-border-dark));
+    --adm-border-subtle: light-dark(
+      var(--adm-border-subtle-light),
+      var(--adm-border-subtle-dark)
+    );
+    --adm-thead-bg: light-dark(
+      var(--adm-thead-bg-light),
+      var(--adm-thead-bg-dark)
+    );
+    --adm-thead-ink: light-dark(
+      var(--adm-thead-ink-light),
+      var(--adm-thead-ink-dark)
+    );
+    --adm-accent: light-dark(var(--adm-accent-light), var(--adm-accent-dark));
+    --adm-btn-ghost-bg: light-dark(
+      var(--adm-btn-ghost-bg-light),
+      var(--adm-btn-ghost-bg-dark)
+    );
+    --adm-btn-ghost-hover: light-dark(
+      var(--adm-btn-ghost-hover-light),
+      var(--adm-btn-ghost-hover-dark)
+    );
+    --adm-badge-indigo-bg: light-dark(
+      var(--adm-badge-indigo-bg-light),
+      var(--adm-badge-indigo-bg-dark)
+    );
+    --adm-badge-indigo-ink: light-dark(
+      var(--adm-badge-indigo-ink-light),
+      var(--adm-badge-indigo-ink-dark)
+    );
+    --adm-orange-soft-bg: light-dark(
+      var(--adm-orange-soft-bg-light),
+      var(--adm-orange-soft-bg-dark)
+    );
+    --adm-orange-card-bg: light-dark(
+      var(--adm-orange-card-bg-light),
+      var(--adm-orange-card-bg-dark)
+    );
+    --adm-orange-text: light-dark(
+      var(--adm-orange-text-light),
+      var(--adm-orange-text-dark)
+    );
+    --adm-ok-bg: light-dark(var(--adm-ok-bg-light), var(--adm-ok-bg-dark));
+    --adm-ok-ink: light-dark(var(--adm-ok-ink-light), var(--adm-ok-ink-dark));
+    --adm-warn-bg: light-dark(
+      var(--adm-warn-bg-light),
+      var(--adm-warn-bg-dark)
+    );
+    --adm-warn-ink: light-dark(
+      var(--adm-warn-ink-light),
+      var(--adm-warn-ink-dark)
+    );
+    --adm-danger-bg: light-dark(
+      var(--adm-danger-bg-light),
+      var(--adm-danger-bg-dark)
+    );
+    --adm-danger-ink: light-dark(
+      var(--adm-danger-ink-light),
+      var(--adm-danger-ink-dark)
+    );
+    --adm-hdr-glass: light-dark(
+      var(--adm-hdr-glass-light),
+      var(--adm-hdr-glass-dark)
+    );
+    --adm-hdr-border: light-dark(
+      var(--adm-hdr-border-light),
+      var(--adm-hdr-border-dark)
+    );
+    --adm-hdr-hover: light-dark(
+      var(--adm-hdr-hover-light),
+      var(--adm-hdr-hover-dark)
+    );
+    --adm-modal-backdrop: light-dark(
+      var(--adm-modal-backdrop-light),
+      var(--adm-modal-backdrop-dark)
+    );
+  }
+}
+
+/* Override per theme preference explicitly set on <meta name="color-scheme"> */
+:root:has(> head > meta[name="color-scheme"][content="light"]) .adm-shell-wrap {
+  color-scheme: light;
+  --adm-ink: var(--adm-ink-light);
+  --adm-label: var(--adm-label-light);
+  --adm-mute: var(--adm-mute-light);
+  --adm-card: var(--adm-card-light);
+  --adm-card-solid: var(--adm-card-solid-light);
+  --adm-card-border: var(--adm-card-border-light);
+  --adm-card-shadow: var(--adm-card-shadow-light);
+  --adm-popover-shadow: var(--adm-popover-shadow-light);
+  --adm-surface-soft: var(--adm-surface-soft-light);
+  --adm-surface-hover: var(--adm-surface-hover-light);
+  --adm-row-hover: var(--adm-row-hover-light);
+  --adm-input-bg: var(--adm-input-bg-light);
+  --adm-input-border: var(--adm-input-border-light);
+  --adm-input-icon: var(--adm-input-icon-light);
+  --adm-placeholder: var(--adm-placeholder-light);
+  --adm-border: var(--adm-border-light);
+  --adm-border-subtle: var(--adm-border-subtle-light);
+  --adm-thead-bg: var(--adm-thead-bg-light);
+  --adm-thead-ink: var(--adm-thead-ink-light);
+  --adm-accent: var(--adm-accent-light);
+  --adm-btn-ghost-bg: var(--adm-btn-ghost-bg-light);
+  --adm-btn-ghost-hover: var(--adm-btn-ghost-hover-light);
+  --adm-badge-indigo-bg: var(--adm-badge-indigo-bg-light);
+  --adm-badge-indigo-ink: var(--adm-badge-indigo-ink-light);
+  --adm-orange-soft-bg: var(--adm-orange-soft-bg-light);
+  --adm-orange-card-bg: var(--adm-orange-card-bg-light);
+  --adm-orange-text: var(--adm-orange-text-light);
+  --adm-ok-bg: var(--adm-ok-bg-light);
+  --adm-ok-ink: var(--adm-ok-ink-light);
+  --adm-warn-bg: var(--adm-warn-bg-light);
+  --adm-warn-ink: var(--adm-warn-ink-light);
+  --adm-danger-bg: var(--adm-danger-bg-light);
+  --adm-danger-ink: var(--adm-danger-ink-light);
+  --adm-hdr-glass: var(--adm-hdr-glass-light);
+  --adm-hdr-border: var(--adm-hdr-border-light);
+  --adm-hdr-shadow: var(--adm-hdr-shadow-light);
+  --adm-hdr-hover: var(--adm-hdr-hover-light);
+  --adm-modal-backdrop: var(--adm-modal-backdrop-light);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .adm-shell-wrap {
+  color-scheme: dark;
+  --adm-ink: var(--adm-ink-dark);
+  --adm-label: var(--adm-label-dark);
+  --adm-mute: var(--adm-mute-dark);
+  --adm-card: var(--adm-card-dark);
+  --adm-card-solid: var(--adm-card-solid-dark);
+  --adm-card-border: var(--adm-card-border-dark);
+  --adm-card-shadow: var(--adm-card-shadow-dark);
+  --adm-popover-shadow: var(--adm-popover-shadow-dark);
+  --adm-surface-soft: var(--adm-surface-soft-dark);
+  --adm-surface-hover: var(--adm-surface-hover-dark);
+  --adm-row-hover: var(--adm-row-hover-dark);
+  --adm-input-bg: var(--adm-input-bg-dark);
+  --adm-input-border: var(--adm-input-border-dark);
+  --adm-input-icon: var(--adm-input-icon-dark);
+  --adm-placeholder: var(--adm-placeholder-dark);
+  --adm-border: var(--adm-border-dark);
+  --adm-border-subtle: var(--adm-border-subtle-dark);
+  --adm-thead-bg: var(--adm-thead-bg-dark);
+  --adm-thead-ink: var(--adm-thead-ink-dark);
+  --adm-accent: var(--adm-accent-dark);
+  --adm-btn-ghost-bg: var(--adm-btn-ghost-bg-dark);
+  --adm-btn-ghost-hover: var(--adm-btn-ghost-hover-dark);
+  --adm-badge-indigo-bg: var(--adm-badge-indigo-bg-dark);
+  --adm-badge-indigo-ink: var(--adm-badge-indigo-ink-dark);
+  --adm-orange-soft-bg: var(--adm-orange-soft-bg-dark);
+  --adm-orange-card-bg: var(--adm-orange-card-bg-dark);
+  --adm-orange-text: var(--adm-orange-text-dark);
+  --adm-ok-bg: var(--adm-ok-bg-dark);
+  --adm-ok-ink: var(--adm-ok-ink-dark);
+  --adm-warn-bg: var(--adm-warn-bg-dark);
+  --adm-warn-ink: var(--adm-warn-ink-dark);
+  --adm-danger-bg: var(--adm-danger-bg-dark);
+  --adm-danger-ink: var(--adm-danger-ink-dark);
+  --adm-hdr-glass: var(--adm-hdr-glass-dark);
+  --adm-hdr-border: var(--adm-hdr-border-dark);
+  --adm-hdr-shadow: var(--adm-hdr-shadow-dark);
+  --adm-hdr-hover: var(--adm-hdr-hover-dark);
+  --adm-modal-backdrop: var(--adm-modal-backdrop-dark);
+}
+
+/* Compact workspace density toggle */
+.adm-shell-wrap[data-adm-density="compact"] .adm-card,
+.adm-shell-wrap[data-adm-density="compact"] .mat-card,
+.adm-shell-wrap[data-adm-density="compact"] .asf-card,
+.adm-shell-wrap[data-adm-density="compact"] .atf-card,
+.adm-shell-wrap[data-adm-density="compact"] .tp-card,
+.adm-shell-wrap[data-adm-density="compact"] .dem-card,
+.adm-shell-wrap[data-adm-density="compact"] .val-card,
+.adm-shell-wrap[data-adm-density="compact"] .adm-dash-card,
+.adm-shell-wrap[data-adm-density="compact"] .adm-set-card {
+  padding: 16px 18px;
+}
+
+.adm-shell-wrap[data-adm-density="compact"] .dem-table th,
+.adm-shell-wrap[data-adm-density="compact"] .dem-table td,
+.adm-shell-wrap[data-adm-density="compact"] .etu-table th,
+.adm-shell-wrap[data-adm-density="compact"] .etu-table td,
+.adm-shell-wrap[data-adm-density="compact"] .adm-dash-table th,
+.adm-shell-wrap[data-adm-density="compact"] .adm-dash-table td {
+  padding-block: 8px;
+}
+
+/* Dark canvas backdrop across Admin pages */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"]))
+    .adm-shell-wrap
+    :is(.adm, .mat, .dem-page, .val-page, .prf-page.has-header) {
+    background:
+      radial-gradient(circle at 92% 8%, rgba(124, 134, 240, 0.18), transparent 36%),
+      radial-gradient(circle at 10% 90%, rgba(255, 148, 27, 0.1), transparent 38%),
+      linear-gradient(155deg, #0c0e21 0%, #141735 52%, #1b1736 100%);
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"])
+  .adm-shell-wrap
+  :is(.adm, .mat, .dem-page, .val-page, .prf-page.has-header) {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(124, 134, 240, 0.18), transparent 36%),
+    radial-gradient(circle at 10% 90%, rgba(255, 148, 27, 0.1), transparent 38%),
+    linear-gradient(155deg, #0c0e21 0%, #141735 52%, #1b1736 100%);
+}
+
+/* ---------- Adaptive light/dark surfaces for Admin components ---------- */
+
+.adm-shell-wrap :is(.adm, .mat, .dem-page, .val-page, .prf-page.has-header) {
+  --ink: var(--adm-ink);
+  --mute: var(--adm-mute);
+  --muted: var(--adm-mute);
+  --card: var(--adm-card);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.adm-hdr, .adm-hdr-logo, .prf-trigger-name) {
+  --hdr-ink: var(--adm-ink);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.adm-hdr.is-wide .adm-hdr-menu, .adm-hdr-menu, .adm-hdr-menu-btn, .adm-hdr-right .nb-bell) {
+  background: var(--adm-hdr-glass);
+  border-color: var(--adm-hdr-border);
+  color: var(--adm-ink);
+  box-shadow: var(--adm-hdr-shadow);
+}
+
+.adm-shell-wrap :is(.adm-hdr-link:hover, .adm-hdr.is-wide .adm-hdr-link:hover) {
+  background: var(--adm-hdr-hover);
+}
+
+.adm-shell-wrap
+  :is(
+    .adm-card,
+    .mat-card,
+    .mat-subjects-card,
+    .mat-context,
+    .mat .mat-context,
+    .asf-card,
+    .atf-card,
+    .tp-card,
+    .dem-card,
+    .val-card,
+    .prf-page.has-header .prf-card
+  ) {
+  background: var(--adm-card);
+  border-color: var(--adm-card-border);
+  color: var(--adm-ink);
+  box-shadow: var(--adm-card-shadow);
+}
+
+/* Form controls, wrappers (.fld-in, search boxes), labels, and placeholders */
+.adm-shell-wrap
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ) {
+  background: var(--adm-input-bg);
+  border-color: var(--adm-input-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap
+  :is(
+    .mat-f input,
+    .mat-f select,
+    .asf-field input,
+    .asf-field select,
+    .atf-field select,
+    .etu-pwd-wrap input,
+    .dem-modal textarea,
+    .val-modal textarea,
+    .dem-search,
+    .etu-search-input,
+    .etu-filter-select,
+    .etu-select
+  ) {
+  background: var(--adm-input-bg);
+  border-color: var(--adm-input-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap
+  :is(
+    .mat-f input,
+    .mat-f select,
+    .asf-field input,
+    .asf-field select,
+    .atf-field select,
+    .etu-pwd-wrap input,
+    .dem-modal textarea,
+    .val-modal textarea,
+    .dem-search
+  ):focus {
+  border-color: var(--adm-orange);
+  box-shadow: 0 0 0 3px rgba(255, 171, 74, 0.22);
+}
+
+.adm-shell-wrap :is(.adm .fld-in, .fld-in, .adm-search, .mat-search, .adm-spec) {
+  background: var(--adm-input-bg);
+  border-color: var(--adm-input-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.fld-in, .adm-search, .mat-search) input {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.adm, .fld-in) #email:valid {
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.adm .fld-in, .fld-in, .adm-search, .mat-search) svg {
+  stroke: var(--adm-input-icon);
+  color: var(--adm-input-icon);
+}
+
+.adm-shell-wrap :is(.adm .fld-in, .fld-in, .adm-search, .mat-search):focus-within {
+  border-color: var(--adm-orange);
+  box-shadow: 0 0 0 3px rgba(255, 171, 74, 0.22);
+}
+
+.adm-shell-wrap :is(.adm .fld-in, .fld-in, .adm-search, .mat-search):focus-within svg {
+  stroke: var(--adm-orange);
+  color: var(--adm-orange);
+}
+
+.adm-shell-wrap :is(.adm .fld-in.bad, .fld-in.bad) {
+  border-color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap .fld-in button {
+  color: var(--adm-accent);
+}
+
+.adm-shell-wrap .etu-pwd-toggle {
+  background: var(--adm-surface-soft);
+  border-color: var(--adm-input-border);
+  color: var(--adm-accent);
+}
+
+.adm-shell-wrap :is(input, textarea)::placeholder {
+  color: var(--adm-placeholder);
+}
+
+.adm-shell-wrap
+  :is(
+    .adm .fld label,
+    .fld label,
+    .mat-f span,
+    .mat-ctx-label,
+    .mat .mat-ctx-label,
+    .asf-field > span,
+    .atf-field > span,
+    .etu-field label,
+    .tp-pop-label
+  ) {
+  color: var(--adm-label);
+}
+
+.adm-shell-wrap
+  :is(
+    .adm-title,
+    .adm-card h2,
+    .mat-title,
+    .mat h2,
+    .asf-head h2,
+    .atf-head h2,
+    .tp-title,
+    .tp-info b,
+    .tp-pop-head b,
+    .tp-pop-row,
+    .mat-name b,
+    .mat-teacher b,
+    .mat-coef b,
+    .mat-ctx-sum b,
+    .mat .mat-ctx-sum b,
+    .asf-hint b,
+    .atf-hint b,
+    .mat-hint b,
+    .mat-modal-head h3,
+    .mat-modal-text b,
+    .adm-spec summary,
+    .adm-spec-group > b,
+    .adm-reveal,
+    .adm-table tbody th b,
+    .etu-locked-title,
+    .etu-dialog h1,
+    .prf-page.has-header .prf-card :is(h1, dd)
+  ) {
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap
+  :is(
+    .adm-sub,
+    .adm-card-sub,
+    .adm-hint,
+    .adm-spec summary small,
+    .adm-spec-hint,
+    .adm-check,
+    .adm-mail,
+    .adm .fld label small,
+    .fld label small,
+    .mat-sub,
+    .mat h2 small,
+    .mat-name small,
+    .mat-teacher small,
+    .mat-coef small,
+    .mat-pager em,
+    .mat-ctx-sum,
+    .mat .mat-ctx-sum,
+    .mat-hint,
+    .mat-none,
+    .mat-modal-text,
+    .asf-hint,
+    .atf-hint,
+    .tp-title small,
+    .tp-info small,
+    .tp-none,
+    .tp-pop-head small,
+    .etu-dialog-lead,
+    .etu-field-help,
+    .dem-lead,
+    .val-muted,
+    .prf-row dt,
+    .prf-loading,
+    .prf-back
+  ) {
+  color: var(--adm-mute);
+}
+
+/* Chips, badges, pills, reveal boxes, and buttons */
+.adm-shell-wrap :is(.adm-chip, .mat-chip, .dem-pill, .prf-page.has-header .prf-chip) {
+  background: var(--adm-orange-soft-bg);
+  border-color: var(--adm-orange-soft);
+  color: var(--adm-orange-text);
+}
+
+.adm-shell-wrap :is(.adm-heading-icon.orange, .mat-heading-icon.orange, .asf-ico) {
+  background: var(--adm-orange-soft-bg);
+  color: var(--adm-orange);
+}
+
+.adm-shell-wrap :is(.mat-heading-icon.purple, .atf-ico) {
+  background: var(--adm-badge-indigo-bg);
+  color: var(--adm-badge-indigo-ink);
+}
+
+.adm-shell-wrap :is(.mat-tag, .tp-pop-row em) {
+  background: var(--adm-orange-soft-bg);
+  color: var(--adm-orange-text);
+}
+
+.adm-shell-wrap .adm-reveal {
+  background: var(--adm-orange-card-bg);
+  border-color: var(--adm-orange-soft);
+}
+
+.adm-shell-wrap :is(.adm-reveal dt, .adm-warn) {
+  color: var(--adm-orange-text);
+}
+
+.adm-shell-wrap .adm-reveal code {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .adm-reveal dd button {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-orange-soft);
+  color: var(--adm-orange-text);
+}
+
+.adm-shell-wrap :is(.adm-ok, .mat-flash.ok, .atf-flash.ok) {
+  color: var(--adm-ok-ink);
+}
+
+.adm-shell-wrap :is(.mat-flash.ok, .atf-flash.ok) {
+  background: var(--adm-ok-bg);
+}
+
+.adm-shell-wrap :is(.adm-count, .dem-count, .tp-tags span, .mat-ico) {
+  background: var(--adm-badge-indigo-bg);
+  color: var(--adm-badge-indigo-ink);
+}
+
+.adm-shell-wrap :is(.tp-tags span button, .mat-tags span button) {
+  color: var(--adm-badge-indigo-ink);
+}
+
+.adm-shell-wrap .mat-ico:hover {
+  background: var(--adm-surface-hover);
+}
+
+.adm-shell-wrap .mat-ico.danger {
+  background: var(--adm-danger-bg);
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap :is(.adm-btn.ghost, .mat-btn.ghost, .mat-modal-x) {
+  background: var(--adm-btn-ghost-bg);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.adm-btn.ghost:hover, .mat-btn.ghost:hover, .mat-modal-x:hover) {
+  background: var(--adm-btn-ghost-hover);
+}
+
+.adm-shell-wrap :is(.adm-actions button, .dem-btn) {
+  background: var(--adm-badge-indigo-bg);
+  border-color: var(--adm-border);
+  color: var(--adm-badge-indigo-ink);
+}
+
+.adm-shell-wrap :is(.adm-actions button:hover, .dem-btn:hover) {
+  background: var(--adm-surface-hover);
+}
+
+.adm-shell-wrap :is(.adm-actions button.danger, .dem-btn.no) {
+  background: var(--adm-danger-bg);
+  border-color: transparent;
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap :is(.adm-actions button.danger, .mat-ico.danger, .dem-btn.no):hover {
+  background: var(--adm-danger-bg);
+  filter: brightness(1.08);
+}
+
+.adm-shell-wrap .dem-btn.ok {
+  background: var(--adm-ok-bg);
+  color: var(--adm-ok-ink);
+}
+
+.adm-shell-wrap :is(.adm-badge.on, .dem-chip.ok, .etu-lock-pill.unlocked, .val-chip.valide) {
+  background: var(--adm-ok-bg);
+  color: var(--adm-ok-ink);
+}
+
+.adm-shell-wrap :is(.adm-badge.tmp, .dem-chip.wait, .val-chip.en_attente) {
+  background: var(--adm-warn-bg);
+  color: var(--adm-warn-ink);
+}
+
+.adm-shell-wrap :is(.adm-badge.off, .dem-chip.ko, .val-chip.refuse) {
+  background: var(--adm-danger-bg);
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap .dem-chip.neutral {
+  background: var(--adm-surface-soft);
+  color: var(--adm-mute);
+}
+
+.adm-shell-wrap :is(.adm-error, .mat-error, .mat-flash:not(.ok), .asf-error, .atf-flash:not(.ok), .etu-banner-err, .dem-motif) {
+  background: var(--adm-danger-bg);
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap .val-motif {
+  background: var(--adm-danger-bg);
+  border-color: var(--adm-danger-ink);
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap :is(.fld-err, .mat-hint.warn, .mat-hint.warn b, .atf-hint.warn, .atf-hint.warn b, .etu-refus-note, .dem-err, .val-err) {
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap
+  :is(
+    .etu-locked-box,
+    .etu-lock-pill.locked,
+    .dem-tab:not(.on),
+    .val-tab:not(.on),
+    .mat-seg-btn:not(.on),
+    .mat .mat-seg-btn:not(.on),
+    .mat-pills span:not(.on),
+    .atf-pills span:not(.on)
+  ) {
+  background: var(--adm-surface-soft);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap
+  :is(
+    .dem-tab:not(.on):hover,
+    .val-tab:not(.on):hover,
+    .mat-seg-btn:not(.on):hover,
+    .mat .mat-seg-btn:not(.on):hover
+  ) {
+  background: var(--adm-surface-hover);
+}
+
+.adm-shell-wrap .val-btn:not(.ok):not(.no) {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .mat-row {
+  background: var(--adm-card-solid);
+}
+
+.adm-shell-wrap .mat-row:hover {
+  background: var(--adm-row-hover);
+}
+
+.adm-shell-wrap .tp-teacher {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border-subtle);
+  color: var(--adm-mute);
+}
+
+.adm-shell-wrap .tp-pop {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border);
+  box-shadow: var(--adm-popover-shadow);
+}
+
+.adm-shell-wrap .tp-pop::after {
+  border-top-color: var(--adm-card-solid);
+}
+
+.adm-shell-wrap .tp-pop-head {
+  border-bottom-color: var(--adm-border);
+}
+
+.adm-shell-wrap .mat-pager span:not(.on) {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+}
+
+/* Tables */
+.adm-shell-wrap .adm-table thead {
+  background: var(--adm-card-solid);
+}
+
+.adm-shell-wrap :is(.adm-table thead th, .etu-table thead th, .dem-table th, .val-table th) {
+  background: var(--adm-thead-bg);
+  border-bottom-color: var(--adm-border);
+  color: var(--adm-thead-ink);
+}
+
+.adm-shell-wrap :is(.adm-table tbody th, .adm-table tbody td, .etu-table tbody th) {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border-subtle);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap :is(.etu-table tbody td, .dem-table td, .val-table th, .val-table td) {
+  border-top-color: var(--adm-border-subtle);
+}
+
+.adm-shell-wrap .adm-table tbody tr:hover :is(th, td) {
+  background: var(--adm-row-hover);
+}
+
+.adm-shell-wrap .dem-detail-row td {
+  background: var(--adm-row-hover);
+}
+
+.adm-shell-wrap :is(.dem-grid > div, .dem-info, .val-info) {
+  background: var(--adm-surface-soft);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .etu-table-wrap {
+  border-color: var(--adm-border);
+}
+
+@container (width < 560px) {
+  .adm-shell-wrap .adm-table tr {
+    background: var(--adm-card-solid);
+    border-color: var(--adm-border);
+  }
+
+  .adm-shell-wrap .adm-table tbody th {
+    background: var(--adm-card-solid);
+    border-bottom-color: var(--adm-border);
+  }
+}
+
+@container (width < 600px) {
+  .adm-shell-wrap .etu-table tbody tr {
+    border-color: var(--adm-border);
+  }
+
+  .adm-shell-wrap .etu-table tbody th {
+    background: var(--adm-thead-bg);
+    border-bottom-color: var(--adm-border);
+  }
+}
+
+/* Modals, Notification bell, and Profile popover/page */
+.adm-shell-wrap :is(.etu-modal, .etu-dialog, .val-modal, .dem-modal, .mat-modal, .nb-panel, .prf-pop) {
+  background: var(--adm-card-solid);
+  border-color: var(--adm-border);
+  color: var(--adm-ink);
+  box-shadow: var(--adm-popover-shadow);
+}
+
+.adm-shell-wrap :is(.etu-dialog::backdrop, .mat-modal-bg, .dem-modal-bg, .val-modal-bg) {
+  background: var(--adm-modal-backdrop);
+}
+
+.adm-shell-wrap .nb-head {
+  border-bottom-color: var(--adm-border);
+}
+
+.adm-shell-wrap .nb-head b,
+.adm-shell-wrap .nb-item b {
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .nb-head span {
+  background: var(--adm-danger-bg);
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap .nb-item {
+  background: var(--adm-card-solid);
+  border-bottom-color: var(--adm-border-subtle);
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .nb-item:hover {
+  background: var(--adm-row-hover);
+}
+
+.adm-shell-wrap .nb-item.unread {
+  background: var(--adm-orange-card-bg);
+}
+
+.adm-shell-wrap .nb-item.unread:hover {
+  background: var(--adm-orange-soft-bg);
+}
+
+.adm-shell-wrap .nb-item small {
+  color: var(--adm-mute);
+}
+
+.adm-shell-wrap .nb-dot {
+  background: var(--adm-border);
+}
+
+.adm-shell-wrap .prf-pop-head {
+  border-bottom-color: var(--adm-border);
+}
+
+.adm-shell-wrap .prf-pop-info b {
+  color: var(--adm-ink);
+}
+
+.adm-shell-wrap .prf-pop-info span {
+  color: var(--adm-mute);
+}
+
+.adm-shell-wrap .prf-pop-link {
+  color: var(--adm-accent);
+}
+
+.adm-shell-wrap .prf-pop-link:hover,
+.adm-shell-wrap .prf-pop-link:focus-visible {
+  background: var(--adm-surface-hover);
+}
+
+.adm-shell-wrap .prf-pop-link.danger {
+  color: var(--adm-danger-ink);
+}
+
+.adm-shell-wrap .prf-pop-link.danger:hover,
+.adm-shell-wrap .prf-pop-link.danger:focus-visible {
+  background: var(--adm-danger-bg);
+}
+
+.adm-shell-wrap .prf-page.has-header .prf-row {
+  border-top-color: var(--adm-border);
+}
+
+.adm-shell-wrap .prf-page.has-header .prf-hero .prf-avatar {
+  box-shadow: 0 0 0 5px var(--adm-card-solid), 0 0 0 8px var(--adm-orange);
+}
+
+.adm-shell-wrap :where(a:any-link, button, input, select, textarea, summary, .adm-table, .etu-table-wrap):focus-visible {
+  outline-color: var(--adm-accent);
+}

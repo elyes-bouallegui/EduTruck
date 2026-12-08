@@ -3,11 +3,11 @@
 // (dashboard, notes, bulletins, messagerie, informations, paramètres...).
 // Tout est inclus : notifications, style et navigation au clic.
 import { useNavigate } from "react-router-dom";
-import NotificationBell from "../../../composants/NotificationBell";
+import NotificationBell from "../../../composants/ClocheNotification";
 import useNotificationsEtudiant from "../utils/useNotificationsEtudiant";
-import { loadProfile } from "../utils/profileStore";
-import "../../../composants/NotificationBell.css";
-import "./NotificationBellEtudiant.css";
+import { loadProfile } from "../utils/stockageProfil";
+import "../../../composants/ClocheNotification.css";
+import "./ClocheNotificationEtudiant.css";
 
 export default function ClocheEtudiant({ displayName = "" }) {
   const navigate = useNavigate();

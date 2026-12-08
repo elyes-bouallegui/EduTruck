@@ -1,3 +1,55 @@
+:root {
+  --color-scrollbar-track: #eceeff;
+  --color-scrollbar-thumb: #7c82b8;
+  --color-scheme: light;
+  color-scheme: light dark;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-scrollbar-track: #141730;
+    --color-scrollbar-thumb: #6c74b8;
+    --color-scheme: dark;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --color-scheme: dark;
+  --color-scrollbar-track: #141730;
+  --color-scrollbar-thumb: #6c74b8;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --color-scheme: light;
+  --color-scrollbar-track: #eceeff;
+  --color-scrollbar-thumb: #7c82b8;
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --color-scrollbar-track: light-dark(#eceeff, #141730);
+    --color-scrollbar-thumb: light-dark(#7c82b8, #6c74b8);
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -15,11 +67,31 @@ body,
 
 body {
   background: #f4f8ff;
-  color-scheme: light;
   font-family: Inter, system-ui, sans-serif;
 }
 
 #root {
   max-width: none;
   text-align: left;
+}
+
+/* Keep single-scheme non-admin portals crisp even when root follows dark mode */
+.reg,
+.page,
+.prf-page:not(.has-header) {
+  color-scheme: only light;
+  color: #101044;
+  accent-color: #1a6ef0;
+}
+
+.lamp-page {
+  color-scheme: only dark;
+  color: #f4f4fb;
+  accent-color: #ffab4a;
+}
+
+html:not([data-theme="dark"]) .student-dashboard {
+  color-scheme: only light;
+  color: #171719;
+  accent-color: #cb102e;
 }

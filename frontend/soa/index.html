@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var scheme = localStorage.getItem("color-scheme");
+        if (scheme === "light" || scheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" href="/edutruck-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>soa</title>
+    <title>EduTruck</title>
   </head>
   <body>
     <div id="root"></div>
