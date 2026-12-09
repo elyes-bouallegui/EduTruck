@@ -8,7 +8,7 @@ import {
   getReleve, moyenneMatiere, mention, mentionClass,
   fmt, decision, appreciation,
 } from "./utils/donneesEtudiant";
-import { useSoumissions, bulletinsDe, normTexte } from "../Enseignant/utils/soumissions";
+import { useBulletinsValides, normTexte } from "../Enseignant/utils/soumissions";
 
 const PRINT_MS = 3200;   // durée de l'impression
 const PRINT_STEPS = 120; // le papier avance « par à-coups », comme une vraie imprimante
@@ -45,7 +45,7 @@ const moyGenerale = (lignes) => {
 export default function Bulletins({ displayName = "Étudiant", onLogout }) {
   const [releve, setReleve] = useState(null);
   const [selId, setSelId] = useState("S1");
-  const soumissions = useSoumissions();
+  const { bulletins: mesBulletins, loading: bulletinsLoading, error: bulletinsError } = useBulletinsValides();
 
   /* ---------- Animation d'impression ---------- */
   const [progress, setProgress] = useState(0);   // 0 = papier rentré, 1 = sorti
@@ -118,13 +118,11 @@ export default function Bulletins({ displayName = "Étudiant", onLogout }) {
   }
 
   /* ---------- Matières validées par l'administration, pour CET étudiant ---------- */
-  // bulletinsDe ne renvoie que les relevés « validé » et uniquement la ligne de l'étudiant connecté.
+  // mesBulletins provient du backend (obtenirNotesParEtudiant filtre par statutValidation='valide').
+  // pubMap associe chaque matière (nom normalisé) à son bulletin validé.
   const { etudiant, semestres } = releve;
   const pubMap = new Map(
-    [
-      ...bulletinsDe(soumissions, displayName),
-      ...(etudiant?.numero ? bulletinsDe(soumissions, etudiant.numero) : []),
-    ].map((b) => [normTexte(b.matiere), b]),
+    (mesBulletins || []).map((b) => [normTexte(b.matiere), b]),
   );
 
   const sem = semestres.find((s) => s.id === selId);
