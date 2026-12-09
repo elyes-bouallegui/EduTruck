@@ -312,7 +312,28 @@ const MATIERES = [
 // },
 const ENSEIGNANTS = [
   {
-    enseignantId: 23, // ben salah (service d'authentification)
+    nomUtilisateur: "enseignant1",
+    specialites: ["Télécommunications"],
+    affectations: [
+      { matiere: "Télécommunications numériques", niveau: "1", filiere: "TIC", role: "Co-enseignant" },
+    ],
+  },
+  {
+    nomUtilisateur: "enseignant2",
+    specialites: [GLSI],
+    affectations: [
+      { matiere: "Algorithmique", niveau: "1", filiere: "SI", role: "Co-enseignant" },
+    ],
+  },
+  {
+    nomUtilisateur: "enseignant3",
+    specialites: [GLSI],
+    affectations: [
+      { matiere: "Réseaux", niveau: "1", filiere: "SI", role: "Responsable" },
+    ],
+  },
+  {
+    nomUtilisateur: "ali@gmail.com",
     specialites: [GLSI],
     affectations: [
       { matiere: "Algorithmique", niveau: "1", filiere: "SI", role: "Responsable" },
