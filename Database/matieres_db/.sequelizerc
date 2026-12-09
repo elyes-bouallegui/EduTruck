@@ -1,0 +1,10 @@
+"use strict";
+
+// Sequelize CLI routing for the matieres_db standalone database package.
+const path = require("path");
+
+module.exports = {
+  config: path.resolve("src", "config", "database-cli.js"),
+  "migrations-path": path.resolve("migrations"),
+  "seeders-path": path.resolve("seeders"),
+};
