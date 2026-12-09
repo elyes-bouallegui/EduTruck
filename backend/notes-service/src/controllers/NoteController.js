@@ -301,7 +301,14 @@ const obtenirNotesParEtudiant = async (args) => {
       if (!Number.isInteger(etudiantId) || etudiantId <= 0)
         return { success: false, message: "A valid etudiantId is required." };
     } else return { success: false, message: "Unauthorized." };
+
+    // Étudiant : ne voit que ses notes VALIDÉES (bulletins officiels).
+    // Enseignant : uniquement ses propres évaluations (toutes statuts, pour suivi).
+    // Admin : toutes les évaluations (toutes statuts).
     const evalWhere = {};
+    if (caller.role === "etudiant") {
+      evalWhere.statutValidation = "valide";
+    }
     if (caller.role === "enseignant")
       evalWhere.enseignantId = caller.idUtilisateur;
     if (args?.matiereId) {
@@ -333,6 +340,7 @@ const obtenirNotesParEtudiant = async (args) => {
             "dateEvaluation",
             "semestre",
             "anneeUniversitaire",
+            "statutValidation",
           ],
           required: true,
         },
@@ -362,6 +370,7 @@ const obtenirNotesParEtudiant = async (args) => {
           dateEvaluation: n.evaluation.dateEvaluation,
           semestre: n.evaluation.semestre,
           anneeUniversitaire: n.evaluation.anneeUniversitaire,
+          statutValidation: n.evaluation.statutValidation,
         },
       })),
     };
