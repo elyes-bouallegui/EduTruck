@@ -1,0 +1,11 @@
+"use strict";
+
+// Sequelize CLI routing for the authentication_service standalone database package.
+// Tells sequelize-cli where to find the database config, migrations and seeders.
+const path = require("path");
+
+module.exports = {
+  config: path.resolve("src", "config", "database-cli.js"),
+  "migrations-path": path.resolve("migrations"),
+  "seeders-path": path.resolve("seeders"),
+};
