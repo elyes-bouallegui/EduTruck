@@ -339,3 +339,35 @@ export function moyenneGenerale(bulletins) {
   const coefs = ok.reduce((s, b) => s + b.coef, 0);
   return coefs ? ok.reduce((s, b) => s + b.moy * b.coef, 0) / coefs : null;
 }
+
+// ─── Hook réactif : bulletins validés de l'étudiant connecté ───
+//
+// Récupère les bulletins validés depuis le backend (async) et les expose
+// dans un state React. Utilisé par Bulletins.jsx et MesBulletinsValides.jsx.
+//
+// Retourne { bulletins, loading, error, reload }.
+export function useBulletinsValides() {
+  const [bulletins, setBulletins] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const r = await bulletinsDe([], "");
+      setBulletins(r || []);
+    } catch (e) {
+      setError(e.message);
+      setBulletins([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  return { bulletins, loading, error, reload };
+}
