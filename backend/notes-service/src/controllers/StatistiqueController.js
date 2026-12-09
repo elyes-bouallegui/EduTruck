@@ -17,6 +17,10 @@ const {
 const GROUP_REQUIRED_MESSAGE =
   "niveau, filiere, specialite and groupe are all required.";
 
+// Les statistiques officielles ne prennent en compte que les notes dont
+// l'évaluation a été validée par l'administration (statutValidation = 'valide').
+const VALIDATED_ONLY = { statutValidation: "valide" };
+
 const mean = (arr) =>
   arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
 const median = (sorted) => {
@@ -58,9 +62,11 @@ const calculerMoyenneEtudiant = async (args) => {
       if (!Number.isInteger(etudiantId) || etudiantId <= 0)
         return { success: false, message: "A valid etudiantId is required." };
     } else return { success: false, message: "Unauthorized." };
-    const evalWhere = {};
-    if (caller.role === "enseignant")
-      evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
+
+    // Les statistiques officielles (moyenne d'un étudiant) n'utilisent
+    // QUE les évaluations validées. L'enseignant qui consulte ses propres
+    // notes dispose de la saisie locale (côté frontend) pour l'avancement.
+    const evalWhere = { ...VALIDATED_ONLY };
     if (args?.matiereId) {
       const mid = Number(args.matiereId);
       if (Number.isInteger(mid) && mid > 0) evalWhere.matiereId = mid;
@@ -71,6 +77,7 @@ const calculerMoyenneEtudiant = async (args) => {
     }
     if (args?.anneeUniversitaire)
       evalWhere.anneeUniversitaire = String(args.anneeUniversitaire).trim();
+
     const notes = await Note.findAll({
       where: { etudiantId },
       include: [
@@ -87,7 +94,7 @@ const calculerMoyenneEtudiant = async (args) => {
     if (!notes.length)
       return {
         success: true,
-        message: "No notes found for this student with the given filters.",
+        message: "No validated notes found for this student with the given filters.",
         etudiantId,
         moyenne: null,
         totalEvaluations: 0,
@@ -133,9 +140,8 @@ const calculerMoyenneClasse = async (args) => {
     const group = readGroup(args);
     if (missingGroupFields(group).length > 0)
       return { success: false, message: GROUP_REQUIRED_MESSAGE };
-    const evalWhere = { ...group };
-    if (caller.role === "enseignant")
-      evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
+    // Moyenne officielle de la classe : évaluations validées uniquement.
+    const evalWhere = { ...group, ...VALIDATED_ONLY };
     if (args?.matiereId) {
       const mid = Number(args.matiereId);
       if (Number.isInteger(mid) && mid > 0) evalWhere.matiereId = mid;
@@ -162,7 +168,7 @@ const calculerMoyenneClasse = async (args) => {
       return {
         success: true,
         message:
-          "No notes found for this academic group with the given filters.",
+          "No validated notes found for this academic group with the given filters.",
         ...group,
         moyenne: null,
         totalStudents: 0,
@@ -232,6 +238,9 @@ const obtenirStatistiquesEvaluation = async (args) => {
         message:
           "Unauthorized: you can only view statistics for your own evaluations.",
       };
+    // Les statistiques d'une évaluation ne sont officielles que si elle est validée.
+    // L'enseignant peut consulter les siennes (brouillon/soumis/refuse) pour suivi,
+    // mais on signale le statut pour que le front puisse afficher "provisoire".
     const notes = await Note.findAll({
       where: { evaluationId: id },
       attributes: ["valeur", "etudiantId"],
@@ -267,6 +276,7 @@ const obtenirStatistiquesEvaluation = async (args) => {
         ...formatGroup(evaluation),
         bareme: String(evaluation.bareme),
         coefficient: String(evaluation.coefficient),
+        statutValidation: evaluation.statutValidation,
       },
       totalStudents: totalNotes,
       gradedStudents: gradedNotes.length,
@@ -302,9 +312,8 @@ const obtenirStatistiquesMatiere = async (args) => {
     const matiereId = Number(args?.matiereId);
     if (!Number.isInteger(matiereId) || matiereId <= 0)
       return { success: false, message: "A valid matiereId is required." };
-    const evalWhere = { matiereId };
-    if (caller.role === "enseignant")
-      evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
+    // Statistiques officielles par matière : évaluations validées uniquement.
+    const evalWhere = { matiereId, ...VALIDATED_ONLY };
     Object.assign(evalWhere, groupFilter(args));
     if (args?.semestre) {
       const s = Number(args.semestre);
@@ -329,7 +338,7 @@ const obtenirStatistiquesMatiere = async (args) => {
       return {
         success: true,
         message:
-          "No evaluations found for this subject with the given filters.",
+          "No validated evaluations found for this subject with the given filters.",
         matiereId,
         totalEvaluations: 0,
         totalNotes: 0,
@@ -404,9 +413,8 @@ const obtenirClassementEtudiants = async (args) => {
     const group = readGroup(args);
     if (missingGroupFields(group).length > 0)
       return { success: false, message: GROUP_REQUIRED_MESSAGE };
-    const evalWhere = { ...group };
-    if (caller.role === "enseignant")
-      evalWhere.enseignantId = caller.idUtilisateur; // teachers: own evaluations only
+    // Classement officiel : évaluations validées uniquement.
+    const evalWhere = { ...group, ...VALIDATED_ONLY };
     if (args?.matiereId) {
       const mid = Number(args.matiereId);
       if (Number.isInteger(mid) && mid > 0) evalWhere.matiereId = mid;
@@ -433,7 +441,7 @@ const obtenirClassementEtudiants = async (args) => {
       return {
         success: true,
         message:
-          "No notes found for this academic group with the given filters.",
+          "No validated notes found for this academic group with the given filters.",
         ...group,
         totalStudents: 0,
         rankedStudents: 0,
