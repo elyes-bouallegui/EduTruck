@@ -9,6 +9,7 @@ import {
   STATUT,
 } from "../Etudiant/utils/demandesUniversite";
 import AdminHeader from "./AdminHeader";
+import { traiterProfil } from "../../clientEtudiants";
 import { useAdminNotifications } from "./adminNotifications";
 import "./StudentRequests.css";
 
@@ -18,20 +19,37 @@ const TABS = [
   [STATUT.REFUSE, "Refusées"],
 ];
 
-const LIBELLE = { [STATUT.ATTENTE]: "En cours", [STATUT.VALIDE]: "Validée", [STATUT.REFUSE]: "Refusée" };
-const STYLE_CHIP = { [STATUT.ATTENTE]: "wait", [STATUT.VALIDE]: "ok", [STATUT.REFUSE]: "ko" };
+const LIBELLE = {
+  [STATUT.ATTENTE]: "En cours",
+  [STATUT.VALIDE]: "Validée",
+  [STATUT.REFUSE]: "Refusée",
+};
+const STYLE_CHIP = {
+  [STATUT.ATTENTE]: "wait",
+  [STATUT.VALIDE]: "ok",
+  [STATUT.REFUSE]: "ko",
+};
 
 const dateFr = (iso) =>
-  new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 const jourFr = (iso) => new Date(iso).toLocaleDateString("fr-FR");
 
 // « LN3 · GLSI · Groupe 2 » (le groupe peut manquer sur les anciennes demandes)
-const classe = (d) => [d.niveau, d.section, d.groupe].filter(Boolean).join(" · ");
+const classe = (d) =>
+  [d.niveau, d.section, d.groupe].filter(Boolean).join(" · ");
 
 const naissanceFr = (v) => (v ? v.split("-").reverse().join("/") : "—");
 
 export default function StudentRequests({ onLogout }) {
+  const [refusEnCours, setRefusEnCours] = useState(false);
+
   const liste = useDemandes();
   const { pushNotification } = useAdminNotifications();
   const [tab, setTab] = useState(STATUT.ATTENTE);
@@ -49,28 +67,72 @@ export default function StudentRequests({ onLogout }) {
     const q = filtre.trim().toLowerCase();
     return liste
       .filter((d) => d.statut === tab)
-      .filter((d) => !q || `${d.nomComplet} ${d.email} ${d.numeroInscription} ${d.niveau} ${d.section} ${d.groupe || ""}`.toLowerCase().includes(q))
+      .filter(
+        (d) =>
+          !q ||
+          `${d.nomComplet} ${d.email} ${d.numeroInscription} ${d.niveau} ${d.section} ${d.groupe || ""}`
+            .toLowerCase()
+            .includes(q),
+      )
       .sort((a, b) => b.envoyeLe.localeCompare(a.envoyeLe));
   }, [liste, tab, filtre]);
 
   const valider = (d) => {
-    if (!window.confirm(`Valider la demande de ${d.nomComplet} ?\nIl sera rattaché à ${classe(d)}.`)) return;
+    if (
+      !window.confirm(
+        `Valider la demande de ${d.nomComplet} ?\nIl sera rattaché à ${classe(d)}.`,
+      )
+    )
+      return;
     validerDemande(d.id);
-    pushNotification("Demande validée", `${d.nomComplet} rattaché à ${classe(d)}.`);
+    pushNotification(
+      "Demande validée",
+      `${d.nomComplet} rattaché à ${classe(d)}.`,
+    );
     setInfo(`${d.nomComplet} est rattaché à ${classe(d)}.`);
   };
 
-  const confirmerRefus = () => {
+  const confirmerRefus = async () => {
+    if (refusEnCours) return;
+
     if (motif.trim().length < 5) {
       setErreur("Indiquez un motif (5 caractères minimum).");
       return;
     }
-    refuserDemande(refus.id, motif.trim());
-    pushNotification("Demande refusée", `Demande de ${refus.nomComplet} refusée.`);
-    setInfo(`Demande de ${refus.nomComplet} refusée. L'étudiant verra le motif.`);
-    setRefus(null);
-    setMotif("");
+
+    const idUtilisateur = Number(refus.idUtilisateur);
+    if (!Number.isInteger(idUtilisateur) || idUtilisateur <= 0) {
+      setErreur("Identifiant de l'étudiant introuvable dans cette demande.");
+      return;
+    }
+
+    setRefusEnCours(true);
     setErreur("");
+
+    try {
+      await traiterProfil({
+        idUtilisateur,
+        decision: "REFUSE",
+        motifRefus: motif.trim(),
+      });
+
+      await refuserDemande(refus.id, motif.trim());
+
+      pushNotification(
+        "Demande refusée",
+        `Demande de ${refus.nomComplet} refusée.`,
+      );
+      setInfo(
+        `Demande de ${refus.nomComplet} refusée. L'étudiant verra le motif.`,
+      );
+
+      setRefus(null);
+      setMotif("");
+    } catch (err) {
+      setErreur(err.message || "Impossible de refuser cette demande.");
+    } finally {
+      setRefusEnCours(false);
+    }
   };
 
   return (
@@ -86,7 +148,8 @@ export default function StudentRequests({ onLogout }) {
           .
         </h1>
         <p className="dem-lead">
-          Valide ou refuse les demandes « Informations université » pour rattacher chaque étudiant à sa classe.
+          Valide ou refuse les demandes « Informations université » pour
+          rattacher chaque étudiant à sa classe.
         </p>
 
         <section className="dem-card" aria-label="Demandes des étudiants">
@@ -120,7 +183,11 @@ export default function StudentRequests({ onLogout }) {
             ))}
           </div>
 
-          {info && <p className="dem-info" role="status">{info}</p>}
+          {info && (
+            <p className="dem-info" role="status">
+              {info}
+            </p>
+          )}
 
           {visibles.length === 0 ? (
             <p className="dem-empty">Aucune demande dans cette catégorie.</p>
@@ -134,7 +201,9 @@ export default function StudentRequests({ onLogout }) {
                     <th>N° d'inscription</th>
                     <th>Envoyée le</th>
                     <th>Statut</th>
-                    <th><span className="visually-hidden">Actions</span></th>
+                    <th>
+                      <span className="visually-hidden">Actions</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -148,24 +217,41 @@ export default function StudentRequests({ onLogout }) {
                         <td>{classe(d)}</td>
                         <td>{d.numeroInscription}</td>
                         <td>{jourFr(d.envoyeLe)}</td>
-                        <td><span className={`dem-chip ${STYLE_CHIP[d.statut]}`}>{LIBELLE[d.statut]}</span></td>
+                        <td>
+                          <span className={`dem-chip ${STYLE_CHIP[d.statut]}`}>
+                            {LIBELLE[d.statut]}
+                          </span>
+                        </td>
                         <td>
                           <div className="dem-actions">
                             <button
                               type="button"
                               className="dem-btn"
                               aria-expanded={detail === d.id}
-                              onClick={() => setDetail(detail === d.id ? null : d.id)}
+                              onClick={() =>
+                                setDetail(detail === d.id ? null : d.id)
+                              }
                             >
                               {detail === d.id ? "Masquer" : "Détails"}
                             </button>
                             {d.statut === STATUT.ATTENTE && (
                               <>
-                                <button type="button" className="dem-btn ok" onClick={() => valider(d)}>Valider</button>
+                                <button
+                                  type="button"
+                                  className="dem-btn ok"
+                                  onClick={() => valider(d)}
+                                >
+                                  Valider
+                                </button>
+
                                 <button
                                   type="button"
                                   className="dem-btn no"
-                                  onClick={() => { setRefus(d); setMotif(""); setErreur(""); }}
+                                  onClick={() => {
+                                    setRefus(d);
+                                    setMotif("");
+                                    setErreur("");
+                                  }}
                                 >
                                   Refuser
                                 </button>
@@ -179,16 +265,44 @@ export default function StudentRequests({ onLogout }) {
                         <tr className="dem-detail-row">
                           <td colSpan={6}>
                             <dl className="dem-grid">
-                              <div><dt>Classe demandée</dt><dd>{classe(d)}</dd></div>
-                              <div><dt>Année universitaire</dt><dd>{d.anneeUniversitaire}</dd></div>
-                              <div><dt>Établissement</dt><dd>{d.etablissement}</dd></div>
-                              <div><dt>N° d'inscription</dt><dd>{d.numeroInscription}</dd></div>
-                              <div><dt>CIN</dt><dd>{d.cin}</dd></div>
-                              <div><dt>Date de naissance</dt><dd>{naissanceFr(d.dateNaissance)}</dd></div>
+                              <div>
+                                <dt>Classe demandée</dt>
+                                <dd>{classe(d)}</dd>
+                              </div>
+                              <div>
+                                <dt>Année universitaire</dt>
+                                <dd>{d.anneeUniversitaire}</dd>
+                              </div>
+                              <div>
+                                <dt>Établissement</dt>
+                                <dd>{d.etablissement}</dd>
+                              </div>
+                              <div>
+                                <dt>N° d'inscription</dt>
+                                <dd>{d.numeroInscription}</dd>
+                              </div>
+                              <div>
+                                <dt>CIN</dt>
+                                <dd>{d.cin}</dd>
+                              </div>
+                              <div>
+                                <dt>Date de naissance</dt>
+                                <dd>{naissanceFr(d.dateNaissance)}</dd>
+                              </div>
                             </dl>
-                            <p className="dem-muted">Envoyée le {dateFr(d.envoyeLe)}</p>
-                            {d.statut === STATUT.REFUSE && <p className="dem-motif">Motif du refus : {d.motif}</p>}
-                            {d.traiteLe && <p className="dem-muted">Décision le {dateFr(d.traiteLe)}</p>}
+                            <p className="dem-muted">
+                              Envoyée le {dateFr(d.envoyeLe)}
+                            </p>
+                            {d.statut === STATUT.REFUSE && (
+                              <p className="dem-motif">
+                                Motif du refus : {d.motif}
+                              </p>
+                            )}
+                            {d.traiteLe && (
+                              <p className="dem-muted">
+                                Décision le {dateFr(d.traiteLe)}
+                              </p>
+                            )}
                           </td>
                         </tr>
                       )}
@@ -211,7 +325,10 @@ export default function StudentRequests({ onLogout }) {
         >
           <div className="dem-modal">
             <h3>Refuser la demande de {refus.nomComplet}</h3>
-            <p className="dem-muted">L'étudiant verra ce motif et pourra corriger puis renvoyer sa demande.</p>
+            <p className="dem-muted">
+              L'étudiant verra ce motif et pourra corriger puis renvoyer sa
+              demande.
+            </p>
             <textarea
               rows={4}
               autoFocus
@@ -219,10 +336,27 @@ export default function StudentRequests({ onLogout }) {
               value={motif}
               onChange={(e) => setMotif(e.target.value)}
             />
-            {erreur && <p className="dem-err" role="alert">{erreur}</p>}
+            {erreur && (
+              <p className="dem-err" role="alert">
+                {erreur}
+              </p>
+            )}
             <div className="dem-actions end">
-              <button type="button" className="dem-btn" onClick={() => setRefus(null)}>Annuler</button>
-              <button type="button" className="dem-btn no" onClick={confirmerRefus}>Confirmer le refus</button>
+              <button
+                type="button"
+                className="dem-btn"
+                onClick={() => setRefus(null)}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                className="dem-btn no"
+                onClick={confirmerRefus}
+                disabled={refusEnCours}
+              >
+                {refusEnCours ? "Traitement…" : "Confirmer le refus"}
+              </button>
             </div>
           </div>
         </div>
