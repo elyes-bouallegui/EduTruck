@@ -726,28 +726,28 @@ export function EnseignantProvider({ children }) {
       enseignant: getNomAffiche(),
     }).telecharger();
 
-  const soumettreAdmin = () => {
+  const soumettreAdmin = async () => {
     if (!canPdf) return;
-    const pdf = genererPdfNotes({
-      classe: cls.nom,
-      matiere: mat.nom,
-      coef: mat.coef,
-      types: types.map((t) => TYPE_LABEL[t]),
-      lignes,
-      enseignant: getNomAffiche(),
-    }).dataUri;
-    envoyerSoumission({
-      classe: `${cls.nom}${cls.groupe ? ` (${cls.groupe})` : ""}`,
-      matiere: mat.nom,
-      coef: mat.coef,
-      types: types.map((t) => TYPE_LABEL[t]),
-      lignes,
-      pdf,
-      enseignant: getNomAffiche() || "Enseignant",
-    });
-    setSubmittedMsg(
-      `Relevé ${cls.nom} · ${mat.nom} transmis à l'administration pour validation.`,
-    );
+    // Récupère les IDs des évaluations chargées (DS, TP, EXAMEN) pour les soumettre.
+    const evaluationIds = types
+      .map((t) => sheet.evals[t]?.id)
+      .filter((id) => Number.isInteger(id) && id > 0);
+    if (evaluationIds.length === 0) {
+      setSubmittedMsg("Aucune évaluation à soumettre. Enregistrez d'abord vos notes.");
+      return;
+    }
+    setSaving(true);
+    setSaveError("");
+    try {
+      const r = await envoyerSoumission({ evaluationIds });
+      setSubmittedMsg(
+        `Relevé ${cls.nom} · ${mat.nom} transmis à l'administration (${r.submitted} évaluation(s) soumise(s)).`,
+      );
+    } catch (e) {
+      setSaveError(`Soumission impossible : ${e.message}`);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const exporterCsv = () => {
@@ -785,7 +785,7 @@ export function EnseignantProvider({ children }) {
     : "rgba(255,255,255,0.6)";
 
   let insight;
-  if (!n) insight = "Saisissez des notes pour voir l’analyse de la classe.";
+  if (!n) insight = "Saisissez des notes pour voir l'analyse de la classe.";
   else if (pctLow >= 30)
     insight = `Attention : ${pctLow} % des étudiants sont sous 10/20. Un point de rattrapage peut être utile.`;
   else if (pctHigh >= 40)
