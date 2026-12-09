@@ -15,7 +15,6 @@
             <!-- REUSABLE COMPLEX TYPES                                     -->
             <!-- ========================================================== -->
 
-
             <xsd:complexType name="EvaluationType">
                 <xsd:sequence>
                     <xsd:element name="id" type="xsd:int"/>
@@ -35,7 +34,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Abbreviated evaluation (returned by obtenirNotesParEvaluation) -->
             <xsd:complexType name="EvaluationSummaryType">
                 <xsd:sequence>
                     <xsd:element name="id" type="xsd:int"/>
@@ -50,7 +48,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Evaluation summary inside statistiquesEvaluation response -->
             <xsd:complexType name="EvaluationStatSummaryType">
                 <xsd:sequence>
                     <xsd:element name="id" type="xsd:int"/>
@@ -65,7 +62,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Per-evaluation row inside statistiquesMatiere response -->
             <xsd:complexType name="EvaluationStatType">
                 <xsd:sequence>
                     <xsd:element name="evaluationId" type="xsd:int"/>
@@ -83,8 +79,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- A single note (returned by saisirNote, modifierNote,
-                 obtenirNotesParEvaluation) -->
             <xsd:complexType name="NoteType">
                 <xsd:sequence>
                     <xsd:element name="id" type="xsd:int"/>
@@ -95,7 +89,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Note with nested evaluation (returned by obtenirNotesParEtudiant) -->
             <xsd:complexType name="NoteWithEvalType">
                 <xsd:sequence>
                     <xsd:element name="id" type="xsd:int"/>
@@ -105,7 +98,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Input note item for saisirNotesEnMasse -->
             <xsd:complexType name="NoteInputType">
                 <xsd:sequence>
                     <xsd:element name="etudiantId" type="xsd:int"/>
@@ -114,7 +106,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Summary item in saisirNotesEnMasse response -->
             <xsd:complexType name="NoteSummaryType">
                 <xsd:sequence>
                     <xsd:element name="etudiantId" type="xsd:int"/>
@@ -122,7 +113,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Distribution bucket in statistiquesEvaluation response -->
             <xsd:complexType name="DistributionType">
                 <xsd:sequence>
                     <xsd:element name="range" type="xsd:string"/>
@@ -130,7 +120,6 @@
                 </xsd:sequence>
             </xsd:complexType>
 
-            <!-- Ranking entry in classementEtudiants response -->
             <xsd:complexType name="ClassementEntryType">
                 <xsd:sequence>
                     <xsd:element name="etudiantId" type="xsd:int"/>
@@ -142,10 +131,53 @@
             </xsd:complexType>
 
             <!-- ========================================================== -->
+            <!-- SOUMISSION / VALIDATION WORKFLOW TYPES                     -->
+            <!-- ========================================================== -->
+
+            <xsd:complexType name="SoumissionEvaluationType">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:int"/>
+                    <xsd:element name="matiereId" type="xsd:int"/>
+                    <xsd:element name="enseignantId" type="xsd:int"/>
+                    <xsd:element name="niveau" type="xsd:string"/>
+                    <xsd:element name="filiere" type="xsd:string"/>
+                    <xsd:element name="specialite" type="xsd:string"/>
+                    <xsd:element name="groupe" type="xsd:string"/>
+                    <xsd:element name="titre" type="xsd:string"/>
+                    <xsd:element name="typeEvaluation" type="xsd:string"/>
+                    <xsd:element name="bareme" type="xsd:string"/>
+                    <xsd:element name="coefficient" type="xsd:string"/>
+                    <xsd:element name="dateEvaluation" type="xsd:string"/>
+                    <xsd:element name="semestre" type="xsd:int"/>
+                    <xsd:element name="anneeUniversitaire" type="xsd:string"/>
+                    <xsd:element name="statutValidation" type="xsd:string"/>
+                    <xsd:element name="motifRefus" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="traitePar" type="xsd:int"/>
+                    <xsd:element name="traiteLe" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="soumisLe" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="commentaireSoumission" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="totalNotes" type="xsd:int"/>
+                    <xsd:element name="gradedNotes" type="xsd:int"/>
+                    <xsd:element name="notes" type="tns:NoteInputType" minOccurs="0" maxOccurs="unbounded"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:complexType name="DecisionHistoriqueType">
+                <xsd:sequence>
+                    <xsd:element name="id" type="xsd:int"/>
+                    <xsd:element name="action" type="xsd:string"/>
+                    <xsd:element name="acteurId" type="xsd:int"/>
+                    <xsd:element name="acteurRole" type="xsd:string"/>
+                    <xsd:element name="motif" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="commentaire" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="dateAction" type="xsd:string"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <!-- ========================================================== -->
             <!-- EVALUATION OPERATIONS                                      -->
             <!-- ========================================================== -->
 
-            <!-- creerEvaluation -->
             <xsd:element name="creerEvaluationRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -177,7 +209,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- listerEvaluations -->
             <xsd:element name="listerEvaluationsRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -209,7 +240,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirEvaluationParId -->
             <xsd:element name="obtenirEvaluationParIdRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -229,7 +259,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- modifierEvaluation -->
             <xsd:element name="modifierEvaluationRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -262,7 +291,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- supprimerEvaluation -->
             <xsd:element name="supprimerEvaluationRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -286,7 +314,6 @@
             <!-- NOTE OPERATIONS                                            -->
             <!-- ========================================================== -->
 
-            <!-- saisirNote -->
             <xsd:element name="saisirNoteRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -309,7 +336,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- saisirNotesEnMasse -->
             <xsd:element name="saisirNotesEnMasseRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -333,7 +359,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- modifierNote -->
             <xsd:element name="modifierNoteRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -356,7 +381,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirNotesParEvaluation -->
             <xsd:element name="obtenirNotesParEvaluationRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -379,7 +403,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirNotesParEtudiant -->
             <xsd:element name="obtenirNotesParEtudiantRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -405,7 +428,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- supprimerNote -->
             <xsd:element name="supprimerNoteRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -429,7 +451,6 @@
             <!-- STATISTIQUE OPERATIONS                                     -->
             <!-- ========================================================== -->
 
-            <!-- calculerMoyenneEtudiant -->
             <xsd:element name="calculerMoyenneEtudiantRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -456,7 +477,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- calculerMoyenneClasse -->
             <xsd:element name="calculerMoyenneClasseRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -488,7 +508,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirStatistiquesEvaluation -->
             <xsd:element name="obtenirStatistiquesEvaluationRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -518,7 +537,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirStatistiquesMatiere -->
             <xsd:element name="obtenirStatistiquesMatiereRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -548,7 +566,6 @@
                 </xsd:complexType>
             </xsd:element>
 
-            <!-- obtenirClassementEtudiants -->
             <xsd:element name="obtenirClassementEtudiantsRequest">
                 <xsd:complexType>
                     <xsd:sequence>
@@ -580,6 +597,145 @@
                 </xsd:complexType>
             </xsd:element>
 
+            <!-- ========================================================== -->
+            <!-- SOUMISSION / VALIDATION OPERATIONS                         -->
+            <!-- ========================================================== -->
+
+            <xsd:element name="soumettreEvaluationsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="evaluationIds" type="xsd:int" minOccurs="0" maxOccurs="unbounded"/>
+                        <xsd:element name="commentaire" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="soumettreEvaluationsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="submitted" type="xsd:int"/>
+                        <xsd:element name="evaluationIds" type="xsd:int" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="listerSoumissionsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="statut" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="matiereId" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="enseignantId" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="niveau" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="filiere" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="specialite" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="groupe" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="semestre" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="anneeUniversitaire" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="includeBrouillon" type="xsd:boolean" minOccurs="0"/>
+                        <xsd:element name="page" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="limit" type="xsd:int" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="listerSoumissionsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="currentPage" type="xsd:int"/>
+                        <xsd:element name="totalPages" type="xsd:int"/>
+                        <xsd:element name="totalItems" type="xsd:int"/>
+                        <xsd:element name="evaluations" type="tns:SoumissionEvaluationType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="validerSoumissionRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="evaluationId" type="xsd:int"/>
+                        <xsd:element name="commentaire" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="validerSoumissionResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="evaluation" type="tns:SoumissionEvaluationType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="refuserSoumissionRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="evaluationId" type="xsd:int"/>
+                        <xsd:element name="motif" type="xsd:string"/>
+                        <xsd:element name="commentaire" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="refuserSoumissionResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="evaluation" type="tns:SoumissionEvaluationType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="obtenirStatutSoumissionRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="evaluationId" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="obtenirStatutSoumissionResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="evaluation" type="tns:SoumissionEvaluationType" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="obtenirHistoriqueDecisionsRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="evaluationId" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="obtenirHistoriqueDecisionsResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="success" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string"/>
+                        <xsd:element name="evaluationId" type="xsd:int"/>
+                        <xsd:element name="total" type="xsd:int"/>
+                        <xsd:element name="historique" type="tns:DecisionHistoriqueType" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
         </xsd:schema>
     </types>
 
@@ -587,210 +743,78 @@
     <!-- MESSAGES                                                   -->
     <!-- ========================================================== -->
 
-    <!-- Evaluation -->
-    <message name="creerEvaluationInput">
-        <part name="parameters" element="tns:creerEvaluationRequest"/>
-    </message>
-    <message name="creerEvaluationOutput">
-        <part name="parameters" element="tns:creerEvaluationResponse"/>
-    </message>
-
-    <message name="listerEvaluationsInput">
-        <part name="parameters" element="tns:listerEvaluationsRequest"/>
-    </message>
-    <message name="listerEvaluationsOutput">
-        <part name="parameters" element="tns:listerEvaluationsResponse"/>
-    </message>
-
-    <message name="obtenirEvaluationParIdInput">
-        <part name="parameters" element="tns:obtenirEvaluationParIdRequest"/>
-    </message>
-    <message name="obtenirEvaluationParIdOutput">
-        <part name="parameters" element="tns:obtenirEvaluationParIdResponse"/>
-    </message>
-
-    <message name="modifierEvaluationInput">
-        <part name="parameters" element="tns:modifierEvaluationRequest"/>
-    </message>
-    <message name="modifierEvaluationOutput">
-        <part name="parameters" element="tns:modifierEvaluationResponse"/>
-    </message>
-
-    <message name="supprimerEvaluationInput">
-        <part name="parameters" element="tns:supprimerEvaluationRequest"/>
-    </message>
-    <message name="supprimerEvaluationOutput">
-        <part name="parameters" element="tns:supprimerEvaluationResponse"/>
-    </message>
-
-    <!-- Note -->
-    <message name="saisirNoteInput">
-        <part name="parameters" element="tns:saisirNoteRequest"/>
-    </message>
-    <message name="saisirNoteOutput">
-        <part name="parameters" element="tns:saisirNoteResponse"/>
-    </message>
-
-    <message name="saisirNotesEnMasseInput">
-        <part name="parameters" element="tns:saisirNotesEnMasseRequest"/>
-    </message>
-    <message name="saisirNotesEnMasseOutput">
-        <part name="parameters" element="tns:saisirNotesEnMasseResponse"/>
-    </message>
-
-    <message name="modifierNoteInput">
-        <part name="parameters" element="tns:modifierNoteRequest"/>
-    </message>
-    <message name="modifierNoteOutput">
-        <part name="parameters" element="tns:modifierNoteResponse"/>
-    </message>
-
-    <message name="obtenirNotesParEvaluationInput">
-        <part name="parameters" element="tns:obtenirNotesParEvaluationRequest"/>
-    </message>
-    <message name="obtenirNotesParEvaluationOutput">
-        <part name="parameters" element="tns:obtenirNotesParEvaluationResponse"/>
-    </message>
-
-    <message name="obtenirNotesParEtudiantInput">
-        <part name="parameters" element="tns:obtenirNotesParEtudiantRequest"/>
-    </message>
-    <message name="obtenirNotesParEtudiantOutput">
-        <part name="parameters" element="tns:obtenirNotesParEtudiantResponse"/>
-    </message>
-
-    <message name="supprimerNoteInput">
-        <part name="parameters" element="tns:supprimerNoteRequest"/>
-    </message>
-    <message name="supprimerNoteOutput">
-        <part name="parameters" element="tns:supprimerNoteResponse"/>
-    </message>
-
-    <!-- Statistique -->
-    <message name="calculerMoyenneEtudiantInput">
-        <part name="parameters" element="tns:calculerMoyenneEtudiantRequest"/>
-    </message>
-    <message name="calculerMoyenneEtudiantOutput">
-        <part name="parameters" element="tns:calculerMoyenneEtudiantResponse"/>
-    </message>
-
-    <message name="calculerMoyenneClasseInput">
-        <part name="parameters" element="tns:calculerMoyenneClasseRequest"/>
-    </message>
-    <message name="calculerMoyenneClasseOutput">
-        <part name="parameters" element="tns:calculerMoyenneClasseResponse"/>
-    </message>
-
-    <message name="obtenirStatistiquesEvaluationInput">
-        <part name="parameters" element="tns:obtenirStatistiquesEvaluationRequest"/>
-    </message>
-    <message name="obtenirStatistiquesEvaluationOutput">
-        <part name="parameters" element="tns:obtenirStatistiquesEvaluationResponse"/>
-    </message>
-
-    <message name="obtenirStatistiquesMatiereInput">
-        <part name="parameters" element="tns:obtenirStatistiquesMatiereRequest"/>
-    </message>
-    <message name="obtenirStatistiquesMatiereOutput">
-        <part name="parameters" element="tns:obtenirStatistiquesMatiereResponse"/>
-    </message>
-
-    <message name="obtenirClassementEtudiantsInput">
-        <part name="parameters" element="tns:obtenirClassementEtudiantsRequest"/>
-    </message>
-    <message name="obtenirClassementEtudiantsOutput">
-        <part name="parameters" element="tns:obtenirClassementEtudiantsResponse"/>
-    </message>
+    <message name="creerEvaluationInput"><part name="parameters" element="tns:creerEvaluationRequest"/></message>
+    <message name="creerEvaluationOutput"><part name="parameters" element="tns:creerEvaluationResponse"/></message>
+    <message name="listerEvaluationsInput"><part name="parameters" element="tns:listerEvaluationsRequest"/></message>
+    <message name="listerEvaluationsOutput"><part name="parameters" element="tns:listerEvaluationsResponse"/></message>
+    <message name="obtenirEvaluationParIdInput"><part name="parameters" element="tns:obtenirEvaluationParIdRequest"/></message>
+    <message name="obtenirEvaluationParIdOutput"><part name="parameters" element="tns:obtenirEvaluationParIdResponse"/></message>
+    <message name="modifierEvaluationInput"><part name="parameters" element="tns:modifierEvaluationRequest"/></message>
+    <message name="modifierEvaluationOutput"><part name="parameters" element="tns:modifierEvaluationResponse"/></message>
+    <message name="supprimerEvaluationInput"><part name="parameters" element="tns:supprimerEvaluationRequest"/></message>
+    <message name="supprimerEvaluationOutput"><part name="parameters" element="tns:supprimerEvaluationResponse"/></message>
+    <message name="saisirNoteInput"><part name="parameters" element="tns:saisirNoteRequest"/></message>
+    <message name="saisirNoteOutput"><part name="parameters" element="tns:saisirNoteResponse"/></message>
+    <message name="saisirNotesEnMasseInput"><part name="parameters" element="tns:saisirNotesEnMasseRequest"/></message>
+    <message name="saisirNotesEnMasseOutput"><part name="parameters" element="tns:saisirNotesEnMasseResponse"/></message>
+    <message name="modifierNoteInput"><part name="parameters" element="tns:modifierNoteRequest"/></message>
+    <message name="modifierNoteOutput"><part name="parameters" element="tns:modifierNoteResponse"/></message>
+    <message name="obtenirNotesParEvaluationInput"><part name="parameters" element="tns:obtenirNotesParEvaluationRequest"/></message>
+    <message name="obtenirNotesParEvaluationOutput"><part name="parameters" element="tns:obtenirNotesParEvaluationResponse"/></message>
+    <message name="obtenirNotesParEtudiantInput"><part name="parameters" element="tns:obtenirNotesParEtudiantRequest"/></message>
+    <message name="obtenirNotesParEtudiantOutput"><part name="parameters" element="tns:obtenirNotesParEtudiantResponse"/></message>
+    <message name="supprimerNoteInput"><part name="parameters" element="tns:supprimerNoteRequest"/></message>
+    <message name="supprimerNoteOutput"><part name="parameters" element="tns:supprimerNoteResponse"/></message>
+    <message name="calculerMoyenneEtudiantInput"><part name="parameters" element="tns:calculerMoyenneEtudiantRequest"/></message>
+    <message name="calculerMoyenneEtudiantOutput"><part name="parameters" element="tns:calculerMoyenneEtudiantResponse"/></message>
+    <message name="calculerMoyenneClasseInput"><part name="parameters" element="tns:calculerMoyenneClasseRequest"/></message>
+    <message name="calculerMoyenneClasseOutput"><part name="parameters" element="tns:calculerMoyenneClasseResponse"/></message>
+    <message name="obtenirStatistiquesEvaluationInput"><part name="parameters" element="tns:obtenirStatistiquesEvaluationRequest"/></message>
+    <message name="obtenirStatistiquesEvaluationOutput"><part name="parameters" element="tns:obtenirStatistiquesEvaluationResponse"/></message>
+    <message name="obtenirStatistiquesMatiereInput"><part name="parameters" element="tns:obtenirStatistiquesMatiereRequest"/></message>
+    <message name="obtenirStatistiquesMatiereOutput"><part name="parameters" element="tns:obtenirStatistiquesMatiereResponse"/></message>
+    <message name="obtenirClassementEtudiantsInput"><part name="parameters" element="tns:obtenirClassementEtudiantsRequest"/></message>
+    <message name="obtenirClassementEtudiantsOutput"><part name="parameters" element="tns:obtenirClassementEtudiantsResponse"/></message>
+    <message name="soumettreEvaluationsInput"><part name="parameters" element="tns:soumettreEvaluationsRequest"/></message>
+    <message name="soumettreEvaluationsOutput"><part name="parameters" element="tns:soumettreEvaluationsResponse"/></message>
+    <message name="listerSoumissionsInput"><part name="parameters" element="tns:listerSoumissionsRequest"/></message>
+    <message name="listerSoumissionsOutput"><part name="parameters" element="tns:listerSoumissionsResponse"/></message>
+    <message name="validerSoumissionInput"><part name="parameters" element="tns:validerSoumissionRequest"/></message>
+    <message name="validerSoumissionOutput"><part name="parameters" element="tns:validerSoumissionResponse"/></message>
+    <message name="refuserSoumissionInput"><part name="parameters" element="tns:refuserSoumissionRequest"/></message>
+    <message name="refuserSoumissionOutput"><part name="parameters" element="tns:refuserSoumissionResponse"/></message>
+    <message name="obtenirStatutSoumissionInput"><part name="parameters" element="tns:obtenirStatutSoumissionRequest"/></message>
+    <message name="obtenirStatutSoumissionOutput"><part name="parameters" element="tns:obtenirStatutSoumissionResponse"/></message>
+    <message name="obtenirHistoriqueDecisionsInput"><part name="parameters" element="tns:obtenirHistoriqueDecisionsRequest"/></message>
+    <message name="obtenirHistoriqueDecisionsOutput"><part name="parameters" element="tns:obtenirHistoriqueDecisionsResponse"/></message>
 
     <!-- ========================================================== -->
     <!-- PORT TYPE                                                  -->
     <!-- ========================================================== -->
 
     <portType name="NoteServicePortType">
-
-        <!-- Evaluation -->
-        <operation name="creerEvaluation">
-            <input message="tns:creerEvaluationInput"/>
-            <output message="tns:creerEvaluationOutput"/>
-        </operation>
-
-        <operation name="listerEvaluations">
-            <input message="tns:listerEvaluationsInput"/>
-            <output message="tns:listerEvaluationsOutput"/>
-        </operation>
-
-        <operation name="obtenirEvaluationParId">
-            <input message="tns:obtenirEvaluationParIdInput"/>
-            <output message="tns:obtenirEvaluationParIdOutput"/>
-        </operation>
-
-        <operation name="modifierEvaluation">
-            <input message="tns:modifierEvaluationInput"/>
-            <output message="tns:modifierEvaluationOutput"/>
-        </operation>
-
-        <operation name="supprimerEvaluation">
-            <input message="tns:supprimerEvaluationInput"/>
-            <output message="tns:supprimerEvaluationOutput"/>
-        </operation>
-
-        <!-- Note -->
-        <operation name="saisirNote">
-            <input message="tns:saisirNoteInput"/>
-            <output message="tns:saisirNoteOutput"/>
-        </operation>
-
-        <operation name="saisirNotesEnMasse">
-            <input message="tns:saisirNotesEnMasseInput"/>
-            <output message="tns:saisirNotesEnMasseOutput"/>
-        </operation>
-
-        <operation name="modifierNote">
-            <input message="tns:modifierNoteInput"/>
-            <output message="tns:modifierNoteOutput"/>
-        </operation>
-
-        <operation name="obtenirNotesParEvaluation">
-            <input message="tns:obtenirNotesParEvaluationInput"/>
-            <output message="tns:obtenirNotesParEvaluationOutput"/>
-        </operation>
-
-        <operation name="obtenirNotesParEtudiant">
-            <input message="tns:obtenirNotesParEtudiantInput"/>
-            <output message="tns:obtenirNotesParEtudiantOutput"/>
-        </operation>
-
-        <operation name="supprimerNote">
-            <input message="tns:supprimerNoteInput"/>
-            <output message="tns:supprimerNoteOutput"/>
-        </operation>
-
-        <!-- Statistique -->
-        <operation name="calculerMoyenneEtudiant">
-            <input message="tns:calculerMoyenneEtudiantInput"/>
-            <output message="tns:calculerMoyenneEtudiantOutput"/>
-        </operation>
-
-        <operation name="calculerMoyenneClasse">
-            <input message="tns:calculerMoyenneClasseInput"/>
-            <output message="tns:calculerMoyenneClasseOutput"/>
-        </operation>
-
-        <operation name="obtenirStatistiquesEvaluation">
-            <input message="tns:obtenirStatistiquesEvaluationInput"/>
-            <output message="tns:obtenirStatistiquesEvaluationOutput"/>
-        </operation>
-
-        <operation name="obtenirStatistiquesMatiere">
-            <input message="tns:obtenirStatistiquesMatiereInput"/>
-            <output message="tns:obtenirStatistiquesMatiereOutput"/>
-        </operation>
-
-        <operation name="obtenirClassementEtudiants">
-            <input message="tns:obtenirClassementEtudiantsInput"/>
-            <output message="tns:obtenirClassementEtudiantsOutput"/>
-        </operation>
-
+        <operation name="creerEvaluation"><input message="tns:creerEvaluationInput"/><output message="tns:creerEvaluationOutput"/></operation>
+        <operation name="listerEvaluations"><input message="tns:listerEvaluationsInput"/><output message="tns:listerEvaluationsOutput"/></operation>
+        <operation name="obtenirEvaluationParId"><input message="tns:obtenirEvaluationParIdInput"/><output message="tns:obtenirEvaluationParIdOutput"/></operation>
+        <operation name="modifierEvaluation"><input message="tns:modifierEvaluationInput"/><output message="tns:modifierEvaluationOutput"/></operation>
+        <operation name="supprimerEvaluation"><input message="tns:supprimerEvaluationInput"/><output message="tns:supprimerEvaluationOutput"/></operation>
+        <operation name="saisirNote"><input message="tns:saisirNoteInput"/><output message="tns:saisirNoteOutput"/></operation>
+        <operation name="saisirNotesEnMasse"><input message="tns:saisirNotesEnMasseInput"/><output message="tns:saisirNotesEnMasseOutput"/></operation>
+        <operation name="modifierNote"><input message="tns:modifierNoteInput"/><output message="tns:modifierNoteOutput"/></operation>
+        <operation name="obtenirNotesParEvaluation"><input message="tns:obtenirNotesParEvaluationInput"/><output message="tns:obtenirNotesParEvaluationOutput"/></operation>
+        <operation name="obtenirNotesParEtudiant"><input message="tns:obtenirNotesParEtudiantInput"/><output message="tns:obtenirNotesParEtudiantOutput"/></operation>
+        <operation name="supprimerNote"><input message="tns:supprimerNoteInput"/><output message="tns:supprimerNoteOutput"/></operation>
+        <operation name="calculerMoyenneEtudiant"><input message="tns:calculerMoyenneEtudiantInput"/><output message="tns:calculerMoyenneEtudiantOutput"/></operation>
+        <operation name="calculerMoyenneClasse"><input message="tns:calculerMoyenneClasseInput"/><output message="tns:calculerMoyenneClasseOutput"/></operation>
+        <operation name="obtenirStatistiquesEvaluation"><input message="tns:obtenirStatistiquesEvaluationInput"/><output message="tns:obtenirStatistiquesEvaluationOutput"/></operation>
+        <operation name="obtenirStatistiquesMatiere"><input message="tns:obtenirStatistiquesMatiereInput"/><output message="tns:obtenirStatistiquesMatiereOutput"/></operation>
+        <operation name="obtenirClassementEtudiants"><input message="tns:obtenirClassementEtudiantsInput"/><output message="tns:obtenirClassementEtudiantsOutput"/></operation>
+        <operation name="soumettreEvaluations"><input message="tns:soumettreEvaluationsInput"/><output message="tns:soumettreEvaluationsOutput"/></operation>
+        <operation name="listerSoumissions"><input message="tns:listerSoumissionsInput"/><output message="tns:listerSoumissionsOutput"/></operation>
+        <operation name="validerSoumission"><input message="tns:validerSoumissionInput"/><output message="tns:validerSoumissionOutput"/></operation>
+        <operation name="refuserSoumission"><input message="tns:refuserSoumissionInput"/><output message="tns:refuserSoumissionOutput"/></operation>
+        <operation name="obtenirStatutSoumission"><input message="tns:obtenirStatutSoumissionInput"/><output message="tns:obtenirStatutSoumissionOutput"/></operation>
+        <operation name="obtenirHistoriqueDecisions"><input message="tns:obtenirHistoriqueDecisionsInput"/><output message="tns:obtenirHistoriqueDecisionsOutput"/></operation>
     </portType>
 
     <!-- ========================================================== -->
@@ -798,109 +822,29 @@
     <!-- ========================================================== -->
 
     <binding name="NoteServiceBinding" type="tns:NoteServicePortType">
-        <soap:binding
-            style="document"
-            transport="http://schemas.xmlsoap.org/soap/http"/>
-
-        <!-- Evaluation -->
-        <operation name="creerEvaluation">
-            <soap:operation soapAction="creerEvaluation"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="listerEvaluations">
-            <soap:operation soapAction="listerEvaluations"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirEvaluationParId">
-            <soap:operation soapAction="obtenirEvaluationParId"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="modifierEvaluation">
-            <soap:operation soapAction="modifierEvaluation"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="supprimerEvaluation">
-            <soap:operation soapAction="supprimerEvaluation"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <!-- Note -->
-        <operation name="saisirNote">
-            <soap:operation soapAction="saisirNote"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="saisirNotesEnMasse">
-            <soap:operation soapAction="saisirNotesEnMasse"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="modifierNote">
-            <soap:operation soapAction="modifierNote"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirNotesParEvaluation">
-            <soap:operation soapAction="obtenirNotesParEvaluation"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirNotesParEtudiant">
-            <soap:operation soapAction="obtenirNotesParEtudiant"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="supprimerNote">
-            <soap:operation soapAction="supprimerNote"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <!-- Statistique -->
-        <operation name="calculerMoyenneEtudiant">
-            <soap:operation soapAction="calculerMoyenneEtudiant"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="calculerMoyenneClasse">
-            <soap:operation soapAction="calculerMoyenneClasse"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirStatistiquesEvaluation">
-            <soap:operation soapAction="obtenirStatistiquesEvaluation"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirStatistiquesMatiere">
-            <soap:operation soapAction="obtenirStatistiquesMatiere"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
-        <operation name="obtenirClassementEtudiants">
-            <soap:operation soapAction="obtenirClassementEtudiants"/>
-            <input><soap:body use="literal"/></input>
-            <output><soap:body use="literal"/></output>
-        </operation>
-
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="creerEvaluation"><soap:operation soapAction="creerEvaluation"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="listerEvaluations"><soap:operation soapAction="listerEvaluations"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirEvaluationParId"><soap:operation soapAction="obtenirEvaluationParId"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="modifierEvaluation"><soap:operation soapAction="modifierEvaluation"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="supprimerEvaluation"><soap:operation soapAction="supprimerEvaluation"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="saisirNote"><soap:operation soapAction="saisirNote"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="saisirNotesEnMasse"><soap:operation soapAction="saisirNotesEnMasse"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="modifierNote"><soap:operation soapAction="modifierNote"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirNotesParEvaluation"><soap:operation soapAction="obtenirNotesParEvaluation"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirNotesParEtudiant"><soap:operation soapAction="obtenirNotesParEtudiant"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="supprimerNote"><soap:operation soapAction="supprimerNote"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="calculerMoyenneEtudiant"><soap:operation soapAction="calculerMoyenneEtudiant"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="calculerMoyenneClasse"><soap:operation soapAction="calculerMoyenneClasse"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirStatistiquesEvaluation"><soap:operation soapAction="obtenirStatistiquesEvaluation"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirStatistiquesMatiere"><soap:operation soapAction="obtenirStatistiquesMatiere"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirClassementEtudiants"><soap:operation soapAction="obtenirClassementEtudiants"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="soumettreEvaluations"><soap:operation soapAction="soumettreEvaluations"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="listerSoumissions"><soap:operation soapAction="listerSoumissions"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="validerSoumission"><soap:operation soapAction="validerSoumission"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="refuserSoumission"><soap:operation soapAction="refuserSoumission"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirStatutSoumission"><soap:operation soapAction="obtenirStatutSoumission"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
+        <operation name="obtenirHistoriqueDecisions"><soap:operation soapAction="obtenirHistoriqueDecisions"/><input><soap:body use="literal"/></input><output><soap:body use="literal"/></output></operation>
     </binding>
 
     <!-- ========================================================== -->
