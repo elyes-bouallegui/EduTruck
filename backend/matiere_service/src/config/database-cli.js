@@ -1,13 +1,21 @@
 "use strict";
 
+// Configuration utilisée uniquement par Sequelize CLI (migrations).
+// Aucun identifiant en dur : tout vient des variables d'environnement (.env).
+require("dotenv").config();
+
+const base = {
+  username: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 5432,
+  dialect: "postgres",
+  logging: false,
+};
+
 module.exports = {
-  development: {
-    username: "postgres",
-    password: "0000",
-    database: "matiere_db",
-    host: "localhost",
-    port: 5432,
-    dialect: "postgres",
-    logging: false,
-  },
+  development: base,
+  test: base,
+  production: base,
 };

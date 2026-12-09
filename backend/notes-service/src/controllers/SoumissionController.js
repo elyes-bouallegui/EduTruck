@@ -28,25 +28,36 @@ const GROUP_REQUIRED_MESSAGE =
 
 const formatDate = (d) => (d ? new Date(d).toISOString() : "");
 
-const formatEvaluationSoumission = (e) => ({
-  id: e.id,
-  matiereId: e.matiereId,
-  enseignantId: e.enseignantId,
-  ...formatGroup(e),
-  titre: e.titre,
-  typeEvaluation: e.typeEvaluation,
-  bareme: String(e.bareme),
-  coefficient: String(e.coefficient),
-  dateEvaluation: e.dateEvaluation,
-  semestre: e.semestre,
-  anneeUniversitaire: e.anneeUniversitaire,
-  statutValidation: e.statutValidation,
-  motifRefus: e.motifRefus || "",
-  traitePar: e.traitePar || 0,
-  traiteLe: formatDate(e.traiteLe),
-  soumisLe: formatDate(e.soumisLe),
-  commentaireSoumission: e.commentaireSoumission || "",
-});
+// Formate une évaluation en SoumissionEvaluationType (WSDL).
+// `notesArr` est un tableau optionnel d'instances Note (ou objets équivalents).
+// Les champs totalNotes / gradedNotes / notes sont TOUJOURS présents dans la
+// réponse afin de respecter le contrat WSDL (SoumissionEvaluationType déclare
+// totalNotes et gradedNotes comme xsd:int requis — voir notes.wsdl).
+const formatEvaluationSoumission = (e, notesArr = []) => {
+  const formattedNotes = (notesArr || []).map(formatNoteSoumission);
+  return {
+    id: e.id,
+    matiereId: e.matiereId,
+    enseignantId: e.enseignantId,
+    ...formatGroup(e),
+    titre: e.titre,
+    typeEvaluation: e.typeEvaluation,
+    bareme: String(e.bareme),
+    coefficient: String(e.coefficient),
+    dateEvaluation: e.dateEvaluation,
+    semestre: e.semestre,
+    anneeUniversitaire: e.anneeUniversitaire,
+    statutValidation: e.statutValidation,
+    motifRefus: e.motifRefus || "",
+    traitePar: e.traitePar || 0,
+    traiteLe: formatDate(e.traiteLe),
+    soumisLe: formatDate(e.soumisLe),
+    commentaireSoumission: e.commentaireSoumission || "",
+    totalNotes: formattedNotes.length,
+    gradedNotes: formattedNotes.filter((n) => n.valeur !== "" && n.valeur !== null && n.valeur !== undefined).length,
+    notes: formattedNotes,
+  };
+};
 
 const formatNoteSoumission = (n) => ({
   etudiantId: n.etudiantId,
@@ -93,16 +104,25 @@ const getOwnedEvaluation = async (jeton, evaluationId) => {
   return { evaluation, caller };
 };
 
-// Vérifie que le caller est admin et renvoie l'évaluation (toutes évaluations accessibles à l'admin).
+// Vérifie que le caller est admin et renvoie l'évaluation + l'id admin.
+// Utilise requireEnseignantOrAdmin (qui retourne { idUtilisateur, role } via
+// identifierUtilisateur + verifierAdmin) au lieu de requireAdmin seul, afin que
+// l'id de l'admin soit toujours disponible pour traitePar / DecisionHistorique.
+// Évite le pattern "requireAdmin + second appel identifierUtilisateur" qui
+// pouvait laisser adminId = 0 si le second appel échouait (H2).
 const getAdminEvaluation = async (jeton, evaluationId) => {
-  const denied = await requireAdmin(jeton);
-  if (denied) return denied;
+  const caller = await requireEnseignantOrAdmin(jeton);
+  if (caller.success === false) return caller;
+  if (caller.role !== "admin") {
+    return { success: false, message: "Unauthorized: administrator access required." };
+  }
   const id = Number(evaluationId);
   if (!Number.isInteger(id) || id <= 0)
     return { success: false, message: "A valid evaluation ID is required." };
   const evaluation = await Evaluation.findByPk(id);
   if (!evaluation) return { success: false, message: "Evaluation not found." };
-  return { evaluation };
+  // identifyCaller garantit déjà Number.isInteger(id) && id > 0 (middleware/auth.js:59).
+  return { evaluation, adminId: caller.idUtilisateur };
 };
 
 // ─── soumettreEvaluations ──────────────────────────────────────────
@@ -267,7 +287,7 @@ const listerSoumissions = async (args) => {
     const notesByEval = new Map();
     for (const n of notes) {
       if (!notesByEval.has(n.evaluationId)) notesByEval.set(n.evaluationId, []);
-      notesByEval.get(n.evaluationId).push(formatNoteSoumission(n));
+      notesByEval.get(n.evaluationId).push(n);
     }
 
     const totalPages = Math.ceil(result.count / limit) || 0;
@@ -277,12 +297,11 @@ const listerSoumissions = async (args) => {
       currentPage: page,
       totalPages,
       totalItems: result.count,
-      evaluations: result.rows.map((e) => ({
-        ...formatEvaluationSoumission(e),
-        notes: notesByEval.get(e.id) || [],
-        totalNotes: (notesByEval.get(e.id) || []).length,
-        gradedNotes: (notesByEval.get(e.id) || []).filter((n) => n.valeur !== "").length,
-      })),
+      // formatEvaluationSoumission inclut désormais totalNotes/gradedNotes/notes
+      // (conforme au WSDL SoumissionEvaluationType).
+      evaluations: result.rows.map((e) =>
+        formatEvaluationSoumission(e, notesByEval.get(e.id) || []),
+      ),
     };
   } catch (error) {
     console.error("Lister Soumissions Error:", error);
@@ -301,7 +320,7 @@ const validerSoumission = async (args) => {
   try {
     const acc = await getAdminEvaluation(args?.jeton, args?.evaluationId);
     if (acc.success === false) return acc;
-    const { evaluation } = acc;
+    const { evaluation, adminId } = acc;
 
     if (evaluation.statutValidation !== STATUT.SOUMIS)
       return {
@@ -317,30 +336,27 @@ const validerSoumission = async (args) => {
       {
         statutValidation: STATUT.VALIDE,
         traiteLe: now,
+        traitePar: adminId,
         motifRefus: null,
         commentaireSoumission: commentaire ?? evaluation.commentaireSoumission,
       },
       { transaction },
     );
-    // traitePar est l'id de l'admin connecté : on le récupère via requireAdmin + identifierUtilisateur
-    // (requireAdmin ne renvoie pas l'id ; on le retrouve via le jeton)
-    const authClient = require("../services/authClient");
-    let adminId = 0;
-    try {
-      const idResp = await authClient.identifierUtilisateur(args?.jeton);
-      if (idResp && idResp.succes && idResp.code === "OK") adminId = Number(idResp.idUtilisateur);
-    } catch (e) { /* keep 0 */ }
-    if (adminId) {
-      await evaluation.update({ traitePar: adminId }, { transaction });
-    }
     await logDecision(evaluation.id, "valide", adminId, "admin", null, commentaire, transaction);
     await transaction.commit();
     transaction = null;
 
+    // Recharge les notes pour que la réponse soit conforme au WSDL
+    // (SoumissionEvaluationType.totalNotes / gradedNotes / notes).
+    const notes = await Note.findAll({
+      where: { evaluationId: evaluation.id },
+      attributes: ["etudiantId", "valeur", "commentaire"],
+      order: [["etudiantId", "ASC"]],
+    });
     return {
       success: true,
       message: "Evaluation validated. Notes are now official.",
-      evaluation: formatEvaluationSoumission(evaluation),
+      evaluation: formatEvaluationSoumission(evaluation, notes),
     };
   } catch (error) {
     if (transaction) { try { await transaction.rollback(); } catch (e) {} }
@@ -356,7 +372,7 @@ const refuserSoumission = async (args) => {
   try {
     const acc = await getAdminEvaluation(args?.jeton, args?.evaluationId);
     if (acc.success === false) return acc;
-    const { evaluation } = acc;
+    const { evaluation, adminId } = acc;
 
     if (evaluation.statutValidation !== STATUT.SOUMIS)
       return {
@@ -371,19 +387,12 @@ const refuserSoumission = async (args) => {
 
     transaction = await Evaluation.sequelize.transaction();
     const now = new Date();
-    const authClient = require("../services/authClient");
-    let adminId = 0;
-    try {
-      const idResp = await authClient.identifierUtilisateur(args?.jeton);
-      if (idResp && idResp.succes && idResp.code === "OK") adminId = Number(idResp.idUtilisateur);
-    } catch (e) { /* keep 0 */ }
-
     await evaluation.update(
       {
         statutValidation: STATUT.REFUSE,
         motifRefus: motif,
         traiteLe: now,
-        traitePar: adminId || null,
+        traitePar: adminId,
         commentaireSoumission: commentaire ?? evaluation.commentaireSoumission,
       },
       { transaction },
@@ -392,10 +401,17 @@ const refuserSoumission = async (args) => {
     await transaction.commit();
     transaction = null;
 
+    // Recharge les notes pour que la réponse soit conforme au WSDL
+    // (SoumissionEvaluationType.totalNotes / gradedNotes / notes).
+    const notes = await Note.findAll({
+      where: { evaluationId: evaluation.id },
+      attributes: ["etudiantId", "valeur", "commentaire"],
+      order: [["etudiantId", "ASC"]],
+    });
     return {
       success: true,
       message: "Evaluation refused. The teacher has been informed and can correct and resubmit.",
-      evaluation: formatEvaluationSoumission(evaluation),
+      evaluation: formatEvaluationSoumission(evaluation, notes),
     };
   } catch (error) {
     if (transaction) { try { await transaction.rollback(); } catch (e) {} }
@@ -411,10 +427,17 @@ const obtenirStatutSoumission = async (args) => {
     const owned = await getOwnedEvaluation(args?.jeton, args?.evaluationId);
     if (owned.success === false) return owned;
     const { evaluation } = owned;
+    // Charge les notes pour que la réponse soit conforme au WSDL
+    // (SoumissionEvaluationType.totalNotes / gradedNotes / notes).
+    const notes = await Note.findAll({
+      where: { evaluationId: evaluation.id },
+      attributes: ["etudiantId", "valeur", "commentaire"],
+      order: [["etudiantId", "ASC"]],
+    });
     return {
       success: true,
       message: "Submission status retrieved successfully.",
-      evaluation: formatEvaluationSoumission(evaluation),
+      evaluation: formatEvaluationSoumission(evaluation, notes),
     };
   } catch (error) {
     console.error("Obtenir Statut Soumission Error:", error);

@@ -42,6 +42,8 @@ const REQUIRED_OPERATIONS = [
   "verifierEtudiant",
   "deverrouillerDonneesPrivees",
   "deverrouillerListeEnseignants",
+  "modifierMotDePasseListeEtudiants",
+  "modifierMotDePasseListeEnseignants",
 ];
 
 // OUTIL DE GESTION DES ERREURS
@@ -179,6 +181,25 @@ const services = {
         {
           succes: false,
           message: "Déverrouillage impossible.",
+        },
+      ),
+
+      // MODIFIER LE MOT DE PASSE DES LISTES PRIVÉES (admin only)
+      modifierMotDePasseListeEtudiants: handle(
+        "modifierMotDePasseListeEtudiants",
+        (args) => listePriveeController.modifierMotDePasseListeEtudiants(args),
+        {
+          succes: false,
+          message: "Échec de la modification du mot de passe.",
+        },
+      ),
+
+      modifierMotDePasseListeEnseignants: handle(
+        "modifierMotDePasseListeEnseignants",
+        (args) => listePriveeController.modifierMotDePasseListeEnseignants(args),
+        {
+          succes: false,
+          message: "Échec de la modification du mot de passe.",
         },
       ),
 
