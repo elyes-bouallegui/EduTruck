@@ -5,6 +5,7 @@ const soap = require("soap");
 const evaluationController = require("../controllers/EvaluationController");
 const noteController = require("../controllers/NoteController");
 const statistiqueController = require("../controllers/StatistiqueController");
+const soumissionController = require("../controllers/SoumissionController");
 
 // ─── Load and clean the WSDL ──────────────────────────────────────────
 
@@ -38,6 +39,13 @@ const REQUIRED_OPERATIONS = [
   "obtenirStatistiquesEvaluation",
   "obtenirStatistiquesMatiere",
   "obtenirClassementEtudiants",
+  // Workflow de soumission / validation
+  "soumettreEvaluations",
+  "listerSoumissions",
+  "validerSoumission",
+  "refuserSoumission",
+  "obtenirStatutSoumission",
+  "obtenirHistoriqueDecisions",
 ];
 
 // Operation-aware failure payloads. Each entry contains every field required
@@ -151,6 +159,40 @@ const FAILURE_PAYLOADS = {
     rankedStudents: 0,
     classement: [],
   },
+  // Workflow de soumission / validation
+  soumettreEvaluations: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    submitted: 0,
+    evaluationIds: [],
+  },
+  listerSoumissions: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    currentPage: 1,
+    totalPages: 0,
+    totalItems: 0,
+    evaluations: [],
+  },
+  validerSoumission: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  refuserSoumission: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  obtenirStatutSoumission: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+  },
+  obtenirHistoriqueDecisions: {
+    success: false,
+    message: "An internal error occurred while processing the request.",
+    evaluationId: 0,
+    total: 0,
+    historique: [],
+  },
 };
 
 const handle = (operation, controllerFn) => async (args) => {
@@ -224,6 +266,32 @@ const services = {
       obtenirClassementEtudiants: handle(
         "obtenirClassementEtudiants",
         statistiqueController.obtenirClassementEtudiants,
+      ),
+
+      // ── Soumission / Validation ──
+      soumettreEvaluations: handle(
+        "soumettreEvaluations",
+        soumissionController.soumettreEvaluations,
+      ),
+      listerSoumissions: handle(
+        "listerSoumissions",
+        soumissionController.listerSoumissions,
+      ),
+      validerSoumission: handle(
+        "validerSoumission",
+        soumissionController.validerSoumission,
+      ),
+      refuserSoumission: handle(
+        "refuserSoumission",
+        soumissionController.refuserSoumission,
+      ),
+      obtenirStatutSoumission: handle(
+        "obtenirStatutSoumission",
+        soumissionController.obtenirStatutSoumission,
+      ),
+      obtenirHistoriqueDecisions: handle(
+        "obtenirHistoriqueDecisions",
+        soumissionController.obtenirHistoriqueDecisions,
       ),
     },
   },
