@@ -1,6 +1,13 @@
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/config");
 
+// Statut de validation d'une évaluation dans le workflow enseignant → admin.
+//   brouillon : l'enseignant saisit/modifie ses notes (par défaut, invisible des stats officielles)
+//   soumis    : envoyé à l'administration, en attente de décision
+//   valide    : validé par l'admin — compté dans les bulletins et statistiques officiels
+//   refuse    : refusé par l'admin (motifRefus obligatoire) — l'enseignant corrige puis renvoie
+const STATUT_VALIDATION = ["brouillon", "soumis", "valide", "refuse"];
+
 const Evaluation = sequelize.define(
   "Evaluation",
   {
@@ -84,6 +91,42 @@ const Evaluation = sequelize.define(
       type: DataTypes.STRING(9),
       allowNull: false,
     },
+
+    // --- Workflow de validation ---
+    statutValidation: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: "brouillon",
+      validate: {
+        isIn: [STATUT_VALIDATION],
+      },
+    },
+
+    motifRefus: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+
+    // id de l'administrateur ayant pris la dernière décision (valide/refuse)
+    traitePar: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+
+    traiteLe: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    soumisLe: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    commentaireSoumission: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   },
   {
     tableName: "evaluations",
@@ -92,3 +135,4 @@ const Evaluation = sequelize.define(
 );
 
 module.exports = Evaluation;
+module.exports.STATUT_VALIDATION = STATUT_VALIDATION;
