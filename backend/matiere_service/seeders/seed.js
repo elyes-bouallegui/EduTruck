@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const sequelize = require("../src/config/config");
 
 const {
@@ -10,6 +12,26 @@ const { MATIERES, ENSEIGNANTS } = require("./seedData");
 
 const MAX_COEFFICIENT = 5;
 const ROLES = ["Responsable", "Co-enseignant", "TP"];
+
+const IDS_FILE =
+  process.env.TEACHER_IDS_FILE ||
+  path.resolve(__dirname, "../../authentication-service/seeders/teacherIds.json");
+
+const resoudreEnseignants = () => {
+  const ids = fs.existsSync(IDS_FILE)
+    ? JSON.parse(fs.readFileSync(IDS_FILE, "utf8"))
+    : {};
+
+  return ENSEIGNANTS.map((e) => {
+    const enseignantId = e.enseignantId ?? ids[e.nomUtilisateur];
+    if (!Number.isInteger(enseignantId) || enseignantId <= 0) {
+      throw new Error(
+        `Id introuvable pour "${e.nomUtilisateur}" : lancez seedUsers.js et vérifiez ${IDS_FILE}`,
+      );
+    }
+    return { ...e, enseignantId };
+  });
+};
 
 // Même règles que le contrôleur : on échoue ici plutôt que d'écrire des données invalides
 const verifierMatiere = (m) => {
@@ -34,6 +56,8 @@ async function seed() {
         throw new Error(`Spécialité inconnue : ${sp}`);
     }),
   );
+
+  const enseignants = resoudreEnseignants();
 
   await sequelize.authenticate();
   await sequelize.sync(); // crée seulement les tables manquantes (ne modifie pas les existantes)
@@ -70,7 +94,7 @@ async function seed() {
   );
 
   // ---- Enseignants : spécialités + affectations ----
-  for (const e of ENSEIGNANTS) {
+  for (const e of enseignants) {
     for (const specialite of e.specialites) {
       await EnseignantSpecialite.findOrCreate({
         where: { enseignantId: e.enseignantId, specialite },
