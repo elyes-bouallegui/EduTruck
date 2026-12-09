@@ -644,12 +644,15 @@ export function EnseignantProvider({ children }) {
     ),
   );
   const canSave = ready && !saving && invalidCount === 0 && dirty;
-  const canPdf = ready && invalidCount === 0 && filledCount > 0;
+  const canPdf = ready && !saving && invalidCount === 0 && filledCount > 0;
   const locked = saving; // champs désactivés pendant l'enregistrement
 
   /* ---- Enregistrement : crée l'évaluation de chaque type si besoin, puis saisirNotesEnMasse ---- */
+  // Retourne { evals, failed } : les évaluations (avec leurs IDs) créées/mises à jour
+  // et la liste des types qui ont échoué. Permet à soumettreAdmin de connaître les IDs
+  // sans attendre la mise à jour asynchrone de sheet.
   const enregistrer = async () => {
-    if (!canSave) return;
+    if (!canSave) return { evals: { ...sheet.evals }, failed: [] };
     setSaving(true);
     setSaved(false);
     setSaveError("");
@@ -706,6 +709,7 @@ export function EnseignantProvider({ children }) {
       setSaveError(`Enregistrement incomplet. ${failed.join(" · ")}`);
     else setSaved(true);
     setSaving(false);
+    return { evals, failed };
   };
 
   /* ---- PDF local (jsPDF) : généré à partir des notes affichées, rien n'est envoyé ---- */
@@ -728,9 +732,22 @@ export function EnseignantProvider({ children }) {
 
   const soumettreAdmin = async () => {
     if (!canPdf) return;
+    // Si des notes ont été modifiées mais non enregistrées, on les enregistre
+    // d'abord : la soumission ne doit pas porter sur des notes non persistées.
+    // enregistrer() renvoie les évaluations (avec IDs) synchrones, sans attendre
+    // la mise à jour asynchrone de sheet.
+    let currentEvals = sheet.evals;
+    if (dirty) {
+      const result = await enregistrer();
+      currentEvals = result.evals;
+      if (result.failed.length) {
+        setSaveError(`Soumission annulée : enregistrement incomplet. ${result.failed.join(" · ")}`);
+        return;
+      }
+    }
     // Récupère les IDs des évaluations chargées (DS, TP, EXAMEN) pour les soumettre.
     const evaluationIds = types
-      .map((t) => sheet.evals[t]?.id)
+      .map((t) => currentEvals[t]?.id)
       .filter((id) => Number.isInteger(id) && id > 0);
     if (evaluationIds.length === 0) {
       setSubmittedMsg("Aucune évaluation à soumettre. Enregistrez d'abord vos notes.");
