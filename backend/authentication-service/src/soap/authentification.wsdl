@@ -291,6 +291,94 @@
             </xsd:element>
 
             <!-- ======================== -->
+            <!-- DÉVERROUILLAGE DES LISTES PRIVÉES -->
+            <!-- ======================== -->
+
+            <xsd:element name="deverrouillerDonneesPrivees">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="motDePasse" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="deverrouillerDonneesPriveesReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="jetonPrive" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="expireDansSecondes" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="expireLe" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="deverrouillerListeEnseignants">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="motDePasse" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="deverrouillerListeEnseignantsReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="jetonPrive" type="xsd:string" minOccurs="0"/>
+                        <xsd:element name="expireDansSecondes" type="xsd:int" minOccurs="0"/>
+                        <xsd:element name="expireLe" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- ======================== -->
+            <!-- MODIFIER LE MOT DE PASSE DES LISTES PRIVÉES -->
+            <!-- ======================== -->
+
+            <xsd:element name="modifierMotDePasseListeEtudiants">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="ancienMotDePasse" type="xsd:string"/>
+                        <xsd:element name="nouveauMotDePasse" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="modifierMotDePasseListeEtudiantsReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="modifierMotDePasseListeEnseignants">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="jeton" type="xsd:string"/>
+                        <xsd:element name="ancienMotDePasse" type="xsd:string"/>
+                        <xsd:element name="nouveauMotDePasse" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="modifierMotDePasseListeEnseignantsReponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="succes" type="xsd:boolean"/>
+                        <xsd:element name="message" type="xsd:string" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- ======================== -->
             <!-- RÉINITIALISER MOT DE PASSE UTILISATEUR -->
             <!-- ======================== -->
 
@@ -517,6 +605,34 @@
         <part name="parameters" element="tns:listerUtilisateursReponse"/>
     </message>
 
+    <message name="deverrouillerDonneesPriveesEntree">
+        <part name="parameters" element="tns:deverrouillerDonneesPrivees"/>
+    </message>
+    <message name="deverrouillerDonneesPriveesSortie">
+        <part name="parameters" element="tns:deverrouillerDonneesPriveesReponse"/>
+    </message>
+
+    <message name="deverrouillerListeEnseignantsEntree">
+        <part name="parameters" element="tns:deverrouillerListeEnseignants"/>
+    </message>
+    <message name="deverrouillerListeEnseignantsSortie">
+        <part name="parameters" element="tns:deverrouillerListeEnseignantsReponse"/>
+    </message>
+
+    <message name="modifierMotDePasseListeEtudiantsEntree">
+        <part name="parameters" element="tns:modifierMotDePasseListeEtudiants"/>
+    </message>
+    <message name="modifierMotDePasseListeEtudiantsSortie">
+        <part name="parameters" element="tns:modifierMotDePasseListeEtudiantsReponse"/>
+    </message>
+
+    <message name="modifierMotDePasseListeEnseignantsEntree">
+        <part name="parameters" element="tns:modifierMotDePasseListeEnseignants"/>
+    </message>
+    <message name="modifierMotDePasseListeEnseignantsSortie">
+        <part name="parameters" element="tns:modifierMotDePasseListeEnseignantsReponse"/>
+    </message>
+
     <message name="reinitialiserMotDePasseUtilisateurEntree">
         <part name="parameters" element="tns:reinitialiserMotDePasseUtilisateur"/>
     </message>
@@ -620,6 +736,26 @@
             <output message="tns:listerUtilisateursSortie"/>
         </operation>
 
+        <operation name="deverrouillerDonneesPrivees">
+            <input message="tns:deverrouillerDonneesPriveesEntree"/>
+            <output message="tns:deverrouillerDonneesPriveesSortie"/>
+        </operation>
+
+        <operation name="deverrouillerListeEnseignants">
+            <input message="tns:deverrouillerListeEnseignantsEntree"/>
+            <output message="tns:deverrouillerListeEnseignantsSortie"/>
+        </operation>
+
+        <operation name="modifierMotDePasseListeEtudiants">
+            <input message="tns:modifierMotDePasseListeEtudiantsEntree"/>
+            <output message="tns:modifierMotDePasseListeEtudiantsSortie"/>
+        </operation>
+
+        <operation name="modifierMotDePasseListeEnseignants">
+            <input message="tns:modifierMotDePasseListeEnseignantsEntree"/>
+            <output message="tns:modifierMotDePasseListeEnseignantsSortie"/>
+        </operation>
+
         <operation name="reinitialiserMotDePasseUtilisateur">
             <input message="tns:reinitialiserMotDePasseUtilisateurEntree"/>
             <output message="tns:reinitialiserMotDePasseUtilisateurSortie"/>
@@ -721,6 +857,30 @@
 
         <operation name="listerUtilisateurs">
             <soap:operation soapAction="listerUtilisateurs"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="deverrouillerDonneesPrivees">
+            <soap:operation soapAction="deverrouillerDonneesPrivees"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="deverrouillerListeEnseignants">
+            <soap:operation soapAction="deverrouillerListeEnseignants"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="modifierMotDePasseListeEtudiants">
+            <soap:operation soapAction="modifierMotDePasseListeEtudiants"/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+
+        <operation name="modifierMotDePasseListeEnseignants">
+            <soap:operation soapAction="modifierMotDePasseListeEnseignants"/>
             <input><soap:body use="literal"/></input>
             <output><soap:body use="literal"/></output>
         </operation>

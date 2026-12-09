@@ -8,6 +8,7 @@ const attachSoapServer = require("./src/soap/soapServer");
 // crée uniquement les tables MANQUANTES.
 require("./src/models/Utilisateur");
 require("./src/models/PasswordReset");
+require("./src/models/ListePrivee");
 
 const app = express();
 

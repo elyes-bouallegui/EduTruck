@@ -6,6 +6,7 @@ const authController = require("../controllers/authController");
 const profileController = require("../controllers/profileController");
 const userController = require("../controllers/userController");
 const passwordResetController = require("../controllers/passwordResetController");
+const listePriveeController = require("../controllers/listePriveeController");
 
 // ========================
 // CHARGEMENT DU WSDL
@@ -39,6 +40,8 @@ const REQUIRED_OPERATIONS = [
   "verifierAdmin",
   "identifierUtilisateur",
   "verifierEtudiant",
+  "deverrouillerDonneesPrivees",
+  "deverrouillerListeEnseignants",
 ];
 
 // OUTIL DE GESTION DES ERREURS
@@ -156,6 +159,26 @@ const services = {
         {
           succes: false,
           message: "Action impossible.",
+        },
+      ),
+
+      // DÉVERROUILLAGE DES LISTES PRIVÉES (mots de passe dans le .env)
+
+      deverrouillerDonneesPrivees: handle(
+        "deverrouillerDonneesPrivees",
+        (args) => listePriveeController.deverrouillerDonneesPrivees(args),
+        {
+          succes: false,
+          message: "Déverrouillage impossible.",
+        },
+      ),
+
+      deverrouillerListeEnseignants: handle(
+        "deverrouillerListeEnseignants",
+        (args) => listePriveeController.deverrouillerListeEnseignants(args),
+        {
+          succes: false,
+          message: "Déverrouillage impossible.",
         },
       ),
 
