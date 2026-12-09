@@ -26,6 +26,8 @@ const ARRAY_KEYS = new Set([
   "notes",
   "distribution",
   "classement",
+  "evaluationIds",
+  "historique",
 ]);
 
 // Entiers du WSDL. valeur / bareme / coefficient restent des TEXTES (xsd:string dans le WSDL).
@@ -62,6 +64,10 @@ const NUMBER_KEYS = new Set([
   "medianeSur20",
   "ecartTypeSur20",
   "overallMoyenne",
+  "submitted",
+  "traitePar",
+  "total",
+  "acteurId",
 ]);
 
 function parseNode(node) {
@@ -81,6 +87,7 @@ function parseNode(node) {
 function convert(key, value) {
   if (typeof value !== "string") return value;
   if (key === "success") return value === "true";
+  if (key === "includeBrouillon") return value === "true";
   if (NUMBER_KEYS.has(key)) return value === "" ? null : Number(value);
   return value;
 }
@@ -349,5 +356,94 @@ export async function obtenirClassementEtudiants({
     totalStudents: r.totalStudents ?? 0,
     rankedStudents: r.rankedStudents ?? 0,
     classement: r.classement || [],
+  };
+}
+
+/* ---------------- Soumission / Validation du workflow ---------------- */
+
+// L'enseignant envoie une ou plusieurs de SES évaluations à l'administration.
+// evaluationIds = [int] ; transitions : brouillon/refuse -> soumis.
+export async function soumettreEvaluations({ evaluationIds, commentaire } = {}) {
+  const r = await call("soumettreEvaluations", {
+    jeton: getJeton(),
+    evaluationIds: Array.isArray(evaluationIds) ? evaluationIds : [evaluationIds],
+    commentaire: commentaire || undefined,
+  });
+  return {
+    submitted: r.submitted ?? 0,
+    evaluationIds: r.evaluationIds || [],
+  };
+}
+
+// Admin : toutes les évaluations (soumis/valide/refuse par défaut).
+// Enseignant : uniquement les siennes (tous statuts).
+export async function listerSoumissions({
+  statut,
+  matiereId,
+  enseignantId,
+  niveau,
+  filiere,
+  specialite,
+  groupe,
+  semestre,
+  anneeUniversitaire,
+  includeBrouillon,
+  page = 1,
+  limit = 100,
+} = {}) {
+  const r = await call("listerSoumissions", {
+    jeton: getJeton(),
+    statut,
+    matiereId,
+    enseignantId,
+    niveau,
+    filiere,
+    specialite,
+    groupe,
+    semestre,
+    anneeUniversitaire,
+    includeBrouillon,
+    page,
+    limit,
+  });
+  return {
+    evaluations: r.evaluations || [],
+    currentPage: r.currentPage ?? 1,
+    totalPages: r.totalPages ?? 0,
+    totalItems: r.totalItems ?? 0,
+  };
+}
+
+// Admin valide une évaluation soumise (soumis -> valide). Les notes deviennent officielles.
+export const validerSoumission = ({ evaluationId, commentaire } = {}) =>
+  call("validerSoumission", {
+    jeton: getJeton(),
+    evaluationId,
+    commentaire: commentaire || undefined,
+  });
+
+// Admin refuse une évaluation soumise (soumis -> refuse) avec un motif obligatoire (>= 5 caractères).
+export const refuserSoumission = ({ evaluationId, motif, commentaire } = {}) =>
+  call("refuserSoumission", {
+    jeton: getJeton(),
+    evaluationId,
+    motif,
+    commentaire: commentaire || undefined,
+  });
+
+// L'enseignant consulte le statut de validation de SES évaluations.
+export const obtenirStatutSoumission = (evaluationId) =>
+  call("obtenirStatutSoumission", { jeton: getJeton(), evaluationId });
+
+// Historique auditable des décisions d'une évaluation (soumis | valide | refuse).
+export async function obtenirHistoriqueDecisions(evaluationId) {
+  const r = await call("obtenirHistoriqueDecisions", {
+    jeton: getJeton(),
+    evaluationId,
+  });
+  return {
+    evaluationId: r.evaluationId ?? 0,
+    total: r.total ?? 0,
+    historique: r.historique || [],
   };
 }
