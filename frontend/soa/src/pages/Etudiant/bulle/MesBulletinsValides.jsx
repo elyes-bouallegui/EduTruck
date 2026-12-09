@@ -1,13 +1,26 @@
-import { useSoumissions, bulletinsDe, moyenneGenerale } from "../../Enseignant/utils/soumissions";
+import { useBulletinsValides, moyenneGenerale } from "../../Enseignant/utils/soumissions";
 import { genererBulletinEtudiant } from "../../Enseignant/utils/pdfNotes";
 import "./MesBulletinsValides.css";
 
 const fmt = (v) => (v == null ? "—" : (Math.round(v * 100) / 100).toString().replace(".", ","));
 
 export default function MesBulletinsValides({ displayName }) {
-  const liste = useSoumissions();
-  const bulletins = bulletinsDe(liste, displayName); // uniquement les SIENS, uniquement VALIDÉS
+  const { bulletins, loading, error } = useBulletinsValides();
   const moyenne = moyenneGenerale(bulletins);
+
+  if (loading)
+    return (
+      <p className="mbv-empty" role="status">
+        Chargement de vos bulletins depuis le serveur…
+      </p>
+    );
+
+  if (error)
+    return (
+      <p className="mbv-empty" role="alert">
+        Erreur : {error}
+      </p>
+    );
 
   if (bulletins.length === 0)
     return (
